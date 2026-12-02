@@ -754,6 +754,9 @@ internal interface UniffiCallbackInterfaceFfiSessionHostMethod20 : com.sun.jna.C
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod21 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`turn`: Long,`finish`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceFfiTuningProgressMethod0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`done`: Int,`total`: Int,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceFfiVoiceHostMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -1137,6 +1140,25 @@ internal open class UniffiVTableCallbackInterfaceFfiSessionHost(
     }
 
 }
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "scored")
+internal open class UniffiVTableCallbackInterfaceFfiTuningProgress(
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+    @JvmField internal var `scored`: UniffiCallbackInterfaceFfiTuningProgressMethod0? = null,
+) : Structure() {
+    class UniffiByValue(
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+        `scored`: UniffiCallbackInterfaceFfiTuningProgressMethod0? = null,
+    ): UniffiVTableCallbackInterfaceFfiTuningProgress(`uniffiFree`,`uniffiClone`,`scored`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiTuningProgress) {
+        `uniffiFree` = other.`uniffiFree`
+        `uniffiClone` = other.`uniffiClone`
+        `scored` = other.`scored`
+    }
+
+}
 @Structure.FieldOrder("uniffiFree", "uniffiClone", "loadModel", "wakeDetected", "log", "locale", "cloudStt", "threadStarted")
 internal open class UniffiVTableCallbackInterfaceFfiVoiceHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1228,8 +1250,6 @@ external fun uniffi_ari_ffi_checksum_func_fit_tuned_ladder(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_ladder_review_delay_hours(
 ): Short
-external fun uniffi_ari_ffi_checksum_func_tuned_ladder_cutoff_range(
-): Short
 external fun uniffi_ari_ffi_checksum_func_tuned_ladder_parse(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_wake_sensitivity_default(
@@ -1242,7 +1262,13 @@ external fun uniffi_ari_ffi_checksum_func_wake_word_models(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_save_clip(
 ): Short
+external fun uniffi_ari_ffi_checksum_func_score_tuning_session(
+): Short
 external fun uniffi_ari_ffi_checksum_func_silero_vad_probabilities(
+): Short
+external fun uniffi_ari_ffi_checksum_func_tuning_schedule(
+): Short
+external fun uniffi_ari_ffi_checksum_func_tuning_take_kinds(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_wake_model_files(
 ): Short
@@ -1470,6 +1496,8 @@ external fun uniffi_ari_ffi_checksum_method_ffisessionhost_answer_text(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffisessionhost_typed_finished(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_ffituningprogress_scored(
+): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicehost_load_model(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicehost_wake_detected(
@@ -1530,8 +1558,6 @@ external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_unload_stt(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffiwakedetector_process_audio(
 ): Short
-external fun uniffi_ari_ffi_checksum_method_ffiwakedetector_process_reads(
-): Short
 external fun uniffi_ari_ffi_checksum_method_ffiwakedetector_reset(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffiwakedetector_scores(
@@ -1590,6 +1616,7 @@ internal object UniffiLib {
         uniffiCallbackInterfaceFfiSessionHost.register(this)
         uniffiCallbackInterfaceFfiSettingWriter.register(this)
         uniffiCallbackInterfaceFfiTasksProvider.register(this)
+        uniffiCallbackInterfaceFfiTuningProgress.register(this)
         uniffiCallbackInterfaceFfiVoiceHost.register(this)
         
     }
@@ -1937,6 +1964,14 @@ external fun uniffi_ari_ffi_fn_method_ffisessionhost_answer_text(`ptr`: Long,`tu
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffisessionhost_typed_finished(`ptr`: Long,`turn`: Long,`finish`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_clone_ffituningprogress(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Long
+external fun uniffi_ari_ffi_fn_free_ffituningprogress(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_init_callback_vtable_ffituningprogress(`vtable`: UniffiVTableCallbackInterfaceFfiTuningProgress,
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffituningprogress_scored(`ptr`: Long,`done`: Int,`total`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
 external fun uniffi_ari_ffi_fn_clone_ffivoicehost(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
 external fun uniffi_ari_ffi_fn_free_ffivoicehost(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2015,8 +2050,6 @@ external fun uniffi_ari_ffi_fn_constructor_ffiwakedetector_new(`model`: RustBuff
 ): Long
 external fun uniffi_ari_ffi_fn_method_ffiwakedetector_process_audio(`ptr`: Long,`pcm`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Byte
-external fun uniffi_ari_ffi_fn_method_ffiwakedetector_process_reads(`ptr`: Long,`pcm`: RustBuffer.ByValue,`chunk`: Int,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
 external fun uniffi_ari_ffi_fn_method_ffiwakedetector_reset(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffiwakedetector_scores(`ptr`: Long,`pcm`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2077,8 +2110,6 @@ external fun uniffi_ari_ffi_fn_func_fit_tuned_ladder(`sessions`: RustBuffer.ByVa
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_ladder_review_delay_hours(uniffi_out_err: UniffiRustCallStatus, 
 ): Long
-external fun uniffi_ari_ffi_fn_func_tuned_ladder_cutoff_range(uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_tuned_ladder_parse(`stored`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_wake_sensitivity_default(uniffi_out_err: UniffiRustCallStatus, 
@@ -2091,7 +2122,13 @@ external fun uniffi_ari_ffi_fn_func_wake_word_models(uniffi_out_err: UniffiRustC
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_save_clip(`dir`: RustBuffer.ByValue,`stem`: RustBuffer.ByValue,`pcm`: RustBuffer.ByValue,`sidecar`: RustBuffer.ByValue,`maxFiles`: Int,`maxBytes`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_func_score_tuning_session(`id`: Int,`model`: RustBuffer.ByValue,`files`: Long,`pcm`: RustBuffer.ByValue,`runInSamples`: Long,`takes`: RustBuffer.ByValue,`progress`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_silero_vad_probabilities(`model`: RustBuffer.ByValue,`pcm`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_tuning_schedule(uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_tuning_take_kinds(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_wake_model_files(`model`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -2265,9 +2302,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_func_ladder_review_delay_hours() != 49547.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_func_tuned_ladder_cutoff_range() != 3788.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if (lib.uniffi_ari_ffi_checksum_func_tuned_ladder_parse() != 13675.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2286,7 +2320,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_func_save_clip() != 393.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_func_score_tuning_session() != 37373.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_func_silero_vad_probabilities() != 16927.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_tuning_schedule() != 50509.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_tuning_take_kinds() != 5644.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_wake_model_files() != 24847.toShort()) {
@@ -2628,6 +2671,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_typed_finished() != 12386.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_ffituningprogress_scored() != 22876.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicehost_load_model() != 4376.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2716,9 +2762,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffiwakedetector_process_audio() != 57244.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_ari_ffi_checksum_method_ffiwakedetector_process_reads() != 1107.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffiwakedetector_reset() != 59671.toShort()) {
@@ -10975,6 +11018,318 @@ public object FfiConverterTypeFfiTasksProvider: FfiConverter<FfiTasksProvider, L
 
 
 /**
+ * Hears a session's scoring move on: `done` of `total` takes scored.
+ */
+public interface FfiTuningProgress {
+    
+    fun `scored`(`done`: kotlin.UInt, `total`: kotlin.UInt)
+    
+    companion object
+}
+
+/**
+ * Hears a session's scoring move on: `done` of `total` takes scored.
+ */
+open class FfiTuningProgressImpl: Disposable, AutoCloseable, FfiTuningProgress
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_ari_ffi_fn_free_ffituningprogress(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_ari_ffi_fn_clone_ffituningprogress(handle, status)
+        }
+    }
+
+    override fun `scored`(`done`: kotlin.UInt, `total`: kotlin.UInt)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffituningprogress_scored(
+        it,
+        FfiConverterUInt.lower(`done`),FfiConverterUInt.lower(`total`),_status)
+}
+    }
+    
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceFfiTuningProgress {
+    internal object `scored`: UniffiCallbackInterfaceFfiTuningProgressMethod0 {
+        override fun callback(`uniffiHandle`: Long,`done`: Int,`total`: Int,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiTuningProgress.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`scored`(
+                    FfiConverterUInt.lift(`done`),
+                    FfiConverterUInt.lift(`total`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeFfiTuningProgress.handleMap.remove(handle)
+        }
+    }
+
+    internal object uniffiClone: UniffiCallbackInterfaceClone {
+        override fun callback(handle: Long): Long {
+            return FfiConverterTypeFfiTuningProgress.handleMap.clone(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceFfiTuningProgress.UniffiByValue(
+        uniffiFree,
+        uniffiClone,
+        `scored`,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_ari_ffi_fn_init_callback_vtable_ffituningprogress(vtable)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiTuningProgress: FfiConverter<FfiTuningProgress, Long> {
+    internal val handleMap = UniffiHandleMap<FfiTuningProgress>()
+
+    override fun lower(value: FfiTuningProgress): Long {
+        if (value is FfiTuningProgressImpl) {
+             // Rust-implemented object.  Clone the handle and return it
+            return value.uniffiCloneHandle()
+         } else {
+            // Kotlin object, generate a new vtable handle and return that.
+            return handleMap.insert(value)
+         }
+    }
+
+    override fun lift(value: Long): FfiTuningProgress {
+        if ((value and 1.toLong()) == 0.toLong()) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return FfiTuningProgressImpl(UniffiWithHandle, value)
+        } else {
+            // Kotlin-generated handle, get the object from the handle map
+            return handleMap.remove(value)
+        }
+    }
+
+    override fun read(buf: ByteBuffer): FfiTuningProgress {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: FfiTuningProgress) = 8UL
+
+    override fun write(value: FfiTuningProgress, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
  * What the pipeline needs from the app: model files, wakes, settings and
  * log lines. Called on engine threads and the capture thread;
  * hand work on rather than doing it in the call.
@@ -12165,7 +12520,7 @@ public object FfiConverterTypeFfiVoicePipeline: FfiConverter<FfiVoicePipeline, L
 
 
 /**
- * One wake engine outside the pipeline, for the tuner and the parity test.
+ * One wake engine outside the pipeline, for the parity tests.
  * Audio is 16 kHz mono as 16-bit little-endian bytes.
  */
 public interface FfiWakeDetectorInterface {
@@ -12174,12 +12529,6 @@ public interface FfiWakeDetectorInterface {
      * Whether the wake word was detected in `pcm`.
      */
     fun `processAudio`(`pcm`: kotlin.ByteArray): kotlin.Boolean
-    
-    /**
-     * `pcm` fed in reads of `chunk` samples, as the capture loop would:
-     * whether any read detected. One crossing for a whole take.
-     */
-    fun `processReads`(`pcm`: kotlin.ByteArray, `chunk`: kotlin.UInt): kotlin.Boolean
     
     fun `reset`()
     
@@ -12193,7 +12542,7 @@ public interface FfiWakeDetectorInterface {
 }
 
 /**
- * One wake engine outside the pipeline, for the tuner and the parity test.
+ * One wake engine outside the pipeline, for the parity tests.
  * Audio is 16 kHz mono as 16-bit little-endian bytes.
  */
 open class FfiWakeDetector: Disposable, AutoCloseable, FfiWakeDetectorInterface
@@ -12310,23 +12659,6 @@ open class FfiWakeDetector: Disposable, AutoCloseable, FfiWakeDetectorInterface
     UniffiLib.uniffi_ari_ffi_fn_method_ffiwakedetector_process_audio(
         it,
         FfiConverterByteArray.lower(`pcm`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * `pcm` fed in reads of `chunk` samples, as the capture loop would:
-     * whether any read detected. One crossing for a whole take.
-     */override fun `processReads`(`pcm`: kotlin.ByteArray, `chunk`: kotlin.UInt): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_ari_ffi_fn_method_ffiwakedetector_process_reads(
-        it,
-        FfiConverterByteArray.lower(`pcm`),FfiConverterUInt.lower(`chunk`),_status)
 }
     }
     )
@@ -12791,8 +13123,8 @@ public object FfiConverterTypeFfiWakeLog: FfiConverter<FfiWakeLog, Long> {
 
 
 /**
- * A model's files, read once and shared by many detectors: the tuner builds a
- * fresh engine for every step of every take's search.
+ * A model's files, read once and shared by many detectors: the tuner's
+ * scoring builds a fresh engine for every step of every take's search.
  */
 public interface FfiWakeModelFilesInterface {
     
@@ -12800,8 +13132,8 @@ public interface FfiWakeModelFilesInterface {
 }
 
 /**
- * A model's files, read once and shared by many detectors: the tuner builds a
- * fresh engine for every step of every take's search.
+ * A model's files, read once and shared by many detectors: the tuner's
+ * scoring builds a fresh engine for every step of every take's search.
  */
 open class FfiWakeModelFiles: Disposable, AutoCloseable, FfiWakeModelFilesInterface
 {
@@ -15293,47 +15625,6 @@ public object FfiConverterTypeFfiCpuInfo: FfiConverterRustBuffer<FfiCpuInfo> {
 
 
 
-/**
- * The range a tuned cutoff may take.
- */
-data class FfiCutoffRange (
-    var `min`: kotlin.Float
-    , 
-    var `max`: kotlin.Float
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiCutoffRange: FfiConverterRustBuffer<FfiCutoffRange> {
-    override fun read(buf: ByteBuffer): FfiCutoffRange {
-        return FfiCutoffRange(
-            FfiConverterFloat.read(buf),
-            FfiConverterFloat.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiCutoffRange) = (
-            FfiConverterFloat.allocationSize(value.`min`) +
-            FfiConverterFloat.allocationSize(value.`max`)
-    )
-
-    override fun write(value: FfiCutoffRange, buf: ByteBuffer) {
-            FfiConverterFloat.write(value.`min`, buf)
-            FfiConverterFloat.write(value.`max`, buf)
-    }
-}
-
-
-
 data class FfiIconText (
     var `icon`: kotlin.String?
     , 
@@ -16787,6 +17078,53 @@ public object FfiConverterTypeFfiSessionConfig: FfiConverterRustBuffer<FfiSessio
 
 
 /**
+ * One take of a recorded session: what it asked for, and where its samples
+ * are in the session, `start` to `end`.
+ */
+data class FfiSessionTake (
+    var `kind`: FfiTakeKind
+    , 
+    var `start`: kotlin.ULong
+    , 
+    var `end`: kotlin.ULong
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSessionTake: FfiConverterRustBuffer<FfiSessionTake> {
+    override fun read(buf: ByteBuffer): FfiSessionTake {
+        return FfiSessionTake(
+            FfiConverterTypeFfiTakeKind.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSessionTake) = (
+            FfiConverterTypeFfiTakeKind.allocationSize(value.`kind`) +
+            FfiConverterULong.allocationSize(value.`start`) +
+            FfiConverterULong.allocationSize(value.`end`)
+    )
+
+    override fun write(value: FfiSessionTake, buf: ByteBuffer) {
+            FfiConverterTypeFfiTakeKind.write(value.`kind`, buf)
+            FfiConverterULong.write(value.`start`, buf)
+            FfiConverterULong.write(value.`end`, buf)
+    }
+}
+
+
+
+/**
  * Result of a settings-time skill invocation, mirrored from
  * [`ari_core::SettingsQueryResult`] across the UniFFI boundary. `options`
  * reuses [`FfiSelectOption`] (the same record `dynamic_select` config
@@ -17499,6 +17837,62 @@ public object FfiConverterTypeFfiTunedSession: FfiConverterRustBuffer<FfiTunedSe
             FfiConverterInt.write(value.`id`, buf)
             FfiConverterSequenceFloat.write(value.`phraseScores`, buf)
             FfiConverterSequenceFloat.write(value.`decoyScores`, buf)
+    }
+}
+
+
+
+/**
+ * The schedule a tuning session is recorded on. See [`tuning`].
+ */
+data class FfiTuningSchedule (
+    var `takes`: kotlin.UInt
+    , 
+    var `runInMs`: kotlin.ULong
+    , 
+    var `getReadyMs`: kotlin.ULong
+    , 
+    var `cueClearanceMs`: kotlin.ULong
+    , 
+    var `takeMs`: kotlin.ULong
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiTuningSchedule: FfiConverterRustBuffer<FfiTuningSchedule> {
+    override fun read(buf: ByteBuffer): FfiTuningSchedule {
+        return FfiTuningSchedule(
+            FfiConverterUInt.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiTuningSchedule) = (
+            FfiConverterUInt.allocationSize(value.`takes`) +
+            FfiConverterULong.allocationSize(value.`runInMs`) +
+            FfiConverterULong.allocationSize(value.`getReadyMs`) +
+            FfiConverterULong.allocationSize(value.`cueClearanceMs`) +
+            FfiConverterULong.allocationSize(value.`takeMs`)
+    )
+
+    override fun write(value: FfiTuningSchedule, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`takes`, buf)
+            FfiConverterULong.write(value.`runInMs`, buf)
+            FfiConverterULong.write(value.`getReadyMs`, buf)
+            FfiConverterULong.write(value.`cueClearanceMs`, buf)
+            FfiConverterULong.write(value.`takeMs`, buf)
     }
 }
 
@@ -19544,6 +19938,43 @@ public object FfiConverterTypeFfiSttFailure: FfiConverterRustBuffer<FfiSttFailur
 
 
 
+/**
+ * See [`TakeKind`].
+ */
+
+enum class FfiTakeKind {
+    
+    PHRASE,
+    DECOY;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiTakeKind: FfiConverterRustBuffer<FfiTakeKind> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiTakeKind.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiTakeKind) = 4UL
+
+    override fun write(value: FfiTakeKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 enum class FfiUrgency {
     
@@ -21257,6 +21688,34 @@ public object FfiConverterSequenceTypeFfiSelectOption: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiSessionTake: FfiConverterRustBuffer<List<FfiSessionTake>> {
+    override fun read(buf: ByteBuffer): List<FfiSessionTake> {
+        val len = buf.getInt()
+        return List<FfiSessionTake>(len) {
+            FfiConverterTypeFfiSessionTake.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiSessionTake>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiSessionTake.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiSessionTake>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiSessionTake.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiSkillUpdate: FfiConverterRustBuffer<List<FfiSkillUpdate>> {
     override fun read(buf: ByteBuffer): List<FfiSkillUpdate> {
         val len = buf.getInt()
@@ -21443,6 +21902,34 @@ public object FfiConverterSequenceTypeFfiWakeWordModel: FfiConverterRustBuffer<L
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeFfiWakeWordModel.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiTakeKind: FfiConverterRustBuffer<List<FfiTakeKind>> {
+    override fun read(buf: ByteBuffer): List<FfiTakeKind> {
+        val len = buf.getInt()
+        return List<FfiTakeKind>(len) {
+            FfiConverterTypeFfiTakeKind.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiTakeKind>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiTakeKind.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiTakeKind>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiTakeKind.write(it, buf)
         }
     }
 }
@@ -21757,21 +22244,6 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     
 
         /**
-         * [`TunedLadder::MIN_CUTOFF`] and [`TunedLadder::MAX_CUTOFF`], the bounds of
-         * the tuner's search. Interim: the search moves into the engine in step 3 of
-         * the audio-in plan, and this goes with it.
-         */ fun `tunedLadderCutoffRange`(): FfiCutoffRange {
-            return FfiConverterTypeFfiCutoffRange.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_ari_ffi_fn_func_tuned_ladder_cutoff_range(
-    
-        _status)
-}
-    )
-    }
-    
-
-        /**
          * See [`TunedLadder::parse`].
          */ fun `tunedLadderParse`(`stored`: kotlin.String?): FfiTunedLadder? {
             return FfiConverterOptionalTypeFfiTunedLadder.lift(
@@ -21852,6 +22324,23 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     
 
         /**
+         * Where each take of a recorded session sits. See [`tuning::score`]. `pcm` is
+         * the whole session, as 16-bit little-endian bytes; its first
+         * `run_in_samples` are the room before the first prompt. Blocking, for
+         * several seconds: call it off the main thread.
+         */
+    @Throws(FfiVoiceException::class) fun `scoreTuningSession`(`id`: kotlin.Int, `model`: FfiWakeWordModel, `files`: FfiWakeModelFiles, `pcm`: kotlin.ByteArray, `runInSamples`: kotlin.ULong, `takes`: List<FfiSessionTake>, `progress`: FfiTuningProgress): FfiTunedSession {
+            return FfiConverterTypeFfiTunedSession.lift(
+    uniffiRustCallWithError(FfiVoiceException) { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_score_tuning_session(
+    
+        FfiConverterInt.lower(`id`),FfiConverterTypeFfiWakeWordModel.lower(`model`),FfiConverterTypeFfiWakeModelFiles.lower(`files`),FfiConverterByteArray.lower(`pcm`),FfiConverterULong.lower(`runInSamples`),FfiConverterSequenceTypeFfiSessionTake.lower(`takes`),FfiConverterTypeFfiTuningProgress.lower(`progress`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Silero's speech probability for each whole 512-sample window of `pcm`
          * (16-bit little-endian),
          * from the start, carrying state window to window. For the phone test that
@@ -21863,6 +22352,29 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_silero_vad_probabilities(
     
         FfiConverterByteArray.lower(`model`),FfiConverterByteArray.lower(`pcm`),_status)
+}
+    )
+    }
+    
+ fun `tuningSchedule`(): FfiTuningSchedule {
+            return FfiConverterTypeFfiTuningSchedule.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_tuning_schedule(
+    
+        _status)
+}
+    )
+    }
+    
+
+        /**
+         * What each take of a session asks for, in order. See [`tuning::take_kinds`].
+         */ fun `tuningTakeKinds`(): List<FfiTakeKind> {
+            return FfiConverterSequenceTypeFfiTakeKind.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_tuning_take_kinds(
+    
+        _status)
 }
     )
     }

@@ -13,8 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   skills, choosing an assistant, reading what a skill asks Ari to show or do (cards,
   alarms, notifications, actions), deciding what pressing a card's button does, and
   finding a skill's sounds and pictures, and the list of speech models with which serves
-  your language, now run in Ari's engine instead of the app, so future desktop versions
-  can share them.
+  your language, and measuring your voice when tuning the wake word's sensitivity, now
+  run in Ari's engine instead of the app, so future desktop versions can share them.
   Nothing should behave differently; if any of them does, please report it.
 
 ### Fixed

@@ -21,24 +21,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
-import uniffi.ari_ffi.FfiOperatingPoint
+import uniffi.ari_ffi.FfiSessionTake
+import uniffi.ari_ffi.FfiTakeKind
 import uniffi.ari_ffi.FfiTunedSession
+import uniffi.ari_ffi.FfiTuningProgress
 import uniffi.ari_ffi.FfiVoiceException
-import uniffi.ari_ffi.FfiWakeDetector
 import uniffi.ari_ffi.FfiWakeModelFiles
 import uniffi.ari_ffi.FfiWakeWordModel
-import uniffi.ari_ffi.tunedLadderCutoffRange
+import uniffi.ari_ffi.scoreTuningSession
+import uniffi.ari_ffi.tuningSchedule
+import uniffi.ari_ffi.tuningTakeKinds
 import uniffi.ari_ffi.wakeModelFiles
 
-/** What a take asked the person to say. */
-enum class TakeKind { PHRASE, DECOY }
-
 /** One prompt in a session: what to say, and whether it should wake Ari. */
-data class Take(val kind: TakeKind, @StringRes val promptRes: Int)
+data class Take(val kind: FfiTakeKind, @StringRes val promptRes: Int)
 
 /**
  * Chooses a sensitivity by measuring it, rather than asking the user to guess
- * what "Medium" means for their voice in their kitchen.
+ * what "Medium" means for their voice in their kitchen. The schedule, the
+ * order of the takes and the measuring are the engine's (ari-voice
+ * `tuning`); this records the session, plays the cues and keeps the
+ * recording.
  *
  * The audio comes off [ListenFeed] for the same reason [WakeSampleRecorder]
  * takes it from there: a setting tuned on a different microphone path is a
@@ -93,7 +96,7 @@ class SensitivityTuner @Inject constructor(
     private var owningBus = false
 
     /**
-     * Record [TAKES] takes for session [id] and score them.
+     * Record [takes] for session [id] and score them.
      *
      * Returns null when the microphone never produced audio or somebody else
      * holds the bus — both of which the caller has to tell the user about,
@@ -153,30 +156,31 @@ class SensitivityTuner @Inject constructor(
         // warm-up by the time the phrase arrives.
         val session = ArrayList<ShortArray>()
         val windows = ArrayList<IntRange>()
+        val schedule = tuningSchedule()
+        val runInMs = schedule.runInMs.toLong()
 
-        collect(channel, session, WARMUP_MS) { elapsed, level ->
-            State.WarmingUp(((WARMUP_MS - elapsed) / 1000L).toInt() + 1, level)
+        collect(channel, session, runInMs) { elapsed, level ->
+            State.WarmingUp(((runInMs - elapsed) / 1000L).toInt() + 1, level)
         }
         // Everything recorded before the first prompt: the room, with nobody
-        // saying the phrase. This, and not the audio immediately before each
-        // attempt, is what every attempt is warmed up on.
-        val runIn = 0 until session.sumOf { it.size }
+        // saying the phrase, which every take is scored after.
+        val runInSamples = session.sumOf { it.size }
         TuningCues().use { cues ->
             takes.forEachIndexed { index, take ->
                 val attempt = index + 1
                 cues.getReady()
-                collect(channel, session, GET_READY_MS) { _, _ ->
+                collect(channel, session, schedule.getReadyMs.toLong()) { _, _ ->
                     State.GetReady(attempt, takes.size, take)
                 }
                 // The screen says "now" with the beep, but the attempt starts
                 // once the beep is out of the room: the microphone hears the
                 // speaker, and an attempt is meant to hold the person alone.
                 cues.sayIt()
-                collect(channel, session, CUE_CLEAR_MS) { _, level ->
+                collect(channel, session, TuningCues.BEEP_MS + schedule.cueClearanceMs.toLong()) { _, level ->
                     State.Listening(attempt, takes.size, level, take)
                 }
                 val start = session.sumOf { it.size }
-                collect(channel, session, LISTEN_MS) { _, level ->
+                collect(channel, session, schedule.takeMs.toLong()) { _, level ->
                     State.Listening(attempt, takes.size, level, take)
                 }
                 windows += start until session.sumOf { it.size }
@@ -206,19 +210,25 @@ class SensitivityTuner @Inject constructor(
             ),
             timestampMs = System.currentTimeMillis(),
             durationMs = pcm.size * 1000L / SAMPLE_RATE,
-            marks = windows.filterIndexed { index, _ -> takes[index].kind == TakeKind.PHRASE }
+            marks = windows.filterIndexed { index, _ -> takes[index].kind == FfiTakeKind.PHRASE }
                 .map { it.last * 1000L / SAMPLE_RATE },
         )
 
         val files = modelFiles(model) ?: return null
-        val phrases = mutableListOf<Float>()
-        val decoys = mutableListOf<Float>()
-        windows.forEachIndexed { index, window ->
-            _state.value = State.Scoring(index, takes.size)
-            val score = threshold(pcm, runIn, window, files, model)
-            if (takes[index].kind == TakeKind.PHRASE) phrases += score else decoys += score
+        val recorded = windows.mapIndexed { index, window ->
+            FfiSessionTake(takes[index].kind, window.first.toULong(), (window.last + 1).toULong())
         }
-        return FfiTunedSession(id = id, phraseScores = phrases, decoyScores = decoys)
+        val progress = object : FfiTuningProgress {
+            override fun scored(done: UInt, total: UInt) {
+                _state.value = State.Scoring(done.toInt(), total.toInt())
+            }
+        }
+        return try {
+            scoreTuningSession(id, model, files, pcmBytes(pcm), runInSamples.toULong(), recorded, progress)
+        } catch (e: FfiVoiceException) {
+            Log.e(TAG, "Could not score session $id: ${e.message}")
+            null
+        }
     }
 
     /** Drains [channel] into [into] for [durationMs], reporting progress. */
@@ -248,87 +258,7 @@ class SensitivityTuner @Inject constructor(
         return pcm
     }
 
-    /**
-     * Whether [level] would have woken Ari on the attempt at [window].
-     *
-     * [runIn] is the room before the first prompt, replayed ahead of every
-     * attempt. Two reasons, and both were found the hard way.
-     *
-     * The engine reports nothing for its first MIN_SLICES_BEFORE_DETECTION
-     * probabilities — three seconds on a stride-3 model — so an attempt handed
-     * to a fresh engine on its own can never fire however clearly it was
-     * spoken: five attempts, zero heard, from a speaker who scores 16 of 16
-     * offline.
-     *
-     * And the run-in has to be speech-free. Using the audio immediately before
-     * each attempt puts the PREVIOUS attempt in it; the engine detects that,
-     * detection resets the cool-off, and the next attempt lands inside a three
-     * second blind period. It cost roughly one attempt per session and it cost
-     * it only on models with a longer stride, which is to say it looked exactly
-     * like the new model being worse than the one it replaced.
-     *
-     * A fresh engine per attempt, and that part is not defensive:
-     * microWakeWord's reset() clears the frontend and the detection window but
-     * leaves the TFLite interpreter's variable tensors alone, so a reused engine
-     * scores attempt five with attempt four still inside it.
-     */
-    private fun fires(
-        pcm: ShortArray,
-        runIn: IntRange,
-        window: IntRange,
-        files: FfiWakeModelFiles,
-        model: FfiWakeWordModel,
-        cutoff: Float,
-    ): Boolean = FfiWakeDetector(
-        model = model,
-        point = FfiOperatingPoint(cutoff, model.medium.slidingWindowSize),
-        resetOnDetection = true,
-        files = files,
-    ).use { engine ->
-        feed(engine, pcm, runIn)
-        feed(engine, pcm, window)
-    }
-
-    /**
-     * The highest cutoff at which this take still wakes Ari, or 0 if none does.
-     *
-     * Found by bisection rather than by sweeping a grid, which halves the work
-     * and answers more precisely. It is sound because detection is monotonic in
-     * the cutoff: the engine fires when the window's summed probability exceeds
-     * `cutoff * windowSize`, so a take that fires at some cutoff fires at every
-     * lower one. If that rule ever changes in `MicroWakeWordEngine.cpp` this
-     * search silently starts returning nonsense, which is why the port of the
-     * rule is tested rather than assumed.
-     *
-     * The top of [tunedLadderCutoffRange] bounds the search because past it
-     * the int8 quantisation makes neighbouring cutoffs identical and the
-     * search would be bisecting noise.
-     */
-    private fun threshold(
-        pcm: ShortArray,
-        runIn: IntRange,
-        window: IntRange,
-        files: FfiWakeModelFiles,
-        model: FfiWakeWordModel,
-    ): Float {
-        fun firesAt(cutoff: Float) = fires(pcm, runIn, window, files, model, cutoff)
-        val range = tunedLadderCutoffRange()
-        if (!firesAt(range.min)) return 0f
-        if (firesAt(range.max)) return range.max
-        var low = range.min
-        var high = range.max
-        repeat(SEARCH_STEPS) {
-            val mid = (low + high) / 2f
-            if (firesAt(mid)) low = mid else high = mid
-        }
-        return low
-    }
-
-    /** Returns whether the engine fired anywhere in [range], fed in the capture loop's reads. */
-    private fun feed(engine: FfiWakeDetector, pcm: ShortArray, range: IntRange): Boolean =
-        engine.processReads(pcmBytes(pcm, range.first, range.last + 1), CHUNK_SIZE.toUInt())
-
-    /** The model's files, read once per session and shared by every engine the search builds. */
+    /** The model's files, read once per session and shared by every engine the scoring builds. */
     private fun modelFiles(model: FfiWakeWordModel): FfiWakeModelFiles? = try {
         val bytes = wakeModelFiles(model).map { name -> context.assets.open(name).use { it.readBytes() } }
         FfiWakeModelFiles(bytes[0], bytes.getOrNull(1), bytes.getOrNull(2))
@@ -353,55 +283,23 @@ class SensitivityTuner @Inject constructor(
     companion object {
         private const val TAG = "SensitivityTuner"
 
-        /**
-         * Takes in a session, split evenly between the phrase and the decoys.
-         *
-         * Twelve, because the decoys are what set the ladder and six of them is
-         * the fewest that can catch a habitual near-miss. There is no gain in
-         * running longer: the session is not searching for a threshold by trial
-         * and error, it is measuring where each take sits, and the twelfth take
-         * measures exactly as well as the fiftieth would. Nobody's patience is
-         * spent converging.
-         */
-        const val TAKES = 12
-
-        /** Bisection steps. Six resolves the cutoff to about 0.01. */
-        private const val SEARCH_STEPS = 6
-
-        private const val GET_READY_MS = 700L
-
-        /** The "now" beep, plus the speaker's output latency with room to spare. */
-        private const val CUE_CLEAR_MS = TuningCues.BEEP_MS + 150L
-
-        /**
-         * Run-in fed to the engine before each attempt. Comfortably past
-         * MIN_SLICES_BEFORE_DETECTION (100 probabilities — 3 s on a stride-3
-         * model, more on anything slower), because the app cannot see a model's
-         * stride from this side of the JNI boundary.
-         */
-        private const val WARMUP_MS = 5_000L
-        private const val WARMUP_SAMPLES = (WARMUP_MS * 16).toInt()
-        private const val LISTEN_MS = 2_500L
         private const val AUDIO_TIMEOUT_MS = 1_000L
-        private const val CHUNK_SIZE = 480
         private const val SAMPLE_RATE = 16000L
         private const val FLOOR_DB = -60.0
 
         /**
-         * The prompts for one session: the phrase and a decoy, alternating.
-         *
-         * Alternating rather than blocked, so neither half is said in the
-         * sing-song a person falls into after the fourth identical prompt.
-         * Decoys are drawn fresh each session — half of them sound like the
-         * wake phrase and half are ordinary sentences, because a ladder set
-         * only against near-misses is tuned for a trap nobody walks into, and
-         * one set only against unrelated speech has never been tested at all.
+         * The prompts for one session, in the order the engine asks for
+         * [kinds], each decoy drawn fresh and never twice: a repeated decoy
+         * measures one sentence twice.
          */
-        fun takeList(): List<Take> = DECOY_PROMPTS.shuffled().take(TAKES / 2).flatMap { decoy ->
-            listOf(
-                Take(TakeKind.PHRASE, R.string.sensitivity_tuning_prompt_phrase),
-                Take(TakeKind.DECOY, decoy),
-            )
+        fun takeList(kinds: List<FfiTakeKind> = tuningTakeKinds()): List<Take> {
+            val decoys = DECOY_PROMPTS.shuffled().iterator()
+            return kinds.map { kind ->
+                when (kind) {
+                    FfiTakeKind.PHRASE -> Take(kind, R.string.sensitivity_tuning_prompt_phrase)
+                    FfiTakeKind.DECOY -> Take(kind, decoys.next())
+                }
+            }
         }
 
         /**
