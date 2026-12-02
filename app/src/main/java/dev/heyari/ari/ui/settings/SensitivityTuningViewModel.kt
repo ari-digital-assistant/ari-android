@@ -130,6 +130,7 @@ class SensitivityTuningViewModel @Inject constructor(
             if (tightened == null || tightened == ladder.modelId) {
                 settingsRepository.setLadderTightenedAt(0L)
                 settingsRepository.setLadderBeforeTightening(null)
+                settingsRepository.setSensitivityBeforeTightening(null)
                 settingsRepository.setLadderTightenedModel(null)
             }
             // The running detector was built with the old ladder and keeps it

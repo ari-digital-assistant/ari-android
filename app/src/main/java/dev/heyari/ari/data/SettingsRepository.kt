@@ -244,6 +244,23 @@ class SettingsRepository @Inject constructor(
     }
 
     /**
+     * The sensitivity in force before the last self-tightening, so undoing it
+     * puts that back as well. The tightening moves the user to Medium on a
+     * stricter ladder, and the old ladder's Medium is looser than where they
+     * were.
+     */
+    val sensitivityBeforeTightening: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SENSITIVITY_BEFORE_TIGHTENING]
+    }.distinctUntilChanged()
+
+    suspend fun setSensitivityBeforeTightening(name: String?) {
+        context.dataStore.edit { prefs ->
+            if (name == null) prefs.remove(KEY_SENSITIVITY_BEFORE_TIGHTENING)
+            else prefs[KEY_SENSITIVITY_BEFORE_TIGHTENING] = name
+        }
+    }
+
+    /**
      * Which model the last self-tightening was for, so undoing it restores
      * that model's ladder. [ladderBeforeTightening] cannot say: it is null
      * whenever the model was on its built-in ladder.
@@ -997,6 +1014,7 @@ class SettingsRepository @Inject constructor(
         private val KEY_LADDER_TIGHTENED_AT = longPreferencesKey("ladder_tightened_at")
         private val KEY_LADDER_BEFORE_TIGHTENING = stringPreferencesKey("ladder_before_tightening")
         private val KEY_LADDER_TIGHTENED_MODEL = stringPreferencesKey("ladder_tightened_model")
+        private val KEY_SENSITIVITY_BEFORE_TIGHTENING = stringPreferencesKey("sensitivity_before_tightening")
         private val KEY_ACTIVE_LLM_MODEL = stringPreferencesKey("active_llm_model")
         private val KEY_ACTIVE_ASSISTANT = stringPreferencesKey("active_assistant")
         private val KEY_ACTIVE_TTS_VOICE = stringPreferencesKey("active_tts_voice")

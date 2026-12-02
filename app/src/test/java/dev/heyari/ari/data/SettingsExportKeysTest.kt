@@ -16,6 +16,7 @@ class SettingsExportKeysTest {
         // Wake tuning measured on this phone's microphone, and its history.
         "wake_ladder", "false_wake_log", "false_wake_notified_at",
         "ladder_tightened_at", "ladder_before_tightening", "ladder_tightened_model",
+        "sensitivity_before_tightening",
         // The contributor id is the credential for shared recordings.
         "contributor_id", "has_shared_recordings",
         // This install's identity and its bug reports' delete tokens.

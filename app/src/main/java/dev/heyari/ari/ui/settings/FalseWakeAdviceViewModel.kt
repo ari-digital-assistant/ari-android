@@ -109,6 +109,7 @@ class FalseWakeAdviceViewModel @Inject constructor(
                     settingsRepository.setLadderBeforeTightening(
                         settingsRepository.wakeLadder(modelId).first()
                     )
+                    settingsRepository.setSensitivityBeforeTightening(current.current.name)
                     settingsRepository.setLadderTightenedModel(modelId)
                     settingsRepository.setWakeLadder(modelId, remedy.ladder.format())
                     settingsRepository.setWakeWordSensitivity(modelId, FfiWakeSensitivity.MEDIUM.name)
@@ -132,13 +133,15 @@ class FalseWakeAdviceViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.setLadderTightenedAt(0L)
             settingsRepository.setLadderBeforeTightening(null)
+            settingsRepository.setSensitivityBeforeTightening(null)
             settingsRepository.setLadderTightenedModel(null)
             _state.update { it.copy(settled = true) }
         }
     }
 
     /**
-     * REVIEW: somebody stopped being heard. Put the old ladder back.
+     * REVIEW: somebody stopped being heard. Put the old ladder and the old
+     * sensitivity back.
      *
      * A null stored ladder is the correct thing to write when there was none
      * before — it returns the phone to the model's built-in numbers, which is
@@ -151,7 +154,14 @@ class FalseWakeAdviceViewModel @Inject constructor(
             val modelId = settingsRepository.ladderTightenedModel.first()
                 ?: wakeWordModelById(settingsRepository.activeWakeWordId.first()).id
             settingsRepository.setWakeLadder(modelId, settingsRepository.ladderBeforeTightening.first())
+            // A tightening from before the sensitivity was kept came from Low:
+            // it is the only level the engine tightens from.
+            settingsRepository.setWakeWordSensitivity(
+                modelId,
+                settingsRepository.sensitivityBeforeTightening.first() ?: FfiWakeSensitivity.LOW.name,
+            )
             settingsRepository.setLadderBeforeTightening(null)
+            settingsRepository.setSensitivityBeforeTightening(null)
             settingsRepository.setLadderTightenedModel(null)
             settingsRepository.setLadderTightenedAt(0L)
             reviewScheduler.cancel()

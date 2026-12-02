@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Turning the phone sideways while talking to Ari no longer ends the conversation and
   starts a new one that hears Ari's own reply as a false wake. An answer's cards left on
   screen no longer close when the phone is turned, either.
+- When Ari has made itself less sensitive and you answer "No, put it back", it now goes
+  back to Low as well as to the old setting. It used to land on Medium, which was more
+  sensitive than before.
 
 ## [0.3.0] - 2026-11-23
 
