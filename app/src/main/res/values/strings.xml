@@ -20,6 +20,7 @@
     <string name="settings_category_tts">Voice</string>
     <string name="settings_category_conversation">Conversation</string>
     <string name="settings_category_auto_update">Auto-update</string>
+    <string name="settings_category_devices">Devices</string>
 
     <!-- Conversation settings -->
     <string name="settings_conversation_barge_in_title">Let me interrupt while Ari is speaking</string>
@@ -973,4 +974,33 @@
     <string name="whats_new_0_3_0_engine_body">The wake word, speech recognition and conversations now run in Ari\'s engine, ready for desktop versions. Nothing should feel different. If anything about talking to Ari does, please tell us with the bug button.</string>
     <string name="whats_new_0_3_0_more_title">Smaller changes</string>
     <string name="whats_new_0_3_0_more_body">Sensitivity tuning keeps the screen on, beeps when it\'s time to speak, and takes effect straight away. Setup downloads the speech model when you continue. Self-hosted Whisper works at a plain http:// address.</string>
+
+    <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
+    <string name="devices_this_phone_name">This phone\'s name</string>
+    <string name="devices_name_save">Save</string>
+    <string name="devices_paired_heading">Paired devices</string>
+    <string name="devices_paired_blurb">Your devices that work together with Ari on this phone. They find each other on the local network.</string>
+    <string name="devices_none">No paired devices yet.</string>
+    <string name="devices_kind_phone">Phone</string>
+    <string name="devices_kind_computer">Computer</string>
+    <string name="devices_remove">Remove</string>
+    <string name="devices_remove_title">Remove %1$s?</string>
+    <string name="devices_remove_body">It stops working with your other devices until it\'s paired again.</string>
+    <string name="devices_remove_cancel">Cancel</string>
+    <string name="devices_remove_failed">Couldn\'t remove %1$s.</string>
+    <string name="devices_pair_computer">Pair with a computer</string>
+    <string name="devices_scan_instructions">On the computer, open Ari\'s Preferences, then Devices, and Pair a Phone. Point the camera at the code it shows.</string>
+    <string name="devices_scan_camera_denied">Ari needs the camera to scan the code. You can type the computer\'s short code instead.</string>
+    <string name="devices_type_code_label">Or type a computer\'s 8-digit code</string>
+    <string name="devices_type_code_hint">Shown on the computer under Devices, Pair Another Computer.</string>
+    <string name="devices_pair_button">Pair</string>
+    <string name="devices_pairing">Pairing…</string>
+    <string name="devices_paired">Paired with %1$s.</string>
+    <string name="devices_done">Done</string>
+    <string name="devices_try_again">Try again</string>
+    <string name="devices_error_not_ari">That isn\'t an Ari pairing code.</string>
+    <string name="devices_error_gone">That code has run out or been used. Show a new one on the computer.</string>
+    <string name="devices_error_digits">Codes are eight digits.</string>
+    <string name="devices_error_other_paired">That device is already paired with other devices. Remove it from them first.</string>
+    <string name="devices_error_failed">Pairing didn\'t work. Check that both devices are on the same network.</string>
 </resources>

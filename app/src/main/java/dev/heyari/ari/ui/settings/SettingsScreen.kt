@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenGeneral: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenDevices: () -> Unit,
     onOpenWakeWord: () -> Unit,
     onOpenListening: () -> Unit,
     onOpenStt: () -> Unit,
@@ -71,6 +73,11 @@ fun SettingsScreen(
                 icon = Icons.Default.Shield,
                 title = stringResource(R.string.settings_category_permissions),
                 onClick = onOpenPermissions,
+            )
+            SettingsCategoryRow(
+                icon = Icons.Default.Devices,
+                title = stringResource(R.string.settings_category_devices),
+                onClick = onOpenDevices,
             )
 
             Spacer(Modifier.height(8.dp))

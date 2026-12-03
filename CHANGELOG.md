@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+### Added
+
+- Settings, Devices: pair this phone with Ari on a computer by scanning the QR code in the
+  computer's Preferences, under Devices, or by typing its 8-digit code. Rename the phone,
+  and see and remove the devices paired with it. Ari asks for the camera to scan, and
+  paired devices find each other on the local network.
+
 ### Changed
 
 - Answering a card's button or stopping an alarm by voice, installing and updating

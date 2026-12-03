@@ -26,6 +26,9 @@ media = "1.8.0"
 # to the newer 13.4.1, because that is the pairing the wrapper is built and
 # tested against and the renderer gains us nothing by being newer.
 ramaniMaplibre = "0.13.0"
+# The camera and the QR decoder that scan a computer's pairing code.
+camerax = "1.7.0"
+zxing = "3.5.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -58,6 +61,10 @@ richtext-ui-material3 = { group = "com.halilibo.compose-richtext", name = "richt
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 ramani-maplibre = { group = "org.ramani-maps", name = "ramani-maplibre", version.ref = "ramaniMaplibre" }
 androidx-media = { group = "androidx.media", name = "media", version.ref = "media" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

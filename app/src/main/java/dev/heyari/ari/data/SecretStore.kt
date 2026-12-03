@@ -23,6 +23,7 @@ private const val KEY_ALIAS = "ari_secret_store"
 private const val TRANSFORMATION = "AES/GCM/NoPadding"
 private const val GCM_TAG_BITS = 128
 private const val IV_BYTES = 12
+private const val DEVICE_STATE = "ari_devices_state"
 
 /** Every key the old EncryptedSharedPreferences store wrote its Tink keysets under. */
 private const val LEGACY_KEYSET_PREFIX = "__androidx_security_crypto"
@@ -74,11 +75,23 @@ class SecretStore @Inject constructor(
         }.apply()
     }
 
+    /**
+     * This phone's paired-devices identity (ari-devices), its private key
+     * included. Kept apart from the skills' secrets: those are handed to the
+     * engine's assistant settings and to bug-report redaction wholesale, and
+     * this belongs to neither.
+     */
+    fun deviceState(): String? = prefs.getString(DEVICE_STATE, null)?.let { decrypt(it) }
+
+    fun setDeviceState(state: String) {
+        prefs.edit().putString(DEVICE_STATE, encrypt(state)).apply()
+    }
+
     /** Returns all stored secret entries as (skillId, key) → value. */
     fun allEntries(): Map<Pair<String, String>, String> {
         val result = mutableMapOf<Pair<String, String>, String>()
         for ((pk, stored) in prefs.all) {
-            if (stored !is String) continue
+            if (stored !is String || pk == DEVICE_STATE) continue
             val parts = pk.split("_", limit = 2)
             if (parts.size != 2) continue
             val value = decrypt(stored) ?: continue

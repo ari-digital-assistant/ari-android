@@ -26,6 +26,7 @@
     <string name="settings_category_assistant">Assistente</string>
     <string name="settings_category_tts">Voce</string>
     <string name="settings_category_auto_update">Aggiornamenti automatici</string>
+    <string name="settings_category_devices">Dispositivi</string>
     <string name="settings_category_conversation">Conversazione</string>
     <!-- Conversation settings -->
     <string name="settings_conversation_barge_in_title">Lasciami interrompere mentre Ari parla</string>
@@ -960,4 +961,33 @@
     <string name="whats_new_0_3_0_engine_body">La parola di attivazione, il riconoscimento vocale e le conversazioni ora funzionano nel motore di Ari, pronti per le versioni desktop. Non dovrebbe cambiare nulla. Se qualcosa nel parlare con Ari è diverso, segnalacelo con il pulsante segnalazioni.</string>
     <string name="whats_new_0_3_0_more_title">Altre modifiche</string>
     <string name="whats_new_0_3_0_more_body">La calibrazione della sensibilità tiene lo schermo acceso, emette un segnale quando è il momento di parlare e vale subito. La configurazione iniziale scarica il modello vocale quando prosegui. Whisper sul tuo server funziona anche con un indirizzo http://.</string>
+
+    <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
+    <string name="devices_this_phone_name">Nome di questo telefono</string>
+    <string name="devices_name_save">Salva</string>
+    <string name="devices_paired_heading">Dispositivi associati</string>
+    <string name="devices_paired_blurb">I tuoi dispositivi che lavorano insieme ad Ari su questo telefono. Si trovano tra loro sulla rete locale.</string>
+    <string name="devices_none">Ancora nessun dispositivo associato.</string>
+    <string name="devices_kind_phone">Telefono</string>
+    <string name="devices_kind_computer">Computer</string>
+    <string name="devices_remove">Rimuovi</string>
+    <string name="devices_remove_title">Rimuovere %1$s?</string>
+    <string name="devices_remove_body">Smette di funzionare con gli altri tuoi dispositivi finché non viene associato di nuovo.</string>
+    <string name="devices_remove_cancel">Annulla</string>
+    <string name="devices_remove_failed">Impossibile rimuovere %1$s.</string>
+    <string name="devices_pair_computer">Associa a un computer</string>
+    <string name="devices_scan_instructions">Sul computer, apri le Preferenze di Ari, poi Dispositivi, e Associa un telefono. Inquadra con la fotocamera il codice che mostra.</string>
+    <string name="devices_scan_camera_denied">Ari ha bisogno della fotocamera per leggere il codice. In alternativa puoi digitare il codice breve del computer.</string>
+    <string name="devices_type_code_label">Oppure digita il codice di 8 cifre di un computer</string>
+    <string name="devices_type_code_hint">Lo trovi sul computer in Dispositivi, Associa un altro computer.</string>
+    <string name="devices_pair_button">Associa</string>
+    <string name="devices_pairing">Associazione in corso…</string>
+    <string name="devices_paired">Associato a %1$s.</string>
+    <string name="devices_done">Fatto</string>
+    <string name="devices_try_again">Riprova</string>
+    <string name="devices_error_not_ari">Questo non è un codice di associazione di Ari.</string>
+    <string name="devices_error_gone">Questo codice è scaduto o è già stato usato. Mostrane uno nuovo sul computer.</string>
+    <string name="devices_error_digits">I codici sono di otto cifre.</string>
+    <string name="devices_error_other_paired">Quel dispositivo è già associato ad altri dispositivi. Prima rimuovilo da quelli.</string>
+    <string name="devices_error_failed">L\'associazione non è riuscita. Controlla che entrambi i dispositivi siano sulla stessa rete.</string>
 </resources>

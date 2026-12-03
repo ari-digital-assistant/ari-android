@@ -37,6 +37,7 @@ class AriApplication : Application(), Configuration.Provider {
     @Inject lateinit var autoUpdatePreferences: AutoUpdatePreferences
     @Inject lateinit var contributionUploader: ContributionUploader
     @Inject lateinit var appLauncher: dev.heyari.ari.actions.AppLauncher
+    @Inject lateinit var pairedDevices: dev.heyari.ari.devices.PairedDevices
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -74,6 +75,8 @@ class AriApplication : Application(), Configuration.Provider {
         // Building it on the main thread (the old @Inject AriEngine field
         // did exactly that) is what tripped the startup ANR.
         engineHolder.warmUp()
+        // The link to the user's other devices, so they can find this phone.
+        pairedDevices.start()
         // Keep the engine's app inventory fresh when apps are added/removed.
         val installedAppsFilter = android.content.IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)

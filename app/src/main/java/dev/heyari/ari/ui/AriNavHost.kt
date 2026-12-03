@@ -39,7 +39,9 @@ import dev.heyari.ari.ui.settings.SettingsTransferViewModel
 import dev.heyari.ari.ui.settings.pages.IMPORT_MIME_TYPES
 import dev.heyari.ari.ui.settings.pages.ImportDialog
 import dev.heyari.ari.ui.settings.AdviceMode
+import dev.heyari.ari.ui.settings.pages.DevicesSettingsPage
 import dev.heyari.ari.ui.settings.pages.FalseWakeAdvicePage
+import dev.heyari.ari.ui.settings.pages.PairDevicePage
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
@@ -101,6 +103,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val SETTINGS_GENERAL = "settings/general"
     const val SETTINGS_PERMISSIONS = "settings/permissions"
+    const val SETTINGS_DEVICES = "settings/devices"
+    const val SETTINGS_DEVICES_PAIR = "settings/devices/pair"
     const val SETTINGS_WAKEWORD = "settings/wakeword"
     const val SETTINGS_WAKEWORD_TUNE = "settings/wakeword/tune"
     const val SETTINGS_WAKEWORD_ADVICE = "settings/wakeword/advice?mode={mode}"
@@ -316,6 +320,9 @@ fun AriNavHost(
                 onOpenPermissions = dropUnlessResumed {
                     navController.navigate(Routes.SETTINGS_PERMISSIONS)
                 },
+                onOpenDevices = dropUnlessResumed {
+                    navController.navigate(Routes.SETTINGS_DEVICES)
+                },
                 onOpenWakeWord = dropUnlessResumed {
                     navController.navigate(Routes.SETTINGS_WAKEWORD)
                 },
@@ -342,6 +349,15 @@ fun AriNavHost(
         }
         composable(Routes.SETTINGS_PERMISSIONS) {
             PermissionsSettingsPage(onBack = dropUnlessResumed { navController.popBackStack() })
+        }
+        composable(Routes.SETTINGS_DEVICES) {
+            DevicesSettingsPage(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onPair = dropUnlessResumed { navController.navigate(Routes.SETTINGS_DEVICES_PAIR) },
+            )
+        }
+        composable(Routes.SETTINGS_DEVICES_PAIR) {
+            PairDevicePage(onBack = dropUnlessResumed { navController.popBackStack() })
         }
         composable(Routes.SETTINGS_WAKEWORD) {
             WakeWordSettingsPage(

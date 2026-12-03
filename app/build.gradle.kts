@@ -286,6 +286,10 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.androidx.media)
     implementation(libs.ramani.maplibre)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
     // Real org.json for unit tests — the Android stub returns null from
