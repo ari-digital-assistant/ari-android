@@ -697,6 +697,9 @@ internal interface UniffiCallbackInterfaceFfiDevicesHostMethod1 : com.sun.jna.Ca
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod2 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod3 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`on`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`state`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -1067,13 +1070,14 @@ internal open class UniffiVTableCallbackInterfaceFfiTasksProvider(
     }
 
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering")
 internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
     @JvmField internal var `keep`: UniffiCallbackInterfaceFfiDevicesHostMethod0? = null,
     @JvmField internal var `changed`: UniffiCallbackInterfaceFfiDevicesHostMethod1? = null,
     @JvmField internal var `log`: UniffiCallbackInterfaceFfiDevicesHostMethod2? = null,
+    @JvmField internal var `discovering`: UniffiCallbackInterfaceFfiDevicesHostMethod3? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1081,7 +1085,8 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `keep`: UniffiCallbackInterfaceFfiDevicesHostMethod0? = null,
         `changed`: UniffiCallbackInterfaceFfiDevicesHostMethod1? = null,
         `log`: UniffiCallbackInterfaceFfiDevicesHostMethod2? = null,
-    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,), Structure.ByValue
+        `discovering`: UniffiCallbackInterfaceFfiDevicesHostMethod3? = null,
+    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiDevicesHost) {
         `uniffiFree` = other.`uniffiFree`
@@ -1089,6 +1094,7 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `keep` = other.`keep`
         `changed` = other.`changed`
         `log` = other.`log`
+        `discovering` = other.`discovering`
     }
 
 }
@@ -1469,6 +1475,8 @@ external fun uniffi_ari_ffi_checksum_method_ffideviceshost_keep(
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_changed(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_log(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_discovering(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value(
 ): Short
@@ -1948,6 +1956,8 @@ external fun uniffi_ari_ffi_fn_method_ffideviceshost_keep(`ptr`: Long,`state`: R
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_changed(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_log(`ptr`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_discovering(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_clone_skillsettingsstore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
@@ -2664,6 +2674,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_log() != 17100.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_discovering() != 28316.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value() != 42909.toShort()) {
@@ -7229,6 +7242,12 @@ public interface FfiDevicesHost {
     
     fun `log`(`message`: kotlin.String)
     
+    /**
+     * Whether the link needs multicast now: hold a Wi-Fi multicast lock
+     * while it does, and only then, as receiving multicast costs battery.
+     */
+    fun `discovering`(`on`: kotlin.Boolean)
+    
     companion object
 }
 
@@ -7376,6 +7395,22 @@ open class FfiDevicesHostImpl: Disposable, AutoCloseable, FfiDevicesHost
     
 
     
+    /**
+     * Whether the link needs multicast now: hold a Wi-Fi multicast lock
+     * while it does, and only then, as receiving multicast costs battery.
+     */override fun `discovering`(`on`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_discovering(
+        it,
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    
+    
+
+    
 
     
 
@@ -7428,6 +7463,18 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
+    internal object `discovering`: UniffiCallbackInterfaceFfiDevicesHostMethod3 {
+        override fun callback(`uniffiHandle`: Long,`on`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`discovering`(
+                    FfiConverterBoolean.lift(`on`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
 
     internal object uniffiFree: UniffiCallbackInterfaceFree {
         override fun callback(handle: Long) {
@@ -7447,6 +7494,7 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
         `keep`,
         `changed`,
         `log`,
+        `discovering`,
     )
 
     // Registers the foreign callback with the Rust side.

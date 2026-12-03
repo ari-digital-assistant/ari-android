@@ -49,9 +49,10 @@ class PairedDevices @Inject constructor(
     private var devices: FfiDevices? = null
 
     /**
-     * Held while this phone has devices paired: the members find each other
-     * by DNS-SD, which arrives by multicast, and Wi-Fi drops multicast for
-     * apps that don't hold one.
+     * Held only while the engine says it's looking (for a paired device out
+     * of touch, in short bursts, or for a computer showing a short code):
+     * DNS-SD arrives by multicast, which Wi-Fi drops for apps that don't hold
+     * one, and receiving it costs battery.
      */
     private val multicast: WifiManager.MulticastLock? =
         context.getSystemService(WifiManager::class.java)
@@ -72,6 +73,13 @@ class PairedDevices @Inject constructor(
 
         override fun log(message: String) {
             Log.i(TAG, message)
+        }
+
+        override fun discovering(on: Boolean) {
+            multicast?.let { lock ->
+                if (on && !lock.isHeld) lock.acquire()
+                if (!on && lock.isHeld) lock.release()
+            }
         }
     }
 
@@ -108,10 +116,6 @@ class PairedDevices @Inject constructor(
         val devices = devices ?: return
         val paired = devices.paired().sortedBy { it.name.lowercase() }
         _state.value = State(ready = true, name = devices.name(), paired = paired)
-        multicast?.let { lock ->
-            if (paired.isNotEmpty() && !lock.isHeld) lock.acquire()
-            if (paired.isEmpty() && lock.isHeld) lock.release()
-        }
     }
 
     /** The name the user gave this phone in Android's settings, or its model. */
