@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.heyari.ari.R
+import dev.heyari.ari.assistant.AssistantRole
 import dev.heyari.ari.devices.PairedDevices
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ sealed interface Pairing {
 @HiltViewModel
 class DevicesViewModel @Inject constructor(
     private val devices: PairedDevices,
+    private val assistantRole: AssistantRole,
 ) : ViewModel() {
 
     val state: StateFlow<PairedDevices.State> = devices.state
@@ -64,6 +66,15 @@ class DevicesViewModel @Inject constructor(
         failedCode = null
         _pairing.value = Pairing.Idle
     }
+
+    /**
+     * As the default assistant, Ari stays running with the wake word off, so
+     * paired devices stay in touch. Otherwise Android may close it.
+     */
+    fun isDefaultAssistant(): Boolean = assistantRole.isDefaultAssistant()
+
+    /** Nearby devices has just been allowed. */
+    fun bluetoothAllowed() = devices.bluetoothAllowed()
 
     fun rename(name: String) {
         val trimmed = name.trim()

@@ -1,7 +1,10 @@
 package dev.heyari.ari.ui.settings.pages
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -45,8 +50,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heyari.ari.R
+import dev.heyari.ari.devices.BluetoothRadio
 import dev.heyari.ari.devices.QrScanner
 import dev.heyari.ari.ui.settings.DevicesViewModel
 import dev.heyari.ari.ui.settings.Pairing
@@ -65,6 +73,11 @@ fun DevicesSettingsPage(
     val removalFailed by viewModel.removalFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var removing by remember { mutableStateOf<FfiPairedDevice?>(null) }
+    // Read again on return, in case the user has just changed it in Android's settings.
+    var defaultAssistant by remember { mutableStateOf(viewModel.isDefaultAssistant()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        defaultAssistant = viewModel.isDefaultAssistant()
+    }
     // Resolved here, as LocalContext reads don't follow a language change.
     val couldNotRemove = removalFailed?.let { stringResource(R.string.devices_remove_failed, it) }
 
@@ -116,6 +129,24 @@ fun DevicesSettingsPage(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (!defaultAssistant) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.devices_not_default_assistant),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
             if (state.paired.isEmpty()) {
                 Text(
                     text = stringResource(R.string.devices_none),
@@ -124,6 +155,9 @@ fun DevicesSettingsPage(
             }
             state.paired.forEach { device ->
                 PairedDeviceRow(device = device, onRemove = { removing = device })
+            }
+            if (state.paired.isNotEmpty()) {
+                BluetoothAllowance(onAllowed = viewModel::bluetoothAllowed)
             }
 
             Button(onClick = onPair, modifier = Modifier.fillMaxWidth()) {
@@ -181,8 +215,62 @@ private fun PairedDeviceRow(device: FfiPairedDevice, onRemove: () -> Unit) {
 }
 
 /**
+ * Asks for Nearby devices, which Bluetooth needs, while it isn't allowed: then
+ * paired devices can reach each other when they aren't on the same network.
+ */
+@Composable
+private fun BluetoothAllowance(onAllowed: () -> Unit) {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(BluetoothRadio.allowed(context)) }
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        allowed = BluetoothRadio.allowed(context)
+        if (allowed) onAllowed() else refused = true
+    }
+    // Back from Android's settings, where the user may have allowed it.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (!allowed && BluetoothRadio.allowed(context)) {
+            allowed = true
+            onAllowed()
+        }
+    }
+    if (allowed) return
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.devices_bluetooth_blurb))
+            if (refused) {
+                Text(
+                    stringResource(R.string.devices_bluetooth_refused),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(onClick = {
+                if (refused) {
+                    val settings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(Uri.parse("package:${context.packageName}"))
+                    runCatching { context.startActivity(settings) }
+                } else {
+                    ask.launch(BluetoothRadio.PERMISSIONS)
+                }
+            }) {
+                Text(
+                    stringResource(
+                        if (refused) R.string.devices_bluetooth_settings else R.string.devices_bluetooth_allow,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+/**
  * Pair with a computer: scan the QR code its Preferences show, or type the
- * short code instead.
+ * short code instead. Asks for the camera, and for Nearby devices so pairing
+ * also works over Bluetooth.
  */
 @Composable
 fun PairDevicePage(
@@ -198,13 +286,22 @@ fun PairDevicePage(
         )
     }
     var asked by rememberSaveable { mutableStateOf(false) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        camera = it
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        camera = results[Manifest.permission.CAMERA] ?: camera
         asked = true
+        if (BluetoothRadio.PERMISSIONS.any { it in results } && BluetoothRadio.allowed(context)) {
+            viewModel.bluetoothAllowed()
+        }
     }
     LaunchedEffect(Unit) {
-        if (!camera && !asked) ask.launch(Manifest.permission.CAMERA)
+        if (asked) return@LaunchedEffect
+        val wanted = (listOf(Manifest.permission.CAMERA) + BluetoothRadio.PERMISSIONS).filter {
+            ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (wanted.isNotEmpty()) ask.launch(wanted.toTypedArray())
     }
+
+    var code by rememberSaveable { mutableStateOf("") }
 
     SettingsScaffold(
         title = stringResource(R.string.devices_pair_computer),
@@ -247,6 +344,9 @@ fun PairDevicePage(
                 }
                 Pairing.Idle -> {}
             }
+            // Once pairing has started there's nothing more to scan or type:
+            // the camera goes, so nobody keeps pointing it at the code.
+            if (pairing == Pairing.Working) return@Column
 
             Text(stringResource(R.string.devices_scan_instructions))
             if (camera) {
@@ -263,7 +363,6 @@ fun PairDevicePage(
                 )
             }
 
-            var code by rememberSaveable { mutableStateOf("") }
             OutlinedTextField(
                 value = code,
                 onValueChange = { typed -> code = typed.filter { it.isDigit() || it == ' ' }.take(9) },
@@ -275,7 +374,7 @@ fun PairDevicePage(
             )
             OutlinedButton(
                 onClick = { viewModel.typed(code) },
-                enabled = code.isNotBlank() && pairing != Pairing.Working,
+                enabled = code.isNotBlank(),
             ) { Text(stringResource(R.string.devices_pair_button)) }
         }
     }

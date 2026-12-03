@@ -966,8 +966,9 @@
     <string name="devices_this_phone_name">Nome di questo telefono</string>
     <string name="devices_name_save">Salva</string>
     <string name="devices_paired_heading">Dispositivi associati</string>
-    <string name="devices_paired_blurb">I tuoi dispositivi che lavorano insieme ad Ari su questo telefono. Si trovano tra loro sulla rete locale.</string>
+    <string name="devices_paired_blurb">I tuoi dispositivi che lavorano insieme ad Ari su questo telefono. Si trovano tra loro sulla rete locale, oppure via Bluetooth quando sono vicini.</string>
     <string name="devices_none">Ancora nessun dispositivo associato.</string>
+    <string name="devices_not_default_assistant">Ari non è il tuo assistente predefinito: con la parola di attivazione spenta Android può chiuderlo, e i tuoi dispositivi perdono il contatto finché Ari non viene riaperto.</string>
     <string name="devices_kind_phone">Telefono</string>
     <string name="devices_kind_computer">Computer</string>
     <string name="devices_remove">Rimuovi</string>
@@ -975,6 +976,10 @@
     <string name="devices_remove_body">Smette di funzionare con gli altri tuoi dispositivi finché non viene associato di nuovo.</string>
     <string name="devices_remove_cancel">Annulla</string>
     <string name="devices_remove_failed">Impossibile rimuovere %1$s.</string>
+    <string name="devices_bluetooth_blurb">Consenti l\'accesso ai dispositivi nelle vicinanze, così i tuoi dispositivi associati possono raggiungersi via Bluetooth quando non sono sulla stessa rete Wi-Fi.</string>
+    <string name="devices_bluetooth_allow">Consenti dispositivi nelle vicinanze</string>
+    <string name="devices_bluetooth_refused">Android non lo chiederà più. Attiva Dispositivi nelle vicinanze per Ari nelle sue impostazioni.</string>
+    <string name="devices_bluetooth_settings">Apri le impostazioni di Ari</string>
     <string name="devices_pair_computer">Associa a un computer</string>
     <string name="devices_scan_instructions">Sul computer, apri le Preferenze di Ari, poi Dispositivi, e Associa un telefono. Inquadra con la fotocamera il codice che mostra.</string>
     <string name="devices_scan_camera_denied">Ari ha bisogno della fotocamera per leggere il codice. In alternativa puoi digitare il codice breve del computer.</string>
@@ -989,5 +994,5 @@
     <string name="devices_error_gone">Questo codice è scaduto o è già stato usato. Mostrane uno nuovo sul computer.</string>
     <string name="devices_error_digits">I codici sono di otto cifre.</string>
     <string name="devices_error_other_paired">Quel dispositivo è già associato ad altri dispositivi. Prima rimuovilo da quelli.</string>
-    <string name="devices_error_failed">L\'associazione non è riuscita. Controlla che entrambi i dispositivi siano sulla stessa rete.</string>
+    <string name="devices_error_failed">L\'associazione non è riuscita. Controlla che entrambi i dispositivi siano sulla stessa rete, oppure vicini con il Bluetooth attivo.</string>
 </resources>

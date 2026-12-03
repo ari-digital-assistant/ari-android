@@ -700,6 +700,21 @@ internal interface UniffiCallbackInterfaceFfiDevicesHostMethod2 : com.sun.jna.Ca
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod3 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`on`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod4 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`data`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod5 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`on`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod6 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`device`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod7 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`link`: Long,`bytes`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod8 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`link`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`state`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -1070,7 +1085,7 @@ internal open class UniffiVTableCallbackInterfaceFfiTasksProvider(
     }
 
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering", "bluetoothAdvertise", "bluetoothScan", "bluetoothConnect", "bluetoothSend", "bluetoothClose")
 internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
@@ -1078,6 +1093,11 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `changed`: UniffiCallbackInterfaceFfiDevicesHostMethod1? = null,
     @JvmField internal var `log`: UniffiCallbackInterfaceFfiDevicesHostMethod2? = null,
     @JvmField internal var `discovering`: UniffiCallbackInterfaceFfiDevicesHostMethod3? = null,
+    @JvmField internal var `bluetoothAdvertise`: UniffiCallbackInterfaceFfiDevicesHostMethod4? = null,
+    @JvmField internal var `bluetoothScan`: UniffiCallbackInterfaceFfiDevicesHostMethod5? = null,
+    @JvmField internal var `bluetoothConnect`: UniffiCallbackInterfaceFfiDevicesHostMethod6? = null,
+    @JvmField internal var `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7? = null,
+    @JvmField internal var `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1086,7 +1106,12 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `changed`: UniffiCallbackInterfaceFfiDevicesHostMethod1? = null,
         `log`: UniffiCallbackInterfaceFfiDevicesHostMethod2? = null,
         `discovering`: UniffiCallbackInterfaceFfiDevicesHostMethod3? = null,
-    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,), Structure.ByValue
+        `bluetoothAdvertise`: UniffiCallbackInterfaceFfiDevicesHostMethod4? = null,
+        `bluetoothScan`: UniffiCallbackInterfaceFfiDevicesHostMethod5? = null,
+        `bluetoothConnect`: UniffiCallbackInterfaceFfiDevicesHostMethod6? = null,
+        `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7? = null,
+        `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8? = null,
+    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,`bluetoothAdvertise`,`bluetoothScan`,`bluetoothConnect`,`bluetoothSend`,`bluetoothClose`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiDevicesHost) {
         `uniffiFree` = other.`uniffiFree`
@@ -1095,6 +1120,11 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `changed` = other.`changed`
         `log` = other.`log`
         `discovering` = other.`discovering`
+        `bluetoothAdvertise` = other.`bluetoothAdvertise`
+        `bluetoothScan` = other.`bluetoothScan`
+        `bluetoothConnect` = other.`bluetoothConnect`
+        `bluetoothSend` = other.`bluetoothSend`
+        `bluetoothClose` = other.`bluetoothClose`
     }
 
 }
@@ -1458,6 +1488,16 @@ external fun uniffi_ari_ffi_checksum_method_assistantregistry_set_active_assista
 ): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_set_assistant_config_value(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_closed(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_failed(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_heard(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_opened(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_received(
+): Short
 external fun uniffi_ari_ffi_checksum_method_ffidevices_name(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffidevices_pair(
@@ -1477,6 +1517,16 @@ external fun uniffi_ari_ffi_checksum_method_ffideviceshost_changed(
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_log(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_discovering(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_advertise(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_scan(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_connect(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_send(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_close(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value(
 ): Short
@@ -1933,6 +1983,16 @@ external fun uniffi_ari_ffi_fn_free_ffidevices(`handle`: Long,uniffi_out_err: Un
 ): Unit
 external fun uniffi_ari_ffi_fn_constructor_ffidevices_start(`kept`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`host`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
+external fun uniffi_ari_ffi_fn_method_ffidevices_bluetooth_closed(`ptr`: Long,`link`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffidevices_bluetooth_failed(`ptr`: Long,`device`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffidevices_bluetooth_heard(`ptr`: Long,`device`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffidevices_bluetooth_opened(`ptr`: Long,`link`: Long,`device`: RustBuffer.ByValue,`outgoing`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffidevices_bluetooth_received(`ptr`: Long,`link`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
 external fun uniffi_ari_ffi_fn_method_ffidevices_name(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_method_ffidevices_pair(`ptr`: Long,`scanned`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1958,6 +2018,16 @@ external fun uniffi_ari_ffi_fn_method_ffideviceshost_changed(`ptr`: Long,uniffi_
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_log(`ptr`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_discovering(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_advertise(`ptr`: Long,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_scan(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_connect(`ptr`: Long,`device`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_send(`ptr`: Long,`link`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_close(`ptr`: Long,`link`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_clone_skillsettingsstore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
@@ -2649,6 +2719,21 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_set_assistant_config_value() != 37309.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_closed() != 16324.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_failed() != 9127.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_heard() != 20026.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_opened() != 12596.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_received() != 45505.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_method_ffidevices_name() != 9350.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2677,6 +2762,21 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_discovering() != 28316.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_advertise() != 47500.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_scan() != 61476.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_connect() != 61803.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_send() != 40111.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_close() != 31027.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value() != 42909.toShort()) {
@@ -6856,6 +6956,29 @@ public object FfiConverterTypeFfiContactsProvider: FfiConverter<FfiContactsProvi
  */
 public interface FfiDevicesInterface {
     
+    fun `bluetoothClosed`(`link`: kotlin.ULong)
+    
+    /**
+     * The connection asked for to `device` won't open.
+     */
+    fun `bluetoothFailed`(`device`: kotlin.String)
+    
+    /**
+     * Ari's service data, `data`, heard from Bluetooth device `device`.
+     */
+    fun `bluetoothHeard`(`device`: kotlin.String, `data`: kotlin.ByteArray)
+    
+    /**
+     * Bluetooth connection `link` opened with `device`: one asked for
+     * (`outgoing`), or one another device made to this one.
+     */
+    fun `bluetoothOpened`(`link`: kotlin.ULong, `device`: kotlin.String, `outgoing`: kotlin.Boolean)
+    
+    /**
+     * `bytes` arrived on Bluetooth connection `link`, in order.
+     */
+    fun `bluetoothReceived`(`link`: kotlin.ULong, `bytes`: kotlin.ByteArray)
+    
     fun `name`(): kotlin.String
     
     /**
@@ -6983,6 +7106,79 @@ open class FfiDevices: Disposable, AutoCloseable, FfiDevicesInterface
             UniffiLib.uniffi_ari_ffi_fn_clone_ffidevices(handle, status)
         }
     }
+
+    override fun `bluetoothClosed`(`link`: kotlin.ULong)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffidevices_bluetooth_closed(
+        it,
+        FfiConverterULong.lower(`link`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The connection asked for to `device` won't open.
+     */override fun `bluetoothFailed`(`device`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffidevices_bluetooth_failed(
+        it,
+        FfiConverterString.lower(`device`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Ari's service data, `data`, heard from Bluetooth device `device`.
+     */override fun `bluetoothHeard`(`device`: kotlin.String, `data`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffidevices_bluetooth_heard(
+        it,
+        FfiConverterString.lower(`device`),FfiConverterByteArray.lower(`data`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Bluetooth connection `link` opened with `device`: one asked for
+     * (`outgoing`), or one another device made to this one.
+     */override fun `bluetoothOpened`(`link`: kotlin.ULong, `device`: kotlin.String, `outgoing`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffidevices_bluetooth_opened(
+        it,
+        FfiConverterULong.lower(`link`),FfiConverterString.lower(`device`),FfiConverterBoolean.lower(`outgoing`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * `bytes` arrived on Bluetooth connection `link`, in order.
+     */override fun `bluetoothReceived`(`link`: kotlin.ULong, `bytes`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffidevices_bluetooth_received(
+        it,
+        FfiConverterULong.lower(`link`),FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    
+    
 
     override fun `name`(): kotlin.String {
             return FfiConverterString.lift(
@@ -7248,6 +7444,32 @@ public interface FfiDevicesHost {
      */
     fun `discovering`(`on`: kotlin.Boolean)
     
+    /**
+     * Advertise `data` in Ari's Bluetooth service data, in place of what
+     * was, or stop advertising.
+     */
+    fun `bluetoothAdvertise`(`data`: kotlin.ByteArray?)
+    
+    /**
+     * Whether to scan for Ari's Bluetooth advertisements, telling
+     * [`FfiDevices::bluetooth_heard`] each one heard.
+     */
+    fun `bluetoothScan`(`on`: kotlin.Boolean)
+    
+    /**
+     * Connect to `device`, as it was heard, then tell
+     * [`FfiDevices::bluetooth_opened`], or [`FfiDevices::bluetooth_failed`].
+     */
+    fun `bluetoothConnect`(`device`: kotlin.String)
+    
+    /**
+     * Send `bytes` on Bluetooth connection `link`, in order after the last,
+     * split to the connection's MTU.
+     */
+    fun `bluetoothSend`(`link`: kotlin.ULong, `bytes`: kotlin.ByteArray)
+    
+    fun `bluetoothClose`(`link`: kotlin.ULong)
+    
     companion object
 }
 
@@ -7411,6 +7633,82 @@ open class FfiDevicesHostImpl: Disposable, AutoCloseable, FfiDevicesHost
     
 
     
+    /**
+     * Advertise `data` in Ari's Bluetooth service data, in place of what
+     * was, or stop advertising.
+     */override fun `bluetoothAdvertise`(`data`: kotlin.ByteArray?)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_advertise(
+        it,
+        FfiConverterOptionalByteArray.lower(`data`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Whether to scan for Ari's Bluetooth advertisements, telling
+     * [`FfiDevices::bluetooth_heard`] each one heard.
+     */override fun `bluetoothScan`(`on`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_scan(
+        it,
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Connect to `device`, as it was heard, then tell
+     * [`FfiDevices::bluetooth_opened`], or [`FfiDevices::bluetooth_failed`].
+     */override fun `bluetoothConnect`(`device`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_connect(
+        it,
+        FfiConverterString.lower(`device`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Send `bytes` on Bluetooth connection `link`, in order after the last,
+     * split to the connection's MTU.
+     */override fun `bluetoothSend`(`link`: kotlin.ULong, `bytes`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_send(
+        it,
+        FfiConverterULong.lower(`link`),FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    
+    
+
+    override fun `bluetoothClose`(`link`: kotlin.ULong)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_close(
+        it,
+        FfiConverterULong.lower(`link`),_status)
+}
+    }
+    
+    
+
+    
 
     
 
@@ -7475,6 +7773,67 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
+    internal object `bluetoothAdvertise`: UniffiCallbackInterfaceFfiDevicesHostMethod4 {
+        override fun callback(`uniffiHandle`: Long,`data`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`bluetoothAdvertise`(
+                    FfiConverterOptionalByteArray.lift(`data`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `bluetoothScan`: UniffiCallbackInterfaceFfiDevicesHostMethod5 {
+        override fun callback(`uniffiHandle`: Long,`on`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`bluetoothScan`(
+                    FfiConverterBoolean.lift(`on`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `bluetoothConnect`: UniffiCallbackInterfaceFfiDevicesHostMethod6 {
+        override fun callback(`uniffiHandle`: Long,`device`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`bluetoothConnect`(
+                    FfiConverterString.lift(`device`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7 {
+        override fun callback(`uniffiHandle`: Long,`link`: Long,`bytes`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`bluetoothSend`(
+                    FfiConverterULong.lift(`link`),
+                    FfiConverterByteArray.lift(`bytes`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8 {
+        override fun callback(`uniffiHandle`: Long,`link`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`bluetoothClose`(
+                    FfiConverterULong.lift(`link`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
 
     internal object uniffiFree: UniffiCallbackInterfaceFree {
         override fun callback(handle: Long) {
@@ -7495,6 +7854,11 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
         `changed`,
         `log`,
         `discovering`,
+        `bluetoothAdvertise`,
+        `bluetoothScan`,
+        `bluetoothConnect`,
+        `bluetoothSend`,
+        `bluetoothClose`,
     )
 
     // Registers the foreign callback with the Rust side.

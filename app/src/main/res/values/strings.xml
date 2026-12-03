@@ -979,8 +979,9 @@
     <string name="devices_this_phone_name">This phone\'s name</string>
     <string name="devices_name_save">Save</string>
     <string name="devices_paired_heading">Paired devices</string>
-    <string name="devices_paired_blurb">Your devices that work together with Ari on this phone. They find each other on the local network.</string>
+    <string name="devices_paired_blurb">Your devices that work together with Ari on this phone. They find each other on the local network, or over Bluetooth when close by.</string>
     <string name="devices_none">No paired devices yet.</string>
+    <string name="devices_not_default_assistant">Ari isn\'t your default assistant, so with the wake word off Android may close it, and your devices lose touch until Ari is opened again.</string>
     <string name="devices_kind_phone">Phone</string>
     <string name="devices_kind_computer">Computer</string>
     <string name="devices_remove">Remove</string>
@@ -988,6 +989,10 @@
     <string name="devices_remove_body">It stops working with your other devices until it\'s paired again.</string>
     <string name="devices_remove_cancel">Cancel</string>
     <string name="devices_remove_failed">Couldn\'t remove %1$s.</string>
+    <string name="devices_bluetooth_blurb">Allow Nearby devices so your paired devices can reach each other over Bluetooth when they aren\'t on the same Wi-Fi.</string>
+    <string name="devices_bluetooth_allow">Allow Nearby devices</string>
+    <string name="devices_bluetooth_refused">Android won\'t ask again. Turn on Nearby devices for Ari in its settings.</string>
+    <string name="devices_bluetooth_settings">Open Ari\'s settings</string>
     <string name="devices_pair_computer">Pair with a computer</string>
     <string name="devices_scan_instructions">On the computer, open Ari\'s Preferences, then Devices, and Pair a Phone. Point the camera at the code it shows.</string>
     <string name="devices_scan_camera_denied">Ari needs the camera to scan the code. You can type the computer\'s short code instead.</string>
@@ -1002,5 +1007,5 @@
     <string name="devices_error_gone">That code has run out or been used. Show a new one on the computer.</string>
     <string name="devices_error_digits">Codes are eight digits.</string>
     <string name="devices_error_other_paired">That device is already paired with other devices. Remove it from them first.</string>
-    <string name="devices_error_failed">Pairing didn\'t work. Check that both devices are on the same network.</string>
+    <string name="devices_error_failed">Pairing didn\'t work. Check that both devices are on the same network, or close together with Bluetooth on.</string>
 </resources>

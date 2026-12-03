@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   paired devices find each other on the local network. The phone only listens for them
   while one is out of touch, in short bursts, so a paired laptop that's switched on costs
   no battery.
+- Paired devices also reach each other over Bluetooth when they aren't on the same Wi-Fi:
+  pairing, typed codes, and keeping in touch all work with the phone's Wi-Fi off. Ari
+  asks for Nearby devices when pairing, and the Devices page offers it until it's allowed.
+- Settings, Devices warns when Ari isn't the default assistant: with the wake word off,
+  Android may then close Ari, and paired devices lose touch until it's opened again.
 
 ### Changed
 

@@ -26,8 +26,9 @@ import uniffi.ari_ffi.FfiPairedDevice
 /**
  * This phone among the user's paired devices: its identity, kept in
  * [SecretStore] since it holds a private key, and the engine's link to the
- * others on the local network (ari-devices). Started with the app, and runs
- * for as long as the process does.
+ * others (ari-devices), on the local network and over Bluetooth
+ * ([BluetoothRadio]). Started with the app, and runs for as long as the
+ * process does.
  */
 @Singleton
 class PairedDevices @Inject constructor(
@@ -59,6 +60,8 @@ class PairedDevices @Inject constructor(
             ?.createMulticastLock("ari-devices")
             ?.apply { setReferenceCounted(false) }
 
+    private val radio = BluetoothRadio(context) { devices }
+
     /**
      * The engine calls these on its own threads. None calls back into the
      * engine there: a change is read again on [scope], so a callback never
@@ -81,10 +84,21 @@ class PairedDevices @Inject constructor(
                 if (!on && lock.isHeld) lock.release()
             }
         }
+
+        override fun bluetoothAdvertise(data: ByteArray?) = radio.advertise(data)
+
+        override fun bluetoothScan(on: Boolean) = radio.scan(on)
+
+        override fun bluetoothConnect(device: String) = radio.connect(device)
+
+        override fun bluetoothSend(link: ULong, bytes: ByteArray) = radio.send(link, bytes)
+
+        override fun bluetoothClose(link: ULong) = radio.close(link)
     }
 
     /** Start the link, off the main thread. */
     fun start() {
+        radio.start()
         scope.launch {
             devices = try {
                 FfiDevices.start(secrets.deviceState(), defaultName(), FfiDeviceKind.PHONE, host)
@@ -101,6 +115,9 @@ class PairedDevices @Inject constructor(
 
     /** Pair with the computer on the network showing the short code [typed]. */
     suspend fun pairByCode(typed: String): FfiPairedDevice = onLink { it.pairByCode(typed) }
+
+    /** The user has just allowed Nearby devices: the radio can do what it was asked. */
+    fun bluetoothAllowed() = radio.applyAgain()
 
     suspend fun remove(id: String) = onLink { it.remove(id) }
 
