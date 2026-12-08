@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.heyari.ari.data.SecretStore
+import dev.heyari.ari.voice.VoiceEngine
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -28,12 +29,14 @@ import uniffi.ari_ffi.FfiPairedDevice
  * [SecretStore] since it holds a private key, and the engine's link to the
  * others (ari-devices), on the local network and over Bluetooth
  * ([BluetoothRadio]). Started with the app, and runs for as long as the
- * process does.
+ * process does. Once started, the phone's wakes go to the vote with the
+ * others in touch, so only one device answers.
  */
 @Singleton
 class PairedDevices @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val secrets: SecretStore,
+    private val voiceEngine: VoiceEngine,
 ) {
     data class State(
         /** False until the link has started. */
@@ -105,7 +108,7 @@ class PairedDevices @Inject constructor(
             } catch (e: FfiDevicesException) {
                 Log.e(TAG, "Paired devices won't start", e)
                 return@launch
-            }
+            }.also { voiceEngine.pipeline.attachVote(it) }
             refresh()
         }
     }

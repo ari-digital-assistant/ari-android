@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   asks for Nearby devices when pairing, and the Devices page offers it until it's allowed.
 - Settings, Devices warns when Ari isn't the default assistant: with the wake word off,
   Android may then close Ari, and paired devices lose touch until it's opened again.
+- When this phone and a paired device both hear "Hey Ari", only one answers: the one
+  you're using, or else the one that heard you most clearly. The phone counts as in use
+  while its screen is on and unlocked. A device you're in a conversation with keeps it,
+  and the others stay quiet.
 
 ### Changed
 

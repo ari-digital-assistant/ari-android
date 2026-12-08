@@ -767,18 +767,21 @@ internal interface UniffiCallbackInterfaceFfiSessionHostMethod16 : com.sun.jna.C
     fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod17 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`text`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod18 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`text`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod19 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`turn`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod20 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`turn`: Long,`soFar`: RustBuffer.ByValue,`markdown`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`turn`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod21 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`turn`: Long,`soFar`: RustBuffer.ByValue,`markdown`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiSessionHostMethod22 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`turn`: Long,`finish`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiTuningProgressMethod0 : com.sun.jna.Callback {
@@ -1128,7 +1131,7 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     }
 
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "state", "reveal", "playCue", "speak", "stopSpeaking", "phrase", "captureMode", "loadSpeechModel", "hostListen", "hostStopListen", "interceptTargets", "stopAlert", "pressCardButton", "handleAction", "turnLogged", "factsChanged", "falseWake", "dictated", "engineTurnFinished", "typedThinking", "answerText", "typedFinished")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "state", "reveal", "playCue", "speak", "stopSpeaking", "phrase", "captureMode", "loadSpeechModel", "hostListen", "hostStopListen", "interceptTargets", "stopAlert", "pressCardButton", "handleAction", "turnLogged", "factsChanged", "falseWake", "inUse", "dictated", "engineTurnFinished", "typedThinking", "answerText", "typedFinished")
 internal open class UniffiVTableCallbackInterfaceFfiSessionHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
@@ -1149,11 +1152,12 @@ internal open class UniffiVTableCallbackInterfaceFfiSessionHost(
     @JvmField internal var `turnLogged`: UniffiCallbackInterfaceFfiSessionHostMethod14? = null,
     @JvmField internal var `factsChanged`: UniffiCallbackInterfaceFfiSessionHostMethod15? = null,
     @JvmField internal var `falseWake`: UniffiCallbackInterfaceFfiSessionHostMethod16? = null,
-    @JvmField internal var `dictated`: UniffiCallbackInterfaceFfiSessionHostMethod17? = null,
-    @JvmField internal var `engineTurnFinished`: UniffiCallbackInterfaceFfiSessionHostMethod18? = null,
-    @JvmField internal var `typedThinking`: UniffiCallbackInterfaceFfiSessionHostMethod19? = null,
-    @JvmField internal var `answerText`: UniffiCallbackInterfaceFfiSessionHostMethod20? = null,
-    @JvmField internal var `typedFinished`: UniffiCallbackInterfaceFfiSessionHostMethod21? = null,
+    @JvmField internal var `inUse`: UniffiCallbackInterfaceFfiSessionHostMethod17? = null,
+    @JvmField internal var `dictated`: UniffiCallbackInterfaceFfiSessionHostMethod18? = null,
+    @JvmField internal var `engineTurnFinished`: UniffiCallbackInterfaceFfiSessionHostMethod19? = null,
+    @JvmField internal var `typedThinking`: UniffiCallbackInterfaceFfiSessionHostMethod20? = null,
+    @JvmField internal var `answerText`: UniffiCallbackInterfaceFfiSessionHostMethod21? = null,
+    @JvmField internal var `typedFinished`: UniffiCallbackInterfaceFfiSessionHostMethod22? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1175,12 +1179,13 @@ internal open class UniffiVTableCallbackInterfaceFfiSessionHost(
         `turnLogged`: UniffiCallbackInterfaceFfiSessionHostMethod14? = null,
         `factsChanged`: UniffiCallbackInterfaceFfiSessionHostMethod15? = null,
         `falseWake`: UniffiCallbackInterfaceFfiSessionHostMethod16? = null,
-        `dictated`: UniffiCallbackInterfaceFfiSessionHostMethod17? = null,
-        `engineTurnFinished`: UniffiCallbackInterfaceFfiSessionHostMethod18? = null,
-        `typedThinking`: UniffiCallbackInterfaceFfiSessionHostMethod19? = null,
-        `answerText`: UniffiCallbackInterfaceFfiSessionHostMethod20? = null,
-        `typedFinished`: UniffiCallbackInterfaceFfiSessionHostMethod21? = null,
-    ): UniffiVTableCallbackInterfaceFfiSessionHost(`uniffiFree`,`uniffiClone`,`state`,`reveal`,`playCue`,`speak`,`stopSpeaking`,`phrase`,`captureMode`,`loadSpeechModel`,`hostListen`,`hostStopListen`,`interceptTargets`,`stopAlert`,`pressCardButton`,`handleAction`,`turnLogged`,`factsChanged`,`falseWake`,`dictated`,`engineTurnFinished`,`typedThinking`,`answerText`,`typedFinished`,), Structure.ByValue
+        `inUse`: UniffiCallbackInterfaceFfiSessionHostMethod17? = null,
+        `dictated`: UniffiCallbackInterfaceFfiSessionHostMethod18? = null,
+        `engineTurnFinished`: UniffiCallbackInterfaceFfiSessionHostMethod19? = null,
+        `typedThinking`: UniffiCallbackInterfaceFfiSessionHostMethod20? = null,
+        `answerText`: UniffiCallbackInterfaceFfiSessionHostMethod21? = null,
+        `typedFinished`: UniffiCallbackInterfaceFfiSessionHostMethod22? = null,
+    ): UniffiVTableCallbackInterfaceFfiSessionHost(`uniffiFree`,`uniffiClone`,`state`,`reveal`,`playCue`,`speak`,`stopSpeaking`,`phrase`,`captureMode`,`loadSpeechModel`,`hostListen`,`hostStopListen`,`interceptTargets`,`stopAlert`,`pressCardButton`,`handleAction`,`turnLogged`,`factsChanged`,`falseWake`,`inUse`,`dictated`,`engineTurnFinished`,`typedThinking`,`answerText`,`typedFinished`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiSessionHost) {
         `uniffiFree` = other.`uniffiFree`
@@ -1202,6 +1207,7 @@ internal open class UniffiVTableCallbackInterfaceFfiSessionHost(
         `turnLogged` = other.`turnLogged`
         `factsChanged` = other.`factsChanged`
         `falseWake` = other.`falseWake`
+        `inUse` = other.`inUse`
         `dictated` = other.`dictated`
         `engineTurnFinished` = other.`engineTurnFinished`
         `typedThinking` = other.`typedThinking`
@@ -1596,6 +1602,8 @@ external fun uniffi_ari_ffi_checksum_method_ffisessionhost_facts_changed(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffisessionhost_false_wake(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_ffisessionhost_in_use(
+): Short
 external fun uniffi_ari_ffi_checksum_method_ffisessionhost_dictated(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffisessionhost_engine_turn_finished(
@@ -1623,6 +1631,8 @@ external fun uniffi_ari_ffi_checksum_method_ffivoicehost_thread_started(
 external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_engine(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_session_host(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_vote(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_cancel_typed(
 ): Short
@@ -2119,6 +2129,8 @@ external fun uniffi_ari_ffi_fn_method_ffisessionhost_facts_changed(`ptr`: Long,u
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffisessionhost_false_wake(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_method_ffisessionhost_in_use(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
 external fun uniffi_ari_ffi_fn_method_ffisessionhost_dictated(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffisessionhost_engine_turn_finished(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2164,6 +2176,8 @@ external fun uniffi_ari_ffi_fn_constructor_ffivoicepipeline_new(`host`: Long,`wa
 external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_engine(`ptr`: Long,`engine`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_session_host(`ptr`: Long,`host`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_vote(`ptr`: Long,`devices`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_cancel_typed(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
@@ -2881,19 +2895,22 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_false_wake() != 7304.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_dictated() != 3682.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_in_use() != 23319.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_engine_turn_finished() != 58236.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_dictated() != 41421.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_typed_thinking() != 43948.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_engine_turn_finished() != 23643.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_answer_text() != 40353.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_typed_thinking() != 42841.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_typed_finished() != 12386.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_answer_text() != 45878.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffisessionhost_typed_finished() != 62010.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffituningprogress_scored() != 22876.toShort()) {
@@ -2921,6 +2938,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_session_host() != 41680.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_vote() != 47698.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_cancel_typed() != 14676.toShort()) {
@@ -10634,6 +10654,12 @@ public interface FfiSessionHost {
     
     fun `falseWake`()
     
+    /**
+     * Whether the user is using the phone: its screen on and unlocked.
+     * Asked as a wake is claimed in the wake vote.
+     */
+    fun `inUse`(): kotlin.Boolean
+    
     fun `dictated`(`text`: kotlin.String)
     
     /**
@@ -10996,6 +11022,23 @@ open class FfiSessionHostImpl: Disposable, AutoCloseable, FfiSessionHost
     
     
 
+    
+    /**
+     * Whether the user is using the phone: its screen on and unlocked.
+     * Asked as a wake is claimed in the wake vote.
+     */override fun `inUse`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffisessionhost_in_use(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
     override fun `dictated`(`text`: kotlin.String)
         = 
     callWithHandle {
@@ -11288,7 +11331,18 @@ internal object uniffiCallbackInterfaceFfiSessionHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `dictated`: UniffiCallbackInterfaceFfiSessionHostMethod17 {
+    internal object `inUse`: UniffiCallbackInterfaceFfiSessionHostMethod17 {
+        override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiSessionHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`inUse`(
+                )
+            }
+            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `dictated`: UniffiCallbackInterfaceFfiSessionHostMethod18 {
         override fun callback(`uniffiHandle`: Long,`text`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiSessionHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -11300,7 +11354,7 @@ internal object uniffiCallbackInterfaceFfiSessionHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `engineTurnFinished`: UniffiCallbackInterfaceFfiSessionHostMethod18 {
+    internal object `engineTurnFinished`: UniffiCallbackInterfaceFfiSessionHostMethod19 {
         override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiSessionHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -11311,7 +11365,7 @@ internal object uniffiCallbackInterfaceFfiSessionHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `typedThinking`: UniffiCallbackInterfaceFfiSessionHostMethod19 {
+    internal object `typedThinking`: UniffiCallbackInterfaceFfiSessionHostMethod20 {
         override fun callback(`uniffiHandle`: Long,`turn`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiSessionHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -11323,7 +11377,7 @@ internal object uniffiCallbackInterfaceFfiSessionHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `answerText`: UniffiCallbackInterfaceFfiSessionHostMethod20 {
+    internal object `answerText`: UniffiCallbackInterfaceFfiSessionHostMethod21 {
         override fun callback(`uniffiHandle`: Long,`turn`: Long,`soFar`: RustBuffer.ByValue,`markdown`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiSessionHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -11337,7 +11391,7 @@ internal object uniffiCallbackInterfaceFfiSessionHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `typedFinished`: UniffiCallbackInterfaceFfiSessionHostMethod21 {
+    internal object `typedFinished`: UniffiCallbackInterfaceFfiSessionHostMethod22 {
         override fun callback(`uniffiHandle`: Long,`turn`: Long,`finish`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiSessionHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -11383,6 +11437,7 @@ internal object uniffiCallbackInterfaceFfiSessionHost {
         `turnLogged`,
         `factsChanged`,
         `falseWake`,
+        `inUse`,
         `dictated`,
         `engineTurnFinished`,
         `typedThinking`,
@@ -13117,6 +13172,12 @@ public interface FfiVoicePipelineInterface {
     fun `attachSessionHost`(`host`: FfiSessionHost)
     
     /**
+     * Put this phone's wakes to the vote with the paired devices in touch,
+     * once they've started.
+     */
+    fun `attachVote`(`devices`: FfiDevices)
+    
+    /**
      * The chat was reset: typed turns in flight say and log nothing more.
      */
     fun `cancelTyped`()
@@ -13348,6 +13409,22 @@ open class FfiVoicePipeline: Disposable, AutoCloseable, FfiVoicePipelineInterfac
     UniffiLib.uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_session_host(
         it,
         FfiConverterTypeFfiSessionHost.lower(`host`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Put this phone's wakes to the vote with the paired devices in touch,
+     * once they've started.
+     */override fun `attachVote`(`devices`: FfiDevices)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_vote(
+        it,
+        FfiConverterTypeFfiDevices.lower(`devices`),_status)
 }
     }
     
