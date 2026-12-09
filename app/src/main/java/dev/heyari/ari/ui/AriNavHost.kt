@@ -177,7 +177,13 @@ fun AriNavHost(
     if (deepLinkCommands != null) {
         LaunchedEffect(deepLinkCommands) {
             deepLinkCommands.collect { route ->
-                navController.navigate(route) { launchSingleTop = true }
+                // The chat is the first screen: go back to it rather than
+                // stack a second chat on whatever screen is showing.
+                if (route == Routes.CONVERSATION) {
+                    navController.popBackStack(Routes.CONVERSATION, inclusive = false)
+                } else {
+                    navController.navigate(route) { launchSingleTop = true }
+                }
             }
         }
     }

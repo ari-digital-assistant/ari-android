@@ -650,6 +650,8 @@
     <string name="notif_channel_important_description">Higher-priority skill-driven status the user should see</string>
     <string name="notif_channel_alerts_name">Alerts</string>
     <string name="notif_channel_alerts_description">Skill-fired alerts (timer done, alarm clock, etc.)</string>
+    <string name="notif_channel_handoff_name">Handoff</string>
+    <string name="notif_channel_handoff_description">Conversations your other devices hand to this phone</string>
     <string name="notif_channel_wake_listening_name">Wake Word Listening</string>
     <string name="notif_channel_wake_listening_description">Persistent notification while Ari listens for the wake word</string>
     <string name="notif_channel_wake_detected_name">Wake Word Detected</string>
@@ -1008,4 +1010,7 @@
     <string name="devices_error_digits">Codes are eight digits.</string>
     <string name="devices_error_other_paired">That device is already paired with other devices. Remove it from them first.</string>
     <string name="devices_error_failed">Pairing didn\'t work. Check that both devices are on the same network, or close together with Bluetooth on.</string>
+    <!-- A conversation another of the user's devices handed to this phone: the note above it in the chat, and the notification. %1$s is that device's name, e.g. "ThinkPad". -->
+    <string name="devices_handed_note">From %1$s</string>
+    <string name="devices_handed_title">Conversation from %1$s</string>
 </resources>

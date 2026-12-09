@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   you're using, or else the one that heard you most clearly. The phone counts as in use
   while its screen is on and unlocked. A device you're in a conversation with keeps it,
   and the others stay quiet.
+- Say or type "continue this on my laptop" (or "move this to my ThinkPad") to hand the
+  conversation to a paired device, which carries on from where you were. A conversation
+  handed to this phone joins the end of the chat, marked with the device it came from.
+  The chat opens if you're using the phone; otherwise a notification opens it.
 
 ### Changed
 

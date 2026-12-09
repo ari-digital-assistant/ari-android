@@ -649,6 +649,8 @@
     <string name="notif_channel_important_description">Stato a priorità più alta che l\'utente dovrebbe vedere</string>
     <string name="notif_channel_alerts_name">Avvisi</string>
     <string name="notif_channel_alerts_description">Avvisi attivati dagli skill (timer scaduti, sveglie, ecc.)</string>
+    <string name="notif_channel_handoff_name">Handoff</string>
+    <string name="notif_channel_handoff_description">Conversazioni che gli altri tuoi dispositivi passano a questo telefono</string>
     <string name="notif_channel_wake_listening_name">Parola di attivazione in ascolto</string>
     <string name="notif_channel_wake_listening_description">Notifica persistente mentre Ari ascolta la parola di attivazione</string>
     <string name="notif_channel_wake_detected_name">Parola di attivazione rilevata</string>
@@ -995,4 +997,6 @@
     <string name="devices_error_digits">I codici sono di otto cifre.</string>
     <string name="devices_error_other_paired">Quel dispositivo è già associato ad altri dispositivi. Prima rimuovilo da quelli.</string>
     <string name="devices_error_failed">L\'associazione non è riuscita. Controlla che entrambi i dispositivi siano sulla stessa rete, oppure vicini con il Bluetooth attivo.</string>
+    <string name="devices_handed_note">Da %1$s</string>
+    <string name="devices_handed_title">Conversazione da %1$s</string>
 </resources>

@@ -22,6 +22,7 @@ import uniffi.ari_ffi.FfiDeviceKind
 import uniffi.ari_ffi.FfiDevices
 import uniffi.ari_ffi.FfiDevicesException
 import uniffi.ari_ffi.FfiDevicesHost
+import uniffi.ari_ffi.FfiExchange
 import uniffi.ari_ffi.FfiPairedDevice
 
 /**
@@ -30,13 +31,15 @@ import uniffi.ari_ffi.FfiPairedDevice
  * others (ari-devices), on the local network and over Bluetooth
  * ([BluetoothRadio]). Started with the app, and runs for as long as the
  * process does. Once started, the phone's wakes go to the vote with the
- * others in touch, so only one device answers.
+ * others in touch, so only one device answers, and conversations can be
+ * handed between them ([HandedConversations]).
  */
 @Singleton
 class PairedDevices @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val secrets: SecretStore,
     private val voiceEngine: VoiceEngine,
+    private val handed: HandedConversations,
 ) {
     data class State(
         /** False until the link has started. */
@@ -97,6 +100,9 @@ class PairedDevices @Inject constructor(
         override fun bluetoothSend(link: ULong, bytes: ByteArray) = radio.send(link, bytes)
 
         override fun bluetoothClose(link: ULong) = radio.close(link)
+
+        override fun handedOff(from: FfiPairedDevice, exchanges: List<FfiExchange>) =
+            handed.show(from.name, exchanges)
     }
 
     /** Start the link, off the main thread. */
@@ -108,7 +114,7 @@ class PairedDevices @Inject constructor(
             } catch (e: FfiDevicesException) {
                 Log.e(TAG, "Paired devices won't start", e)
                 return@launch
-            }.also { voiceEngine.pipeline.attachVote(it) }
+            }.also { voiceEngine.pipeline.attachDevices(it) }
             refresh()
         }
     }

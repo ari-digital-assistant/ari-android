@@ -715,6 +715,9 @@ internal interface UniffiCallbackInterfaceFfiDevicesHostMethod7 : com.sun.jna.Ca
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod8 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`link`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod9 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`exchanges`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`state`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -1088,7 +1091,7 @@ internal open class UniffiVTableCallbackInterfaceFfiTasksProvider(
     }
 
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering", "bluetoothAdvertise", "bluetoothScan", "bluetoothConnect", "bluetoothSend", "bluetoothClose")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering", "bluetoothAdvertise", "bluetoothScan", "bluetoothConnect", "bluetoothSend", "bluetoothClose", "handedOff")
 internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
@@ -1101,6 +1104,7 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `bluetoothConnect`: UniffiCallbackInterfaceFfiDevicesHostMethod6? = null,
     @JvmField internal var `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7? = null,
     @JvmField internal var `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8? = null,
+    @JvmField internal var `handedOff`: UniffiCallbackInterfaceFfiDevicesHostMethod9? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1114,7 +1118,8 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `bluetoothConnect`: UniffiCallbackInterfaceFfiDevicesHostMethod6? = null,
         `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7? = null,
         `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8? = null,
-    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,`bluetoothAdvertise`,`bluetoothScan`,`bluetoothConnect`,`bluetoothSend`,`bluetoothClose`,), Structure.ByValue
+        `handedOff`: UniffiCallbackInterfaceFfiDevicesHostMethod9? = null,
+    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,`bluetoothAdvertise`,`bluetoothScan`,`bluetoothConnect`,`bluetoothSend`,`bluetoothClose`,`handedOff`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiDevicesHost) {
         `uniffiFree` = other.`uniffiFree`
@@ -1128,6 +1133,7 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `bluetoothConnect` = other.`bluetoothConnect`
         `bluetoothSend` = other.`bluetoothSend`
         `bluetoothClose` = other.`bluetoothClose`
+        `handedOff` = other.`handedOff`
     }
 
 }
@@ -1534,6 +1540,8 @@ external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_send(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_close(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_handed_off(
+): Short
 external fun uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillregistry_asset_path(
@@ -1628,11 +1636,11 @@ external fun uniffi_ari_ffi_checksum_method_ffivoicehost_cloud_stt(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicehost_thread_started(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_devices(
+): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_engine(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_session_host(
-): Short
-external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_vote(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffivoicepipeline_cancel_typed(
 ): Short
@@ -2039,6 +2047,8 @@ external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_send(`ptr`: Long,
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_close(`ptr`: Long,`link`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_handed_off(`ptr`: Long,`from`: RustBuffer.ByValue,`exchanges`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
 external fun uniffi_ari_ffi_fn_clone_skillsettingsstore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
 external fun uniffi_ari_ffi_fn_free_skillsettingsstore(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2173,11 +2183,11 @@ external fun uniffi_ari_ffi_fn_free_ffivoicepipeline(`handle`: Long,uniffi_out_e
 ): Unit
 external fun uniffi_ari_ffi_fn_constructor_ffivoicepipeline_new(`host`: Long,`wakeLog`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
+external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_devices(`ptr`: Long,`devices`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
 external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_engine(`ptr`: Long,`engine`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_session_host(`ptr`: Long,`host`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_vote(`ptr`: Long,`devices`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffivoicepipeline_cancel_typed(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
@@ -2793,6 +2803,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_close() != 31027.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_handed_off() != 37858.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value() != 42909.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2934,13 +2947,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicehost_thread_started() != 14108.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_devices() != 43980.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_engine() != 4953.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_session_host() != 41680.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_attach_vote() != 47698.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ffivoicepipeline_cancel_typed() != 14676.toShort()) {
@@ -7490,6 +7503,14 @@ public interface FfiDevicesHost {
     
     fun `bluetoothClose`(`link`: kotlin.ULong)
     
+    /**
+     * Device `from` handed this phone the conversation `exchanges`, oldest
+     * first: add them to the chat and open it, or tell the user. The
+     * engine already follows up on them. `from` hears it arrived once this
+     * returns.
+     */
+    fun `handedOff`(`from`: FfiPairedDevice, `exchanges`: List<FfiExchange>)
+    
     companion object
 }
 
@@ -7729,6 +7750,24 @@ open class FfiDevicesHostImpl: Disposable, AutoCloseable, FfiDevicesHost
     
 
     
+    /**
+     * Device `from` handed this phone the conversation `exchanges`, oldest
+     * first: add them to the chat and open it, or tell the user. The
+     * engine already follows up on them. `from` hears it arrived once this
+     * returns.
+     */override fun `handedOff`(`from`: FfiPairedDevice, `exchanges`: List<FfiExchange>)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_handed_off(
+        it,
+        FfiConverterTypeFfiPairedDevice.lower(`from`),FfiConverterSequenceTypeFfiExchange.lower(`exchanges`),_status)
+}
+    }
+    
+    
+
+    
 
     
 
@@ -7854,6 +7893,19 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
+    internal object `handedOff`: UniffiCallbackInterfaceFfiDevicesHostMethod9 {
+        override fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`exchanges`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`handedOff`(
+                    FfiConverterTypeFfiPairedDevice.lift(`from`),
+                    FfiConverterSequenceTypeFfiExchange.lift(`exchanges`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
 
     internal object uniffiFree: UniffiCallbackInterfaceFree {
         override fun callback(handle: Long) {
@@ -7879,6 +7931,7 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
         `bluetoothConnect`,
         `bluetoothSend`,
         `bluetoothClose`,
+        `handedOff`,
     )
 
     // Registers the foreign callback with the Rust side.
@@ -13160,6 +13213,13 @@ public object FfiConverterTypeFfiVoiceHost: FfiConverter<FfiVoiceHost, Long> {
 public interface FfiVoicePipelineInterface {
     
     /**
+     * The paired devices, once they've started: this phone's wakes go to
+     * the vote with those in touch, and the conversation can be handed to
+     * them.
+     */
+    fun `attachDevices`(`devices`: FfiDevices)
+    
+    /**
      * The engine voice turns go to, once it is built. A turn that reaches it
      * sooner waits.
      */
@@ -13170,12 +13230,6 @@ public interface FfiVoicePipelineInterface {
      * decides. Once, before any turn.
      */
     fun `attachSessionHost`(`host`: FfiSessionHost)
-    
-    /**
-     * Put this phone's wakes to the vote with the paired devices in touch,
-     * once they've started.
-     */
-    fun `attachVote`(`devices`: FfiDevices)
     
     /**
      * The chat was reset: typed turns in flight say and log nothing more.
@@ -13384,6 +13438,23 @@ open class FfiVoicePipeline: Disposable, AutoCloseable, FfiVoicePipelineInterfac
 
     
     /**
+     * The paired devices, once they've started: this phone's wakes go to
+     * the vote with those in touch, and the conversation can be handed to
+     * them.
+     */override fun `attachDevices`(`devices`: FfiDevices)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_devices(
+        it,
+        FfiConverterTypeFfiDevices.lower(`devices`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The engine voice turns go to, once it is built. A turn that reaches it
      * sooner waits.
      */override fun `attachEngine`(`engine`: AriEngine)
@@ -13409,22 +13480,6 @@ open class FfiVoicePipeline: Disposable, AutoCloseable, FfiVoicePipelineInterfac
     UniffiLib.uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_session_host(
         it,
         FfiConverterTypeFfiSessionHost.lower(`host`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Put this phone's wakes to the vote with the paired devices in touch,
-     * once they've started.
-     */override fun `attachVote`(`devices`: FfiDevices)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_ari_ffi_fn_method_ffivoicepipeline_attach_vote(
-        it,
-        FfiConverterTypeFfiDevices.lower(`devices`),_status)
 }
     }
     
@@ -16978,6 +17033,53 @@ public object FfiConverterTypeFfiCpuInfo: FfiConverterRustBuffer<FfiCpuInfo> {
 
     override fun write(value: FfiCpuInfo, buf: ByteBuffer) {
             FfiConverterSequenceString.write(value.`features`, buf)
+    }
+}
+
+
+
+/**
+ * One exchange of a conversation handed to this phone: what the user said,
+ * and Ari's answer, with its markdown when it had formatting.
+ */
+data class FfiExchange (
+    var `user`: kotlin.String
+    , 
+    var `answer`: kotlin.String
+    , 
+    var `markdown`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiExchange: FfiConverterRustBuffer<FfiExchange> {
+    override fun read(buf: ByteBuffer): FfiExchange {
+        return FfiExchange(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiExchange) = (
+            FfiConverterString.allocationSize(value.`user`) +
+            FfiConverterString.allocationSize(value.`answer`) +
+            FfiConverterOptionalString.allocationSize(value.`markdown`)
+    )
+
+    override fun write(value: FfiExchange, buf: ByteBuffer) {
+            FfiConverterString.write(value.`user`, buf)
+            FfiConverterString.write(value.`answer`, buf)
+            FfiConverterOptionalString.write(value.`markdown`, buf)
     }
 }
 
@@ -23045,6 +23147,34 @@ public object FfiConverterSequenceTypeFfiContactChannel: FfiConverterRustBuffer<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeFfiContactChannel.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiExchange: FfiConverterRustBuffer<List<FfiExchange>> {
+    override fun read(buf: ByteBuffer): List<FfiExchange> {
+        val len = buf.getInt()
+        return List<FfiExchange>(len) {
+            FfiConverterTypeFfiExchange.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiExchange>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiExchange.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiExchange>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiExchange.write(it, buf)
         }
     }
 }

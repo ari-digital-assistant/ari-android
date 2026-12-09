@@ -20,6 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dev.heyari.ari.data.SettingsRepository
 import dev.heyari.ari.oauth.AuthorizeCoordinator
 import dev.heyari.ari.deeplink.skillDeepLinkRoute
+import dev.heyari.ari.devices.HandedConversations
 import dev.heyari.ari.listening.ListeningMode
 import dev.heyari.ari.models.ModelUpdateNotifier
 import dev.heyari.ari.notifications.AlertService
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
         handleSkillDeepLinkIntent(intent)
         handleModelUpdatesIntent(intent)
         handleStopAlertIntent(intent)
+        handleOpenChatIntent(intent)
         // The sensitivity notifications arrive here, not in onNewIntent: they
         // launch with CLEAR_TOP and no SINGLE_TOP, which recreates this
         // activity rather than delivering the intent to the running one.
@@ -120,6 +122,7 @@ class MainActivity : ComponentActivity() {
         handleSkillDeepLinkIntent(intent)
         handleModelUpdatesIntent(intent)
         handleStopAlertIntent(intent)
+        handleOpenChatIntent(intent)
         handleSensitivityIntent(intent)
     }
 
@@ -199,6 +202,13 @@ class MainActivity : ComponentActivity() {
         startService(AlertService.stopIntent(this, alertId))
         // Cleared so a rotation does not send the stop again.
         intent.removeExtra(AlertService.EXTRA_STOP_ALERT_ID)
+    }
+
+    /** A conversation handed to this phone by another device, or a tap on its notification. */
+    private fun handleOpenChatIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(HandedConversations.EXTRA_OPEN_CHAT, false) != true) return
+        deepLinkCommands.trySend(Routes.CONVERSATION)
+        intent.removeExtra(HandedConversations.EXTRA_OPEN_CHAT)
     }
 
     /** The two sensitivity notifications, which differ only in what they ask. */

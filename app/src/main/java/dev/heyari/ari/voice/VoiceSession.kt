@@ -491,12 +491,7 @@ class VoiceSession @Inject constructor(
         scope.launch { falseWakeMonitor.onFalseWake() }
     }
 
-    /** The screen on and unlocked: the user is using the phone, for the wake vote. */
-    override fun inUse(): Boolean {
-        val screenOn = context.getSystemService(PowerManager::class.java)?.isInteractive == true
-        val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
-        return screenOn && !locked
-    }
+    override fun inUse(): Boolean = VoiceSession.inUse(context)
 
     override fun dictated(text: String) {
         _dictatedText.tryEmit(text)
@@ -571,5 +566,15 @@ class VoiceSession @Inject constructor(
 
         // The reserved id of an alert's Stop button.
         private const val STOP_ALERT_ACTION = "stop_alert"
+
+        /**
+         * The screen on and unlocked: the user is using the phone, for the
+         * wake vote and for opening a conversation handed to it.
+         */
+        fun inUse(context: Context): Boolean {
+            val screenOn = context.getSystemService(PowerManager::class.java)?.isInteractive == true
+            val locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false
+            return screenOn && !locked
+        }
     }
 }
