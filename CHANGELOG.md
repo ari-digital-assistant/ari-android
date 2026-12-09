@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   conversation to a paired device, which carries on from where you were. A conversation
   handed to this phone joins the end of the chat, marked with the device it came from.
   The chat opens if you're using the phone; otherwise a notification opens it.
+- Alarms and timers on standby: what's set on a paired computer is kept on this phone,
+  out of sight, and rings here when the computer goes to sleep, goes out of touch, or
+  is due while you're away from it. A notification says what moved, and the cards join
+  the chat. A timer that moved is the phone's own, so "cancel the pasta timer" works on
+  it, and cancelling it on either device cancels it on both. The phone wakes a minute
+  before each one is due to check the computer still has it.
 
 ### Changed
 

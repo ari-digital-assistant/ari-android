@@ -652,6 +652,8 @@
     <string name="notif_channel_alerts_description">Skill-fired alerts (timer done, alarm clock, etc.)</string>
     <string name="notif_channel_handoff_name">Handoff</string>
     <string name="notif_channel_handoff_description">Conversations your other devices hand to this phone</string>
+    <string name="notif_channel_moved_name">Moved alarms and timers</string>
+    <string name="notif_channel_moved_description">Alarms and timers a paired computer moves to this phone</string>
     <string name="notif_channel_wake_listening_name">Wake Word Listening</string>
     <string name="notif_channel_wake_listening_description">Persistent notification while Ari listens for the wake word</string>
     <string name="notif_channel_wake_detected_name">Wake Word Detected</string>
@@ -1013,4 +1015,9 @@
     <!-- A conversation another of the user's devices handed to this phone: the note above it in the chat, and the notification. %1$s is that device's name, e.g. "ThinkPad". -->
     <string name="devices_handed_note">From %1$s</string>
     <string name="devices_handed_title">Conversation from %1$s</string>
+    <string name="devices_moved_note">Moved from %1$s</string>
+    <!-- A timer that moved here from a computer, as in "Pasta timer, ends 12:40". -->
+    <string name="devices_moved_timer">%1$s, ends %2$s</string>
+    <!-- An alarm that moved here from a computer, as in "Alarm, 7:00". -->
+    <string name="devices_moved_alarm">%1$s, %2$s</string>
 </resources>

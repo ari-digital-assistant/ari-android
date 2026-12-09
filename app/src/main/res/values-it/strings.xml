@@ -651,6 +651,8 @@
     <string name="notif_channel_alerts_description">Avvisi attivati dagli skill (timer scaduti, sveglie, ecc.)</string>
     <string name="notif_channel_handoff_name">Handoff</string>
     <string name="notif_channel_handoff_description">Conversazioni che gli altri tuoi dispositivi passano a questo telefono</string>
+    <string name="notif_channel_moved_name">Sveglie e timer spostati</string>
+    <string name="notif_channel_moved_description">Sveglie e timer che un computer associato sposta su questo telefono</string>
     <string name="notif_channel_wake_listening_name">Parola di attivazione in ascolto</string>
     <string name="notif_channel_wake_listening_description">Notifica persistente mentre Ari ascolta la parola di attivazione</string>
     <string name="notif_channel_wake_detected_name">Parola di attivazione rilevata</string>
@@ -999,4 +1001,7 @@
     <string name="devices_error_failed">L\'associazione non è riuscita. Controlla che entrambi i dispositivi siano sulla stessa rete, oppure vicini con il Bluetooth attivo.</string>
     <string name="devices_handed_note">Da %1$s</string>
     <string name="devices_handed_title">Conversazione da %1$s</string>
+    <string name="devices_moved_note">Spostati da %1$s</string>
+    <string name="devices_moved_timer">%1$s, finisce alle %2$s</string>
+    <string name="devices_moved_alarm">%1$s, alle %2$s</string>
 </resources>

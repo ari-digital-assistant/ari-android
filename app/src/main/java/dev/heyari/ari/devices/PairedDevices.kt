@@ -6,7 +6,10 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.heyari.ari.actions.CardActionDispatcher
 import dev.heyari.ari.data.SecretStore
+import dev.heyari.ari.data.card.CardAction
+import dev.heyari.ari.data.card.CardStateRepository
 import dev.heyari.ari.voice.VoiceEngine
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,14 +19,17 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import uniffi.ari_ffi.FfiDeviceKind
 import uniffi.ari_ffi.FfiDevices
 import uniffi.ari_ffi.FfiDevicesException
 import uniffi.ari_ffi.FfiDevicesHost
 import uniffi.ari_ffi.FfiExchange
 import uniffi.ari_ffi.FfiPairedDevice
+import uniffi.ari_ffi.FfiStandbyItem
 
 /**
  * This phone among the user's paired devices: its identity, kept in
@@ -31,8 +37,9 @@ import uniffi.ari_ffi.FfiPairedDevice
  * others (ari-devices), on the local network and over Bluetooth
  * ([BluetoothRadio]). Started with the app, and runs for as long as the
  * process does. Once started, the phone's wakes go to the vote with the
- * others in touch, so only one device answers, and conversations can be
- * handed between them ([HandedConversations]).
+ * others in touch, so only one device answers, conversations can be
+ * handed between them ([HandedConversations]), and the alarms and timers a
+ * computer has on standby here move to the phone when it goes ([MovedHere]).
  */
 @Singleton
 class PairedDevices @Inject constructor(
@@ -40,6 +47,9 @@ class PairedDevices @Inject constructor(
     private val secrets: SecretStore,
     private val voiceEngine: VoiceEngine,
     private val handed: HandedConversations,
+    private val moved: MovedHere,
+    private val cards: CardStateRepository,
+    private val cardActions: CardActionDispatcher,
 ) {
     data class State(
         /** False until the link has started. */
@@ -103,6 +113,15 @@ class PairedDevices @Inject constructor(
 
         override fun handedOff(from: FfiPairedDevice, exchanges: List<FfiExchange>) =
             handed.show(from.name, exchanges)
+
+        override fun standbyWake(at: Long?) = StandbyCheckReceiver.schedule(context, at)
+
+        override fun takeOver(from: FfiPairedDevice, items: List<FfiStandbyItem>) =
+            moved.takeOver(from.name, items)
+
+        override fun cancelCard(id: String) {
+            scope.launch { pressCancel(id) }
+        }
     }
 
     /** Start the link, off the main thread. */
@@ -117,6 +136,54 @@ class PairedDevices @Inject constructor(
             }.also { voiceEngine.pipeline.attachDevices(it) }
             refresh()
         }
+        scope.launch { followCards() }
+    }
+
+    /**
+     * When [StandbyCheckReceiver] wakes the phone: check with each computer
+     * that what's due soon is still in hand there, taking over what one that
+     * doesn't answer has on standby here. Waits for the link to start, should
+     * the alarm have started the process. [done] once it's over.
+     */
+    fun checkStandby(done: () -> Unit) {
+        scope.launch {
+            try {
+                withTimeoutOrNull(START_WAIT_MS) { state.first { it.ready } }
+                devices?.checkStandby()
+            } finally {
+                done()
+            }
+        }
+    }
+
+    /**
+     * Tell the engine of each card taken away before it was due, by its
+     * Cancel or by voice: a timer that moved here from a computer is then
+     * cancelled there too. The engine passes over the rest.
+     */
+    private suspend fun followCards() {
+        cards.awaitReady()
+        var before = cards.state.value
+        cards.state.collect { now ->
+            val kept = now.mapTo(HashSet()) { it.id }
+            val time = System.currentTimeMillis()
+            for (card in before) {
+                val due = card.countdownToTsMs ?: continue
+                if (card.id !in kept && due > time) devices?.cardCancelled(card.id)
+            }
+            before = now
+        }
+    }
+
+    /**
+     * The computer cancelled a timer that moved here: press its card's
+     * Cancel, quietly, so its skill here hears of it as from a tap.
+     */
+    private suspend fun pressCancel(id: String) {
+        val card = cards.state.value.firstOrNull { it.id == id } ?: return
+        val cancel = card.actions.firstOrNull { it.id == CANCEL }
+            ?: CardAction(id = CANCEL, label = "", utterance = null, speak = null, style = CardAction.Style.DEFAULT)
+        cardActions.dispatch(id, cancel)
     }
 
     /** Pair with the computer whose QR code read [scanned]. */
@@ -152,5 +219,8 @@ class PairedDevices @Inject constructor(
 
     private companion object {
         const val TAG = "PairedDevices"
+        const val CANCEL = "cancel"
+        /** How long a standby check waits for the link to start. */
+        const val START_WAIT_MS = 20_000L
     }
 }

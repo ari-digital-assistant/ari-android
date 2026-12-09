@@ -452,6 +452,19 @@
         </receiver>
 
         <!--
+          A minute before an alarm or timer a paired computer has on standby
+          here is due: the phone checks the computer still has it, and takes
+          it over if the computer doesn't answer.
+        -->
+        <receiver
+            android:name=".devices.StandbyCheckReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="dev.heyari.ari.STANDBY_CHECK" />
+            </intent-filter>
+        </receiver>
+
+        <!--
           Listening schedule boundaries. AlarmManager fires this when a
           schedule window opens or closes; the receiver pokes ScheduleAlarms,
           which the listening policy is collecting. Only ever one alarm
