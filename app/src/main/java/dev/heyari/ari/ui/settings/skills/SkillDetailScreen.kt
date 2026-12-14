@@ -506,50 +506,23 @@ fun SkillDetailScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Subtitle: version + reverse-DNS id on one subdued line.
-            // The top bar already shows the human name, so we don't repeat
-            // it here — this row is just the machine-facts context.
-            val subtitle = buildSubtitle(view.version, skillId)
-            if (subtitle.isNotBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            if (view.description.isNotBlank()) {
-                Text(
-                    text = view.description,
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                if (view.englishFallback) {
-                    Text(
-                        text = stringResource(R.string.skills_browse_in_english_fallback),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                }
-            }
-
-            // Straight after the description: "what does this actually look
-            // like" is the next question a browsing user asks, and it's the
-            // one that decides the install.
-            if (state.detailScreenshots.isNotEmpty()) {
-                ScreenshotStrip(
-                    urls = state.detailScreenshots,
-                    skillName = view.title,
+            // What the skill is: version line, description, screenshots.
+            // Installed, it folds away under the settings, which are what
+            // the user opens this screen for; browsing, it leads.
+            val intro: @Composable () -> Unit = {
+                SkillIntro(
+                    view = view,
+                    skillId = skillId,
+                    screenshots = state.detailScreenshots,
                     cache = viewModel.screenshotCache,
                 )
             }
 
             // Two layout flavours:
-            //   - Installed: settings inline (always visible since they're
-            //     the thing the user opens this screen to tweak), then a
-            //     collapsible "Skill detail" wrapping the facts card +
-            //     about body. Collapsed by default — once installed,
-            //     description + settings are usually all you need.
-            //   - Browse: facts card and about body inline as before, no
+            //   - Installed: settings first (the thing the user opens this
+            //     screen to tweak), then a collapsible "Skill detail" with
+            //     the intro, facts card and about body. Collapsed by default.
+            //   - Browse: intro, facts card and about body inline, no
             //     settings (nothing to configure on a not-yet-installed
             //     skill).
             if (view.installed) {
@@ -577,8 +550,10 @@ fun SkillDetailScreen(
                     view = view,
                     manifestLoading = state.detailManifestLoading,
                     initiallyExpanded = !hasSettingsSection,
+                    intro = intro,
                 )
             } else {
+                intro()
                 when {
                     state.detailManifestLoading -> FactsLoadingCard()
                     view.hasAnyFacts -> FactsCard(view = view)
@@ -843,11 +818,63 @@ private fun SettingsSection(
  * something, the manifest body is reference material rather than
  * decision material, and shouldn't push the settings off the screen.
  */
+/**
+ * What the skill is: its version line, description and screenshots. Leads
+ * the screen while browsing; folded under the settings once installed.
+ */
+@Composable
+private fun SkillIntro(
+    view: SkillDetailView,
+    skillId: String,
+    screenshots: List<String>,
+    cache: SkillScreenshotCache,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Subtitle: version + reverse-DNS id on one subdued line.
+        // The top bar already shows the human name, so we don't repeat
+        // it here — this row is just the machine-facts context.
+        val subtitle = buildSubtitle(view.version, skillId)
+        if (subtitle.isNotBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (view.description.isNotBlank()) {
+            Text(
+                text = view.description,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            if (view.englishFallback) {
+                Text(
+                    text = stringResource(R.string.skills_browse_in_english_fallback),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+        }
+
+        // Straight after the description: "what does this actually look
+        // like" is the next question a browsing user asks, and it's the
+        // one that decides the install.
+        if (screenshots.isNotEmpty()) {
+            ScreenshotStrip(
+                urls = screenshots,
+                skillName = view.title,
+                cache = cache,
+            )
+        }
+    }
+}
+
 @Composable
 private fun CollapsibleSkillDetail(
     view: SkillDetailView,
     manifestLoading: Boolean,
     initiallyExpanded: Boolean = false,
+    intro: @Composable () -> Unit,
 ) {
     var expanded by remember(initiallyExpanded) { mutableStateOf(initiallyExpanded) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -872,6 +899,7 @@ private fun CollapsibleSkillDetail(
             }
         }
         if (expanded) {
+            intro()
             when {
                 manifestLoading -> FactsLoadingCard()
                 view.hasAnyFacts -> FactsCard(view = view)
