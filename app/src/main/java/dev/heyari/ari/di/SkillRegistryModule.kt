@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dev.heyari.ari.media.AriFfiMediaServicesProvider
 import uniffi.ari_ffi.SkillRegistry
 import uniffi.ari_ffi.SkillSettingsStore
 import javax.inject.Singleton
@@ -44,9 +45,12 @@ object SkillRegistryModule {
     fun provideSkillRegistry(
         @ApplicationContext context: Context,
         settingsStore: SkillSettingsStore,
+        mediaServices: AriFfiMediaServicesProvider,
     ): SkillRegistry {
         val root = File(context.filesDir, "skills").apply { mkdirs() }
         val storage = File(context.filesDir, "skill-storage").apply { mkdirs() }
-        return SkillRegistry(root.absolutePath, storage.absolutePath, settingsStore)
+        // The same music services the engine gets: a skill's settings leave
+        // out those for a service the phone can't play.
+        return SkillRegistry(root.absolutePath, storage.absolutePath, settingsStore, mediaServices)
     }
 }

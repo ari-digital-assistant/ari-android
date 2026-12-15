@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A skill's lists are dropdowns, not rows of radio buttons: Music's default service,
+  Reminder's "Save reminders to", Home Assistant's agent. Music's list shows only the music
+  apps on the phone, and Spotify's settings show only when Spotify is installed.
 - An installed skill's page opens on its settings. Its description and screenshots are
   folded into Skill detail below, with its facts and About, as before.
 - Answering a card's button or stopping an alarm by voice, installing and updating

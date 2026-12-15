@@ -2099,7 +2099,7 @@ external fun uniffi_ari_ffi_fn_clone_skillregistry(`handle`: Long,uniffi_out_err
 ): Long
 external fun uniffi_ari_ffi_fn_free_skillregistry(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
-external fun uniffi_ari_ffi_fn_constructor_skillregistry_new(`skillStoreDir`: RustBuffer.ByValue,`storageDir`: RustBuffer.ByValue,`settingsStore`: Long,uniffi_out_err: UniffiRustCallStatus, 
+external fun uniffi_ari_ffi_fn_constructor_skillregistry_new(`skillStoreDir`: RustBuffer.ByValue,`storageDir`: RustBuffer.ByValue,`settingsStore`: Long,`mediaServices`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
 external fun uniffi_ari_ffi_fn_method_skillregistry_asset_path(`ptr`: Long,`skillId`: RustBuffer.ByValue,`reference`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -3105,7 +3105,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_constructor_skillsettingsstore_new() != 61835.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_constructor_skillregistry_new() != 44989.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_constructor_skillregistry_new() != 45827.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_constructor_ffivoicepipeline_new() != 36940.toShort()) {
@@ -15239,13 +15239,15 @@ open class SkillRegistry: Disposable, AutoCloseable, SkillRegistryInterface
      * Android (`context.filesDir`). `settings_store` is the shared
      * in-memory mirror of per-skill settings — typically the same
      * instance also handed to [`crate::AssistantRegistry::new`].
+     * `media_services` is the one the engine gets: a skill's settings
+     * leave out those for a music service the phone can't play.
      */
-    constructor(`skillStoreDir`: kotlin.String, `storageDir`: kotlin.String, `settingsStore`: SkillSettingsStore) :
+    constructor(`skillStoreDir`: kotlin.String, `storageDir`: kotlin.String, `settingsStore`: SkillSettingsStore, `mediaServices`: FfiMediaServicesProvider) :
         this(UniffiWithHandle, 
     uniffiRustCallWithError(FfiRegistryException) { _status ->
     UniffiLib.uniffi_ari_ffi_fn_constructor_skillregistry_new(
     
-        FfiConverterString.lower(`skillStoreDir`),FfiConverterString.lower(`storageDir`),FfiConverterTypeSkillSettingsStore.lower(`settingsStore`),_status)
+        FfiConverterString.lower(`skillStoreDir`),FfiConverterString.lower(`storageDir`),FfiConverterTypeSkillSettingsStore.lower(`settingsStore`),FfiConverterTypeFfiMediaServicesProvider.lower(`mediaServices`),_status)
 }
     )
 

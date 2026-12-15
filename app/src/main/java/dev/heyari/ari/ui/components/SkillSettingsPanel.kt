@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -514,23 +519,52 @@ private fun SelectField(
     onValueChange: (String, String, Boolean) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            text = field.label,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(top = 4.dp),
+        OptionDropdown(field, field.options, onValueChange)
+    }
+}
+
+/**
+ * A `select` or `dynamic_select` field's [options] as a dropdown, the way
+ * the desktop draws them: a list of radio buttons gets long, and the
+ * skill decides how many there are. Shows the stored value, or the
+ * manifest's default when nothing's stored.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OptionDropdown(
+    field: FfiConfigField,
+    options: List<FfiSelectOption>,
+    onValueChange: (String, String, Boolean) -> Unit,
+) {
+    var expanded by remember(field.key) { mutableStateOf(false) }
+    val chosen = field.currentValue ?: field.defaultValue
+    val shown = options.firstOrNull { it.value == chosen }?.label ?: ""
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = shown,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text(field.label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
-        for (option in field.options) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 8.dp),
-            ) {
-                RadioButton(
-                    selected = field.currentValue == option.value,
-                    onClick = { onValueChange(field.key, option.value, false) },
-                )
-                Text(
-                    text = option.label,
-                    style = MaterialTheme.typography.bodySmall,
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label) },
+                    onClick = {
+                        expanded = false
+                        onValueChange(field.key, option.value, false)
+                    },
                 )
             }
         }
@@ -583,7 +617,10 @@ private fun rememberSettingsQuery(
     refreshNonce: Int,
 ): DynState {
     val depValues: Map<String, String> = dependencyValues(field.dependsOn, byKey, drafts)
-    val allPresent = field.dependsOn.isNotEmpty() && depValues.values.all { it.isNotBlank() }
+    // A dropdown that depends on nothing is asked for at once; a check
+    // with nothing to check stays idle.
+    val allPresent = (field.fieldType == "dynamic_select" || field.dependsOn.isNotEmpty()) &&
+        depValues.values.all { it.isNotBlank() }
     val depKey = depValues.entries.sortedBy { it.key }.joinToString("|") { "${it.key}=${it.value}" }
     var state by remember(field.key) { mutableStateOf<DynState>(DynState.Idle) }
     // Resolve the i18n fallback up here: the fold below runs inside a
@@ -751,21 +788,8 @@ private fun DynamicSelectField(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 8.dp),
                     )
-                }
-                for (o in s.opts) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(start = 8.dp),
-                    ) {
-                        RadioButton(
-                            selected = field.currentValue == o.value,
-                            onClick = { onValueChange(field.key, o.value, false) },
-                        )
-                        Text(
-                            text = o.label,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+                } else {
+                    OptionDropdown(field, s.opts, onValueChange)
                 }
             }
         }
