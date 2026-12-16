@@ -347,9 +347,7 @@ fun ConversationScreen(
             // the thinking indicator and history render as before.
             if (messages.isEmpty() && !state.isThinking) {
                 EmptyState(
-                    mode = state.emptyMode,
-                    greeting = state.greeting,
-                    chips = state.suggestionChips,
+                    welcome = state.welcome,
                     onChip = { viewModel.onTextSubmitted(it) },
                     onBrowseSkills = onOpenSkills,
                     modifier = Modifier.weight(1f),

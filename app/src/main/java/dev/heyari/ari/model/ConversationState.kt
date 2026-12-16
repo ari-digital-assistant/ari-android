@@ -4,8 +4,9 @@ import dev.heyari.ari.data.SetupGaps
 import dev.heyari.ari.listening.ListeningMode
 import dev.heyari.ari.llm.LlmDownloadState
 import dev.heyari.ari.stt.ModelDownloadState
-import dev.heyari.ari.ui.conversation.EmptyMode
-import dev.heyari.ari.ui.conversation.GreetingModel
+import uniffi.ari_ffi.FfiDayPart
+import uniffi.ari_ffi.FfiWelcome
+import uniffi.ari_ffi.FfiWelcomeFace
 
 data class ConversationState(
     val inputText: String = "",
@@ -57,23 +58,15 @@ data class ConversationState(
     /** True once the STT model is loaded — gates the composer mic button. */
     val sttReady: Boolean = false,
     /**
-     * Which face the adaptive empty state shows when the conversation is
-     * empty: [EmptyMode.FirstRun] (0 skills — browse-skills CTA) vs
-     * [EmptyMode.SetUp] (greeting + suggestion chips). Computed off-thread
-     * in [dev.heyari.ari.ui.conversation.ConversationViewModel].
+     * What the empty conversation shows, from the engine's `welcome`: bare
+     * with a browse-skills card, or a greeting and suggestions. Worded in
+     * the composable. Computed off-thread in
+     * [dev.heyari.ari.ui.conversation.ConversationViewModel].
      */
-    val emptyMode: EmptyMode = EmptyMode.FirstRun,
-    /**
-     * The greeting model for the SetUp empty state — anonymous, or a
-     * time-of-day-aware named greeting once the user's name is known from
-     * remembered facts. Mapped to a translatable string in the composable,
-     * never assembled as text here.
-     */
-    val greeting: GreetingModel = GreetingModel.Anonymous,
-    /**
-     * Suggestion chips for the SetUp empty state, sourced generically from
-     * each installed skill's declared `.examples` (plus an optional
-     * "Remember my name" chip). Tapping one submits it as a turn.
-     */
-    val suggestionChips: List<String> = emptyList(),
+    val welcome: FfiWelcome = FfiWelcome(
+        face = FfiWelcomeFace.BARE,
+        name = null,
+        dayPart = FfiDayPart.MORNING,
+        suggestions = emptyList(),
+    ),
 )

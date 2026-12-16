@@ -1322,6 +1322,8 @@ external fun uniffi_ari_ffi_checksum_func_on_device_cpu_info(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_slash_commands(
 ): Short
+external fun uniffi_ari_ffi_checksum_func_welcome(
+): Short
 external fun uniffi_ari_ffi_checksum_func_parse_presentation_envelope(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_resolve_card_press(
@@ -2311,6 +2313,8 @@ external fun uniffi_ari_ffi_fn_func_on_device_cpu_info(uniffi_out_err: UniffiRus
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_slash_commands(`locale`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_welcome(`skills`: RustBuffer.ByValue,`assistantIds`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,`hour`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_presentation_envelope(`json`: RustBuffer.ByValue,`skillId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_resolve_card_press(`id`: RustBuffer.ByValue,`utterance`: RustBuffer.ByValue,`speak`: RustBuffer.ByValue,`onCancel`: RustBuffer.ByValue,`alertId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2489,6 +2493,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_slash_commands() != 47627.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_welcome() != 10184.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_parse_presentation_envelope() != 15934.toShort()) {
@@ -19983,6 +19990,101 @@ public object FfiConverterTypeFfiWakeWordModel: FfiConverterRustBuffer<FfiWakeWo
 
 
 
+data class FfiWelcome (
+    var `face`: FfiWelcomeFace
+    , 
+    /**
+     * The user's name, for the greeting.
+     */
+    var `name`: kotlin.String?
+    , 
+    var `dayPart`: FfiDayPart
+    , 
+    var `suggestions`: List<FfiSuggestion>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWelcome: FfiConverterRustBuffer<FfiWelcome> {
+    override fun read(buf: ByteBuffer): FfiWelcome {
+        return FfiWelcome(
+            FfiConverterTypeFfiWelcomeFace.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterTypeFfiDayPart.read(buf),
+            FfiConverterSequenceTypeFfiSuggestion.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiWelcome) = (
+            FfiConverterTypeFfiWelcomeFace.allocationSize(value.`face`) +
+            FfiConverterOptionalString.allocationSize(value.`name`) +
+            FfiConverterTypeFfiDayPart.allocationSize(value.`dayPart`) +
+            FfiConverterSequenceTypeFfiSuggestion.allocationSize(value.`suggestions`)
+    )
+
+    override fun write(value: FfiWelcome, buf: ByteBuffer) {
+            FfiConverterTypeFfiWelcomeFace.write(value.`face`, buf)
+            FfiConverterOptionalString.write(value.`name`, buf)
+            FfiConverterTypeFfiDayPart.write(value.`dayPart`, buf)
+            FfiConverterSequenceTypeFfiSuggestion.write(value.`suggestions`, buf)
+    }
+}
+
+
+
+/**
+ * An installed skill, for [`welcome`].
+ */
+data class FfiWelcomeSkill (
+    var `id`: kotlin.String
+    , 
+    /**
+     * The examples its manifest gives, in its order.
+     */
+    var `examples`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWelcomeSkill: FfiConverterRustBuffer<FfiWelcomeSkill> {
+    override fun read(buf: ByteBuffer): FfiWelcomeSkill {
+        return FfiWelcomeSkill(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiWelcomeSkill) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterSequenceString.allocationSize(value.`examples`)
+    )
+
+    override fun write(value: FfiWelcomeSkill, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterSequenceString.write(value.`examples`, buf)
+    }
+}
+
+
+
 
 enum class FfiAccent {
     
@@ -20582,6 +20684,41 @@ public object FfiConverterTypeFfiConversationMemory : FfiConverterRustBuffer<Ffi
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class FfiDayPart {
+    
+    MORNING,
+    AFTERNOON,
+    EVENING;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiDayPart: FfiConverterRustBuffer<FfiDayPart> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiDayPart.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiDayPart) = 4UL
+
+    override fun write(value: FfiDayPart, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
     }
 }
 
@@ -21986,6 +22123,85 @@ public object FfiConverterTypeFfiSttFailure: FfiConverterRustBuffer<FfiSttFailur
 
 
 
+sealed class FfiSuggestion {
+    
+    /**
+     * Offered while Ari doesn't know the user's name; the frontend words it.
+     */
+    object RememberName : FfiSuggestion()
+    
+    
+    /**
+     * A skill's own example, said as it's written.
+     */
+    data class Example(
+        val `text`: kotlin.String) : FfiSuggestion()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSuggestion : FfiConverterRustBuffer<FfiSuggestion>{
+    override fun read(buf: ByteBuffer): FfiSuggestion {
+        return when(buf.getInt()) {
+            1 -> FfiSuggestion.RememberName
+            2 -> FfiSuggestion.Example(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiSuggestion) = when(value) {
+        is FfiSuggestion.RememberName -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiSuggestion.Example -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`text`)
+            )
+        }
+    }
+
+    override fun write(value: FfiSuggestion, buf: ByteBuffer) {
+        when(value) {
+            is FfiSuggestion.RememberName -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FfiSuggestion.Example -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`text`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
 /**
  * See [`TakeKind`].
  */
@@ -22228,6 +22444,46 @@ public object FfiConverterTypeFfiWakeSensitivity: FfiConverterRustBuffer<FfiWake
     override fun allocationSize(value: FfiWakeSensitivity) = 4UL
 
     override fun write(value: FfiWakeSensitivity, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class FfiWelcomeFace {
+    
+    /**
+     * No skills, or only assistants: say Ari is bare and offer the skills.
+     */
+    BARE,
+    /**
+     * A greeting, and suggestions to try.
+     */
+    READY;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWelcomeFace: FfiConverterRustBuffer<FfiWelcomeFace> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiWelcomeFace.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiWelcomeFace) = 4UL
+
+    override fun write(value: FfiWelcomeFace, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -24072,6 +24328,62 @@ public object FfiConverterSequenceTypeFfiWakeWordModel: FfiConverterRustBuffer<L
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiWelcomeSkill: FfiConverterRustBuffer<List<FfiWelcomeSkill>> {
+    override fun read(buf: ByteBuffer): List<FfiWelcomeSkill> {
+        val len = buf.getInt()
+        return List<FfiWelcomeSkill>(len) {
+            FfiConverterTypeFfiWelcomeSkill.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiWelcomeSkill>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiWelcomeSkill.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiWelcomeSkill>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiWelcomeSkill.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiSuggestion: FfiConverterRustBuffer<List<FfiSuggestion>> {
+    override fun read(buf: ByteBuffer): List<FfiSuggestion> {
+        val len = buf.getInt()
+        return List<FfiSuggestion>(len) {
+            FfiConverterTypeFfiSuggestion.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiSuggestion>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiSuggestion.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiSuggestion>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiSuggestion.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiTakeKind: FfiConverterRustBuffer<List<FfiTakeKind>> {
     override fun read(buf: ByteBuffer): List<FfiTakeKind> {
         val len = buf.getInt()
@@ -24212,6 +24524,21 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_slash_commands(
     
         FfiConverterString.lower(`locale`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * What an empty conversation shows with `skills` installed,
+         * `assistant_ids` being the assistant registry's ids, `facts` remembered,
+         * at `hour` (0 to 23).
+         */ fun `welcome`(`skills`: List<FfiWelcomeSkill>, `assistantIds`: List<kotlin.String>, `facts`: List<kotlin.String>, `hour`: kotlin.UByte): FfiWelcome {
+            return FfiConverterTypeFfiWelcome.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_welcome(
+    
+        FfiConverterSequenceTypeFfiWelcomeSkill.lower(`skills`),FfiConverterSequenceString.lower(`assistantIds`),FfiConverterSequenceString.lower(`facts`),FfiConverterUByte.lower(`hour`),_status)
 }
     )
     }

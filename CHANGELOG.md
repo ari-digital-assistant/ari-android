@@ -53,6 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- An empty conversation's suggestions no longer offer a skill's example with a slot
+  still in it, such as "start a {minutes} minute countdown for the {name}": each skill
+  offers its first example that can be sent as it is. What the empty conversation shows
+  now comes from the engine, which the desktop app shares.
 - With Home Assistant set up and the phone offline, or away from a home-only server, a
   general question goes to the assistant instead of getting "I couldn't reach Home
   Assistant." A smart-home command still says it couldn't. Needs Home Assistant 0.3.5.

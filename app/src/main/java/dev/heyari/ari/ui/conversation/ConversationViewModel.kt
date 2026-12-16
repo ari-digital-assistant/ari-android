@@ -60,8 +60,10 @@ import uniffi.ari_ffi.AssistantRegistry
 import uniffi.ari_ffi.FfiLocationStatus
 import uniffi.ari_ffi.FfiResponse
 import uniffi.ari_ffi.FfiSlashCommand
+import uniffi.ari_ffi.FfiWelcomeSkill
 import uniffi.ari_ffi.SkillRegistry
 import uniffi.ari_ffi.wakeWordModelById
+import uniffi.ari_ffi.welcome
 import java.util.Locale
 import javax.inject.Inject
 
@@ -688,39 +690,30 @@ class ConversationViewModel @Inject constructor(
     }
 
     /**
-     * Recompute the adaptive empty-state model off the main thread and
-     * push it into [ConversationState]. Reads the installed skills and each
-     * one's declared example utterances (generically — no skill is named or
-     * special-cased here), plus the remembered facts to detect the user's
-     * name. Every registry read is wrapped so a single bad manifest can't
-     * crash the home screen. Maps through the pure functions in
-     * [EmptyStateLogic] and updates [ConversationState.emptyMode] /
-     * [ConversationState.greeting] / [ConversationState.suggestionChips].
+     * Ask the engine what the empty conversation shows, off the main thread,
+     * and put it in [ConversationState.welcome]. Gathers the installed skills
+     * with their examples, the assistants' ids and the remembered facts; the
+     * engine decides the face, the name and the suggestions. Every registry
+     * read is wrapped so a single bad manifest can't crash the home screen.
      */
     private fun refreshEmptyState() {
         viewModelScope.launch(Dispatchers.IO) {
             val installed = runCatching { skillRegistry.listInstalled() }.getOrDefault(emptyList())
-            val assistantIds = runCatching { assistantRegistry.listAssistants().map { it.id }.toSet() }
-                .getOrDefault(emptySet())
+            val assistantIds = runCatching { assistantRegistry.listAssistants().map { it.id } }
+                .getOrDefault(emptyList())
             val locale = Locale.getDefault().language
-            val examples = installed.map { s ->
-                runCatching {
-                    skillRegistry.readInstalledManifest(s.id, locale).examples
-                }.getOrDefault(emptyList())
-            }
-            val facts = settingsRepository.rememberedFactsOnce()
-            val name = detectUserName(facts)
-            val rememberChip =
-                if (name == null) application.getString(R.string.empty_chip_remember_name) else null
-            val chips = assembleChips(examples, rememberChip, max = 4)
-            val hour = java.time.LocalTime.now().hour
-            _state.update {
-                it.copy(
-                    emptyMode = emptyStateMode(installed.map { it.id }, assistantIds),
-                    greeting = greetingModel(name, hour),
-                    suggestionChips = chips,
+            val skills = installed.map { s ->
+                FfiWelcomeSkill(
+                    id = s.id,
+                    examples = runCatching {
+                        skillRegistry.readInstalledManifest(s.id, locale).examples
+                    }.getOrDefault(emptyList()),
                 )
             }
+            val facts = settingsRepository.rememberedFactsOnce()
+            val hour = java.time.LocalTime.now().hour.toUByte()
+            val shown = welcome(skills, assistantIds, facts, hour)
+            _state.update { it.copy(welcome = shown) }
         }
     }
 

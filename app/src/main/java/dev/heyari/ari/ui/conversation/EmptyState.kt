@@ -22,30 +22,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.heyari.ari.R
+import uniffi.ari_ffi.FfiDayPart
+import uniffi.ari_ffi.FfiSuggestion
+import uniffi.ari_ffi.FfiWelcome
+import uniffi.ari_ffi.FfiWelcomeFace
 
 /**
  * Adaptive empty state for the conversation home screen. Shown in place of
- * the message list when there's no conversation yet. Two faces, chosen by
- * [mode]:
+ * the message list when there's no conversation yet. The engine's [welcome]
+ * picks one of two faces:
  *
- *  - [EmptyMode.FirstRun]: no skills installed, or only assistant skills.
+ *  - [FfiWelcomeFace.BARE]: no skills installed, or only assistant skills.
  *    Leads with a "Hi, I'm Ari" intro and a Browse-skills call-to-action
  *    card, plus a nudge that the user can just start typing.
- *  - [EmptyMode.SetUp]: at least one other skill installed. Shows a (optionally
- *    name- and time-of-day-aware) greeting and a row of suggestion chips
- *    sourced generically from installed skills' declared examples. Tapping a
- *    chip submits it immediately as a turn.
+ *  - [FfiWelcomeFace.READY]: at least one other skill installed. Shows a
+ *    greeting, by name and part of the day once the engine knows the name,
+ *    and the engine's suggestions as chips. Tapping a chip submits it
+ *    immediately as a turn.
  *
- * All copy comes from string resources so the whole surface is translatable;
- * the greeting in particular is mapped from a [GreetingModel] to a
- * `stringResource` here rather than assembled in Kotlin. Colours are M3
- * roles only — Dynamic Material You is preserved.
+ * All copy comes from string resources so the whole surface is translatable.
+ * Colours are M3 roles only — Dynamic Material You is preserved.
  */
 @Composable
 fun EmptyState(
-    mode: EmptyMode,
-    greeting: GreetingModel,
-    chips: List<String>,
+    welcome: FfiWelcome,
     onChip: (String) -> Unit,
     onBrowseSkills: () -> Unit,
     modifier: Modifier = Modifier,
@@ -56,8 +56,8 @@ fun EmptyState(
             .padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        when (mode) {
-            EmptyMode.FirstRun -> {
+        when (welcome.face) {
+            FfiWelcomeFace.BARE -> {
                 Text(
                     text = stringResource(R.string.empty_firstrun_title),
                     style = MaterialTheme.typography.headlineMedium,
@@ -98,9 +98,9 @@ fun EmptyState(
                 )
             }
 
-            EmptyMode.SetUp -> {
+            FfiWelcomeFace.READY -> {
                 Text(
-                    text = greetingText(greeting),
+                    text = greetingText(welcome),
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Spacer(Modifier.height(6.dp))
@@ -110,6 +110,13 @@ fun EmptyState(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(20.dp))
+                val rememberName = stringResource(R.string.empty_chip_remember_name)
+                val chips = welcome.suggestions.map {
+                    when (it) {
+                        is FfiSuggestion.RememberName -> rememberName
+                        is FfiSuggestion.Example -> it.text
+                    }
+                }
                 SuggestionChips(chips = chips, onChip = onChip)
             }
         }
@@ -138,17 +145,15 @@ private fun SuggestionChips(chips: List<String>, onChip: (String) -> Unit) {
 }
 
 /**
- * Map a [GreetingModel] onto a translatable greeting string. The anonymous
- * face is a plain "Hi, I'm Ari"; the named face picks the time-of-day
- * variant and interpolates the name. Kept as the single place the greeting
- * becomes user-facing text so the wording stays translatable.
+ * The greeting as translatable text: a plain "Hi, I'm Ari" until the engine
+ * knows the user's name, then the part of the day's greeting with the name.
  */
 @Composable
-private fun greetingText(g: GreetingModel): String = when (g) {
-    GreetingModel.Anonymous -> stringResource(R.string.empty_greeting_anon)
-    is GreetingModel.Named -> when (g.part) {
-        DayPart.MORNING -> stringResource(R.string.empty_greeting_morning, g.name)
-        DayPart.AFTERNOON -> stringResource(R.string.empty_greeting_afternoon, g.name)
-        DayPart.EVENING -> stringResource(R.string.empty_greeting_evening, g.name)
+private fun greetingText(welcome: FfiWelcome): String {
+    val name = welcome.name ?: return stringResource(R.string.empty_greeting_anon)
+    return when (welcome.dayPart) {
+        FfiDayPart.MORNING -> stringResource(R.string.empty_greeting_morning, name)
+        FfiDayPart.AFTERNOON -> stringResource(R.string.empty_greeting_afternoon, name)
+        FfiDayPart.EVENING -> stringResource(R.string.empty_greeting_evening, name)
     }
 }
