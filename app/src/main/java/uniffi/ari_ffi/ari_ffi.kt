@@ -1326,6 +1326,8 @@ external fun uniffi_ari_ffi_checksum_func_parse_presentation_envelope(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_resolve_card_press(
 ): Short
+external fun uniffi_ari_ffi_checksum_func_llm_models(
+): Short
 external fun uniffi_ari_ffi_checksum_func_parse_model_manifest(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_stt_models(
@@ -2313,6 +2315,8 @@ external fun uniffi_ari_ffi_fn_func_parse_presentation_envelope(`json`: RustBuff
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_resolve_card_press(`id`: RustBuffer.ByValue,`utterance`: RustBuffer.ByValue,`speak`: RustBuffer.ByValue,`onCancel`: RustBuffer.ByValue,`alertId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_llm_models(uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_model_manifest(`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_stt_models(uniffi_out_err: UniffiRustCallStatus, 
@@ -2491,6 +2495,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_resolve_card_press() != 64071.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_llm_models() != 56209.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_parse_model_manifest() != 43704.toShort()) {
@@ -17746,6 +17753,89 @@ public object FfiConverterTypeFfiListenParams: FfiConverterRustBuffer<FfiListenP
 
 
 
+data class FfiLlmModel (
+    var `id`: kotlin.String
+    , 
+    var `tier`: kotlin.String
+    , 
+    var `totalBytes`: kotlin.Long
+    , 
+    var `installedBytes`: kotlin.Long
+    , 
+    var `runtimeBytes`: kotlin.Long
+    , 
+    var `fileName`: kotlin.String
+    , 
+    var `downloadUrl`: kotlin.String
+    , 
+    var `manifestUrl`: kotlin.String
+    , 
+    var `speed`: kotlin.UByte
+    , 
+    var `accuracy`: kotlin.UByte
+    , 
+    var `legacyFileName`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiLlmModel: FfiConverterRustBuffer<FfiLlmModel> {
+    override fun read(buf: ByteBuffer): FfiLlmModel {
+        return FfiLlmModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUByte.read(buf),
+            FfiConverterUByte.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiLlmModel) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`tier`) +
+            FfiConverterLong.allocationSize(value.`totalBytes`) +
+            FfiConverterLong.allocationSize(value.`installedBytes`) +
+            FfiConverterLong.allocationSize(value.`runtimeBytes`) +
+            FfiConverterString.allocationSize(value.`fileName`) +
+            FfiConverterString.allocationSize(value.`downloadUrl`) +
+            FfiConverterString.allocationSize(value.`manifestUrl`) +
+            FfiConverterUByte.allocationSize(value.`speed`) +
+            FfiConverterUByte.allocationSize(value.`accuracy`) +
+            FfiConverterOptionalString.allocationSize(value.`legacyFileName`)
+    )
+
+    override fun write(value: FfiLlmModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`tier`, buf)
+            FfiConverterLong.write(value.`totalBytes`, buf)
+            FfiConverterLong.write(value.`installedBytes`, buf)
+            FfiConverterLong.write(value.`runtimeBytes`, buf)
+            FfiConverterString.write(value.`fileName`, buf)
+            FfiConverterString.write(value.`downloadUrl`, buf)
+            FfiConverterString.write(value.`manifestUrl`, buf)
+            FfiConverterUByte.write(value.`speed`, buf)
+            FfiConverterUByte.write(value.`accuracy`, buf)
+            FfiConverterOptionalString.write(value.`legacyFileName`, buf)
+    }
+}
+
+
+
 data class FfiLocalTimeComponents (
     var `year`: kotlin.Int
     , 
@@ -23562,6 +23652,34 @@ public object FfiConverterSequenceTypeFfiListRow: FfiConverterRustBuffer<List<Ff
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiLlmModel: FfiConverterRustBuffer<List<FfiLlmModel>> {
+    override fun read(buf: ByteBuffer): List<FfiLlmModel> {
+        val len = buf.getInt()
+        return List<FfiLlmModel>(len) {
+            FfiConverterTypeFfiLlmModel.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiLlmModel>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiLlmModel.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiLlmModel>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiLlmModel.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiManifestFile: FfiConverterRustBuffer<List<FfiManifestFile>> {
     override fun read(buf: ByteBuffer): List<FfiManifestFile> {
         val len = buf.getInt()
@@ -24124,6 +24242,19 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_resolve_card_press(
     
         FfiConverterString.lower(`id`),FfiConverterOptionalString.lower(`utterance`),FfiConverterOptionalString.lower(`speak`),FfiConverterOptionalString.lower(`onCancel`),FfiConverterOptionalString.lower(`alertId`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Every model the on-device assistant offers, smallest tier first.
+         */ fun `llmModels`(): List<FfiLlmModel> {
+            return FfiConverterSequenceTypeFfiLlmModel.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_llm_models(
+    
+        _status)
 }
     )
     }

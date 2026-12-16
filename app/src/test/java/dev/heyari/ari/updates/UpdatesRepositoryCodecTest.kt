@@ -1,6 +1,5 @@
 package dev.heyari.ari.updates
 
-import dev.heyari.ari.llm.LlmModelRegistry
 import dev.heyari.ari.models.ModelManifest
 import dev.heyari.ari.models.ModelTarget
 import dev.heyari.ari.models.ModelUpdate
@@ -150,10 +149,7 @@ class UpdatesRepositoryCodecTest {
             ModelTarget.displayNameResFor(kroko.id),
         )
         assertEquals(R.string.model_stt_kroko_name, ModelTarget.displayNameResFor(kroko.id))
-        assertEquals(
-            LlmModelRegistry.SMALL.displayNameRes,
-            ModelTarget.displayNameResFor(LlmModelRegistry.SMALL.id),
-        )
+        assertEquals(R.string.model_llm_small_name, ModelTarget.displayNameResFor("gemma3-1b-q4"))
     }
 
     @Test

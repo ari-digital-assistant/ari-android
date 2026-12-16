@@ -1,8 +1,5 @@
 package dev.heyari.ari.llm
 
-import dev.heyari.ari.llm.LlmModelRegistry.LARGE
-import dev.heyari.ari.llm.LlmModelRegistry.MEDIUM
-import dev.heyari.ari.llm.LlmModelRegistry.SMALL
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,6 +7,17 @@ import org.junit.Test
 class PhoneMemoryTest {
 
     private val gib = 1L shl 30
+
+    // The engine's measured figures (`ari_core::llm_models`): JVM tests can't
+    // load the engine to read them.
+    private fun tier(size: LlmSize, runtimeBytes: Long) = LlmModel(
+        id = size.name, displayNameRes = 0, totalBytes = 0, installedBytes = 0, runtimeBytes = runtimeBytes,
+        fileName = "", downloadUrl = "", size = size, speed = 0, accuracy = 0,
+    )
+    private val SMALL = tier(LlmSize.Small, 1_745_000_000L)
+    private val MEDIUM = tier(LlmSize.Medium, 1_531_000_000L)
+    private val LARGE = tier(LlmSize.Large, 3_145_000_000L)
+    private val all = listOf(SMALL, MEDIUM, LARGE)
 
     @Test
     fun reportedMemoryRoundsUpToTheSizeOnTheBox() {
@@ -31,7 +39,7 @@ class PhoneMemoryTest {
         assertEquals(MemoryFit.Fits, PhoneMemory.fit(SMALL, 8))
         assertEquals(MemoryFit.Fits, PhoneMemory.fit(MEDIUM, 8))
         assertEquals(MemoryFit.Fits, PhoneMemory.fit(LARGE, 8))
-        assertEquals(LARGE, PhoneMemory.recommended(LlmModelRegistry.all, 8))
+        assertEquals(LARGE, PhoneMemory.recommended(all, 8))
     }
 
     @Test
@@ -41,7 +49,7 @@ class PhoneMemoryTest {
         assertEquals(MemoryFit.Fits, PhoneMemory.fit(SMALL, 6))
         assertEquals(MemoryFit.Fits, PhoneMemory.fit(MEDIUM, 6))
         assertEquals(MemoryFit.Tight, PhoneMemory.fit(LARGE, 6))
-        assertEquals(MEDIUM, PhoneMemory.recommended(LlmModelRegistry.all, 6))
+        assertEquals(MEDIUM, PhoneMemory.recommended(all, 6))
     }
 
     @Test
@@ -50,13 +58,13 @@ class PhoneMemoryTest {
         assertEquals(MemoryFit.Tight, PhoneMemory.fit(MEDIUM, 4))
         assertEquals(MemoryFit.TooBig, PhoneMemory.fit(LARGE, 4))
         assertEquals(MemoryFit.TooBig, PhoneMemory.fit(SMALL, 3))
-        assertNull(PhoneMemory.recommended(LlmModelRegistry.all, 4))
+        assertNull(PhoneMemory.recommended(all, 4))
     }
 
     @Test
     fun bigPhonesFitEverything() {
-        for (model in LlmModelRegistry.all) assertEquals(MemoryFit.Fits, PhoneMemory.fit(model, 12))
-        assertEquals(LARGE, PhoneMemory.recommended(LlmModelRegistry.all, 16))
+        for (model in all) assertEquals(MemoryFit.Fits, PhoneMemory.fit(model, 12))
+        assertEquals(LARGE, PhoneMemory.recommended(all, 16))
     }
 
     @Test

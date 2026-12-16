@@ -2,6 +2,8 @@ package dev.heyari.ari.llm
 
 import androidx.annotation.StringRes
 import dev.heyari.ari.R
+import uniffi.ari_ffi.FfiLlmModel
+import uniffi.ari_ffi.llmModels
 
 /**
  * Size classification of an on-device LLM tier. The engine gates Layer C
@@ -12,7 +14,8 @@ import dev.heyari.ari.R
 enum class LlmSize { Small, Medium, Large }
 
 /**
- * Metadata for a downloadable on-device LLM model.
+ * A downloadable on-device LLM model: the engine's entry
+ * (`ari_core::llm_models`) with the name the app shows for it.
  *
  * Models are downloaded into [filesDir]/models/llm/<id>/ on demand. Each
  * tier is a single `.litertlm` or `.task` file, which the engine runs on
@@ -58,79 +61,57 @@ data class LlmModel(
      * had one.
      */
     val legacyFileName: String? = null,
-)
+) {
+    companion object {
+        fun from(model: FfiLlmModel): LlmModel = LlmModel(
+            id = model.id,
+            displayNameRes = requireNotNull(LlmModelNames.displayNameRes(model.id)) {
+                "the engine offers ${model.id}, which the app has no name for"
+            },
+            totalBytes = model.totalBytes,
+            installedBytes = model.installedBytes,
+            runtimeBytes = model.runtimeBytes,
+            fileName = model.fileName,
+            downloadUrl = model.downloadUrl,
+            size = when (model.tier) {
+                "small" -> LlmSize.Small
+                "medium" -> LlmSize.Medium
+                "large" -> LlmSize.Large
+                else -> error("the engine offers ${model.id} in tier ${model.tier}, which the app doesn't know")
+            },
+            speed = model.speed.toInt(),
+            accuracy = model.accuracy.toInt(),
+            manifestUrl = model.manifestUrl,
+            legacyFileName = model.legacyFileName,
+        )
+    }
+}
 
 /**
- * [LlmModel.runtimeBytes] figures come from ari-android#52 (2026-11-19): each
- * model loaded by LiteRT-LM 0.19.1 on the CPU (2,048-token context) on a Pixel
- * 10 Pro Fold, answering three questions, with the process's peak resident
- * memory read from /proc, the larger of a first load (which writes the weight
- * cache) and a second. Measure again when the model, its quantisation, the
- * runtime or the context size changes. [LlmModel.installedBytes] is the same
- * runs' files: each model plus its `.xnnpack_cache`.
- *
- * [LlmModel.speed] and [LlmModel.accuracy] come from the same phone and the
- * 38 questions of ari-android#32, blind-graded: median answer 1.33 s, 1.51 s
- * and 4.27 s, and 31, 35 and 38 right, for Small, Medium and Large.
- *
- * The ids are stored in settings, so they keep the names they had when every
- * tier was a Q4 GGUF. The manifests are separate from the GGUF ones
- * (`llm-<tier>-latest`), which older versions of Ari still read and would
- * save under the GGUF's name.
+ * What the app calls each model the engine offers. The names are the app's
+ * words; the models, their files and their figures are the engine's
+ * (`ari_core::llm_models`), which also says where each figure was measured.
  */
+object LlmModelNames {
+    private val names = mapOf(
+        "gemma3-1b-q4" to R.string.model_llm_small_name,
+        "gemma4-e2b-q4" to R.string.model_llm_medium_name,
+        "gemma4-e4b-q4" to R.string.model_llm_large_name,
+    )
+
+    /** Null for a model this build doesn't offer. */
+    @StringRes fun displayNameRes(id: String): Int? = names[id]
+}
+
+/** The on-device assistant's models, read from the engine, smallest tier first. */
 object LlmModelRegistry {
     val NONE_ID = "none"
 
-    val SMALL = LlmModel(
-        id = "gemma3-1b-q4",
-        displayNameRes = R.string.model_llm_small_name,
-        totalBytes = 1_073_765_694L,
-        installedBytes = 2_082_181_310L,
-        runtimeBytes = 1_745_000_000L,
-        // The 8-bit build: Google's 4-bit .litertlm of the same model got 20
-        // of 38 answers right against this one's 31 (ari-android#52).
-        fileName = "Gemma3-1B-IT_multi-prefill-seq_q8_ekv2048.task",
-        // Hugging Face holds it behind Gemma's licence prompt, so the
-        // fallback is Ari's mirror of the same bytes.
-        downloadUrl = "https://heyari.dev/models/llm/e79a6c3fc0fd109f3b2697e7ae0905fcfded68640656d0433ca6276dc8d1b734/Gemma3-1B-IT_multi-prefill-seq_q8_ekv2048.task",
-        size = LlmSize.Small,
-        speed = 5,
-        accuracy = 3,
-        manifestUrl = "https://github.com/ari-digital-assistant/ari-tools/releases/download/llm-small-litert-latest/manifest.json",
-        legacyFileName = "gemma-3-1b-it-Q4_K_M.gguf",
-    )
+    val all: List<LlmModel> by lazy { llmModels().map(LlmModel::from) }
 
-    val MEDIUM = LlmModel(
-        id = "gemma4-e2b-q4",
-        displayNameRes = R.string.model_llm_medium_name,
-        totalBytes = 2_588_147_712L,
-        installedBytes = 3_376_560_448L,
-        runtimeBytes = 1_531_000_000L,
-        fileName = "gemma-4-E2B-it.litertlm",
-        downloadUrl = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
-        size = LlmSize.Medium,
-        speed = 4,
-        accuracy = 4,
-        manifestUrl = "https://github.com/ari-digital-assistant/ari-tools/releases/download/llm-medium-litert-latest/manifest.json",
-        legacyFileName = "gemma-4-E2B-it-Q4_K_M.gguf",
-    )
-
-    val LARGE = LlmModel(
-        id = "gemma4-e4b-q4",
-        displayNameRes = R.string.model_llm_large_name,
-        totalBytes = 3_659_530_240L,
-        installedBytes = 5_869_864_656L,
-        runtimeBytes = 3_145_000_000L,
-        fileName = "gemma-4-E4B-it.litertlm",
-        downloadUrl = "https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm",
-        size = LlmSize.Large,
-        speed = 2,
-        accuracy = 5,
-        manifestUrl = "https://github.com/ari-digital-assistant/ari-tools/releases/download/llm-large-litert-latest/manifest.json",
-        legacyFileName = "gemma-4-E4B-it-Q4_K_M.gguf",
-    )
-
-    val all = listOf(SMALL, MEDIUM, LARGE)
+    val SMALL: LlmModel get() = all.first { it.size == LlmSize.Small }
+    val MEDIUM: LlmModel get() = all.first { it.size == LlmSize.Medium }
+    val LARGE: LlmModel get() = all.first { it.size == LlmSize.Large }
 
     fun byId(id: String?): LlmModel? = all.firstOrNull { it.id == id }
 }

@@ -15,7 +15,12 @@ class LlmModelFileTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private val model = LlmModelRegistry.MEDIUM
+    // Medium's files (`ari_core::llm_models`): JVM tests can't load the engine.
+    private val model = LlmModel(
+        id = "gemma4-e2b-q4", displayNameRes = 0, totalBytes = 0, installedBytes = 0, runtimeBytes = 0,
+        fileName = "gemma-4-E2B-it.litertlm", downloadUrl = "", size = LlmSize.Medium, speed = 0, accuracy = 0,
+        legacyFileName = "gemma-4-E2B-it-Q4_K_M.gguf",
+    )
 
     private fun dir(vararg files: String): File =
         tmp.newFolder().also { dir -> files.forEach { File(dir, it).writeText("x") } }
@@ -44,14 +49,5 @@ class LlmModelFileTest {
     fun aPartialDownloadIsNotTheTiersFile() {
         val dir = dir("${model.fileName}.e79a6c3fc0fd.part", model.legacyFileName!!)
         assertEquals(File(dir, "gemma-4-E2B-it-Q4_K_M.gguf"), LlmDownloadManager.modelFileIn(dir, model))
-    }
-
-    @Test
-    fun everyTierRunsOnLiteRtAndRemembersItsGguf() {
-        for (tier in LlmModelRegistry.all) {
-            assertEquals(true, tier.fileName.endsWith(".litertlm") || tier.fileName.endsWith(".task"))
-            assertEquals(true, tier.legacyFileName!!.endsWith(".gguf"))
-            assertEquals(true, tier.manifestUrl.contains("-litert-latest/"))
-        }
     }
 }

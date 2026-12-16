@@ -6,6 +6,7 @@ import dev.heyari.ari.data.AutoUpdatePreferences
 import dev.heyari.ari.data.SettingsRepository
 import dev.heyari.ari.llm.LlmDownloadManager
 import dev.heyari.ari.llm.LlmModel
+import dev.heyari.ari.llm.LlmModelNames
 import dev.heyari.ari.llm.LlmModelRegistry
 import dev.heyari.ari.stt.ModelDownloadManager
 import dev.heyari.ari.stt.SttModel
@@ -60,7 +61,7 @@ sealed interface ModelTarget {
          */
         @StringRes
         fun displayNameResFor(key: String): Int? =
-            LlmModelRegistry.byId(key)?.displayNameRes
+            LlmModelNames.displayNameRes(key)
                 ?: SttModelNames.displayNameRes(key)
     }
 }
