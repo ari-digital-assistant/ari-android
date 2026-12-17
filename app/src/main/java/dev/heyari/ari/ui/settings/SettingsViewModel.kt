@@ -1176,7 +1176,7 @@ class SettingsViewModel @Inject constructor(
         val entries = assistantRegistry.listAssistants().map { ffi ->
             AssistantUiEntry(
                 id = ffi.id,
-                name = ffi.name,
+                name = ffi.displayName,
                 description = ffi.description,
                 provider = ffi.provider,
                 privacy = ffi.privacy,

@@ -69,7 +69,7 @@ class SetupGapFinder @Inject constructor(
                 secretStore.get(skillId, field.key).isNullOrBlank()
         }
         if (!missing) return null
-        val name = runCatching { skillRegistry.readInstalledManifest(skillId, locale).name }.getOrDefault(skillId)
+        val name = runCatching { skillRegistry.readInstalledManifest(skillId, locale).displayName }.getOrDefault(skillId)
         return SkillNeedingKey(skillId, name)
     }
 

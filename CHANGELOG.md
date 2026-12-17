@@ -55,8 +55,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An empty conversation's suggestions no longer offer a skill's example with a slot
   still in it, such as "start a {minutes} minute countdown for the {name}": each skill
-  offers its first example that can be sent as it is. What the empty conversation shows
-  now comes from the engine, which the desktop app shares.
+  offers a phrase picked to try, such as "set a timer for 5 minutes", or else its first
+  example that can be sent as it is. A different few skills show each time, "/clear"
+  included, so one past the first four, such as Timer, gets its turn. The suggestions are
+  listed one to a line rather than wrapped into ragged rows. What the empty conversation shows now
+  comes from the engine, which the desktop app shares.
+- Skills and assistants go by their proper names, "Home Assistant" and "ChatGPT" rather
+  than "home-assistant" and "chatgpt", in the skills list, a skill's page, updates and
+  Assistant settings, and in Italian where the skill gives one. Installed skills show
+  their name and description instead of an id such as "dev.heyari.timer".
 - With Home Assistant set up and the phone offline, or away from a home-only server, a
   general question goes to the assistant instead of getting "I couldn't reach Home
   Assistant." A smart-home command still says it couldn't. Needs Home Assistant 0.3.5.

@@ -204,7 +204,7 @@ class UpdatesRepository @Inject constructor(
             updates.map {
                 PendingUpdateSummary(
                     id = it.id,
-                    displayName = it.name.ifBlank { it.id },
+                    displayName = it.displayName.ifBlank { it.id },
                     installedVersion = it.installedVersion,
                     availableVersion = it.availableVersion,
                 )

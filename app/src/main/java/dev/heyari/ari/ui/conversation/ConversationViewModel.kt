@@ -239,7 +239,11 @@ class ConversationViewModel @Inject constructor(
                         // "Clear history": the engine has already forgotten the
                         // conversation, so the log goes too, request included,
                         // leaving just the acknowledgement.
-                        if (event.clear) logRepository.clear()
+                        // A cleared conversation suggests a new few skills.
+                        if (event.clear) {
+                            logRepository.clear()
+                            refreshEmptyState()
+                        }
                         val shown = answers.remove(event.turn)
                         event.reply?.let { reply ->
                             if (shown != null) {
@@ -361,6 +365,7 @@ class ConversationViewModel @Inject constructor(
         answers.clear()
         viewModelScope.launch(Dispatchers.Default) { engineHolder.peek()?.clearConversation() }
         logRepository.clear()
+        refreshEmptyState()
         _state.update { it.copy(inputText = "", isThinking = false, wakeWordDetected = false) }
     }
 
@@ -703,16 +708,18 @@ class ConversationViewModel @Inject constructor(
                 .getOrDefault(emptyList())
             val locale = Locale.getDefault().language
             val skills = installed.map { s ->
+                val manifest = runCatching { skillRegistry.readInstalledManifest(s.id, locale) }.getOrNull()
                 FfiWelcomeSkill(
                     id = s.id,
-                    examples = runCatching {
-                        skillRegistry.readInstalledManifest(s.id, locale).examples
-                    }.getOrDefault(emptyList()),
+                    examples = manifest?.examples ?: emptyList(),
+                    starter = manifest?.starter,
                 )
             }
             val facts = settingsRepository.rememberedFactsOnce()
             val hour = java.time.LocalTime.now().hour.toUByte()
-            val shown = welcome(skills, assistantIds, facts, hour)
+            // A new pick of skills to suggest each time.
+            val seed = kotlin.random.Random.nextLong().toULong()
+            val shown = welcome(skills, assistantIds, facts, hour, seed)
             _state.update { it.copy(welcome = shown) }
         }
     }

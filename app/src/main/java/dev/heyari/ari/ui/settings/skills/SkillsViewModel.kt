@@ -15,7 +15,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -154,6 +157,22 @@ class SkillsViewModel @Inject constructor(
             settingsRepository.activeLocale.collect { code ->
                 _state.update { it.copy(activeLocale = code) }
             }
+        }
+        // The installed list's names and descriptions, from each skill's
+        // manifest in the user's language: read again whenever a skill is
+        // installed, updated or removed, or the language changes.
+        viewModelScope.launch {
+            _state.map { s -> s.installed.map { it.id to it.version } to s.activeLocale }
+                .distinctUntilChanged()
+                .collectLatest { (skills, locale) ->
+                    val displays = withContext(Dispatchers.IO) {
+                        skills.mapNotNull { (id, _) ->
+                            runCatching { skillRegistry.readInstalledManifest(id, locale) }.getOrNull()
+                                ?.let { id to InstalledDisplay(it.displayName, it.description) }
+                        }.toMap()
+                    }
+                    _state.update { it.copy(installedDisplays = displays) }
+                }
         }
     }
 
@@ -299,7 +318,7 @@ class SkillsViewModel @Inject constructor(
                     } else {
                         null
                     }
-                    if (match != null) match.id to match.name else null to ""
+                    if (match != null) match.id to match.displayName else null to ""
                 },
                 onFailure = { null to "" },
             )
@@ -710,8 +729,13 @@ data class SkillErrorMessage(
     val arg: String? = null,
 )
 
+/** What the installed list shows for a skill: its name and description. */
+data class InstalledDisplay(val name: String, val description: String)
+
 data class SkillsScreenState(
     val installed: List<FfiInstalledSkill> = emptyList(),
+    /** By skill id; a skill whose manifest couldn't be read has none. */
+    val installedDisplays: Map<String, InstalledDisplay> = emptyMap(),
     val updates: List<FfiSkillUpdate> = emptyList(),
     val browse: List<FfiBrowseEntry> = emptyList(),
     val checking: Boolean = false,

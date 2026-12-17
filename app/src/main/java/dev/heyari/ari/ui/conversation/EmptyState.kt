@@ -2,8 +2,6 @@ package dev.heyari.ari.ui.conversation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -124,17 +122,12 @@ fun EmptyState(
 }
 
 /**
- * Wrapping row of suggestion chips. Uses Compose Foundation's [FlowRow]
- * (matching the capabilities row in the skill detail screen) so chips wrap
- * onto new lines on narrow devices rather than overflowing the edge.
+ * The suggestion chips, one to a line under the greeting: wrapped into rows,
+ * phrases of different lengths left ragged gaps.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SuggestionChips(chips: List<String>, onChip: (String) -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    Column {
         for (chip in chips) {
             SuggestionChip(
                 onClick = { onChip(chip) },

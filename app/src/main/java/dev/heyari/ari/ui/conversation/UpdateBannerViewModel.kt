@@ -232,7 +232,7 @@ class UpdateBannerViewModel @Inject constructor(
                             category = UpdatesPreferences.Category.SKILL,
                             totalCount = updates.size,
                             currentIndex = idx + 1,
-                            currentDisplayName = update.name.ifBlank { update.id },
+                            currentDisplayName = update.displayName.ifBlank { update.id },
                             // Skill FFI installs don't surface byte progress.
                             bytesSoFar = -1L,
                             totalBytes = -1L,

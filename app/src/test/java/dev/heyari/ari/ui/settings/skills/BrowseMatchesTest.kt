@@ -6,11 +6,18 @@ import uniffi.ari_ffi.FfiBrowseEntry
 
 class BrowseMatchesTest {
 
-    private fun entry(id: String, name: String, type: String = "skill", installed: Boolean = false) =
+    private fun entry(
+        id: String,
+        name: String,
+        type: String = "skill",
+        installed: Boolean = false,
+        displayName: String = name,
+    ) =
         FfiBrowseEntry(
             id = id,
             version = "0.1.0",
             name = name,
+            displayName = displayName,
             description = "",
             skillType = type,
             installed = installed,
@@ -26,6 +33,7 @@ class BrowseMatchesTest {
         entry("dev.heyari.weather", "Weather", installed = true),
         entry("dev.heyari.timer", "Timer"),
         entry("dev.heyari.assistant.claude", "Claude", type = "assistant"),
+        entry("dev.heyari.homeassistant", "home-assistant", displayName = "Home Assistant"),
     )
 
     private fun ids(list: List<FfiBrowseEntry>) = list.map { it.id }
@@ -33,6 +41,11 @@ class BrowseMatchesTest {
     @Test
     fun noFiltersKeepsEverythingInstalledOrNot() {
         assertEquals(ids(entries), ids(browseMatches(entries, typeFilter = null, query = "")))
+    }
+
+    @Test
+    fun queryMatchesTheNamePeopleSee() {
+        assertEquals(listOf("dev.heyari.homeassistant"), ids(browseMatches(entries, null, "home assistant")))
     }
 
     @Test

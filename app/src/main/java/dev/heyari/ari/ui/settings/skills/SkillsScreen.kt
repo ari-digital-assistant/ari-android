@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -162,7 +163,10 @@ private fun InstalledTab(
         AlertDialog(
             onDismissRequest = { pendingUninstall = null },
             title = { Text(stringResource(R.string.skills_uninstall_confirm_title)) },
-            text = { Text(stringResource(R.string.skills_uninstall_confirm_message, id)) },
+            text = {
+                val name = state.installedDisplays[id]?.name ?: id
+                Text(stringResource(R.string.skills_uninstall_confirm_message, name))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.uninstall(id)
@@ -227,8 +231,10 @@ private fun InstalledTab(
         } else {
             val updatableIds = remember(state.updates) { state.updates.map { it.id }.toSet() }
             for (skill in state.installed) {
+                val display = state.installedDisplays[skill.id]
                 InstalledRow(
-                    id = skill.id,
+                    name = display?.name?.ifBlank { null } ?: skill.id,
+                    description = display?.description.orEmpty(),
                     version = skill.version,
                     updateAvailable = skill.id in updatableIds,
                     onClick = { onOpenDetail(skill.id, "installed") },
@@ -242,7 +248,8 @@ private fun InstalledTab(
 
 @Composable
 private fun InstalledRow(
-    id: String,
+    name: String,
+    description: String,
     version: String,
     updateAvailable: Boolean,
     onClick: () -> Unit,
@@ -263,11 +270,23 @@ private fun InstalledRow(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(
-                    text = id,
+                    text = name,
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                 )
+                if (description.isNotBlank()) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.skills_detail_version, version),
@@ -347,7 +366,7 @@ private fun UpdatesBanner(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = update.name.ifBlank { update.id },
+                            text = update.displayName.ifBlank { update.id },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                         )
@@ -519,6 +538,7 @@ internal fun browseMatches(
     (typeFilter == null || entry.skillType.equals(typeFilter, ignoreCase = true)) &&
         (query.isBlank() ||
             entry.name.contains(query, ignoreCase = true) ||
+            entry.displayName.contains(query, ignoreCase = true) ||
             entry.id.contains(query, ignoreCase = true))
 }
 
@@ -538,7 +558,7 @@ private fun BrowseRow(
         entry.localizations[activeLocale]
             ?: entry.localizations.entries.firstOrNull { it.key.equals(activeLocale, ignoreCase = true) }?.value
     } else null
-    val displayName = (localized?.name ?: entry.name).ifBlank { entry.id }
+    val displayName = (localized?.displayName ?: entry.displayName).ifBlank { entry.id }
     val displayDescription = localized?.description ?: entry.description
     val showsEnglishFallback = activeLocale != "en" && localized == null && entry.description.isNotBlank()
     Card(

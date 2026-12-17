@@ -1201,9 +1201,9 @@ private data class SkillDetailView(
                     ?: browse.localizations.entries
                         .firstOrNull { it.key.equals(activeLocale, ignoreCase = true) }?.value
             } else null
-            val title = manifest?.name?.takeIf { it.isNotBlank() }
-                ?: browseLocalized?.name?.takeIf { it.isNotBlank() }
-                ?: browse?.name?.takeIf { it.isNotBlank() }
+            val title = manifest?.displayName?.takeIf { it.isNotBlank() }
+                ?: browseLocalized?.displayName?.takeIf { it.isNotBlank() }
+                ?: browse?.displayName?.takeIf { it.isNotBlank() }
                 ?: fallbackId
             val version = manifest?.version ?: browse?.version ?: ""
             val description = manifest?.description?.takeIf { it.isNotBlank() }

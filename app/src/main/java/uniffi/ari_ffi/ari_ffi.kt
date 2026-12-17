@@ -2313,7 +2313,7 @@ external fun uniffi_ari_ffi_fn_func_on_device_cpu_info(uniffi_out_err: UniffiRus
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_slash_commands(`locale`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
-external fun uniffi_ari_ffi_fn_func_welcome(`skills`: RustBuffer.ByValue,`assistantIds`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,`hour`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+external fun uniffi_ari_ffi_fn_func_welcome(`skills`: RustBuffer.ByValue,`assistantIds`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,`hour`: Byte,`seed`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_presentation_envelope(`json`: RustBuffer.ByValue,`skillId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -2495,7 +2495,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_func_slash_commands() != 47627.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_func_welcome() != 10184.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_func_welcome() != 22517.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_parse_presentation_envelope() != 15934.toShort()) {
@@ -16339,6 +16339,12 @@ data class FfiAssistantEntry (
     , 
     var `name`: kotlin.String
     , 
+    /**
+     * The name people see, such as "ChatGPT", where `name` is the
+     * identifier "chatgpt".
+     */
+    var `displayName`: kotlin.String
+    , 
     var `description`: kotlin.String
     , 
     var `provider`: kotlin.String
@@ -16368,12 +16374,14 @@ public object FfiConverterTypeFfiAssistantEntry: FfiConverterRustBuffer<FfiAssis
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiAssistantEntry) = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
             FfiConverterString.allocationSize(value.`description`) +
             FfiConverterString.allocationSize(value.`provider`) +
             FfiConverterString.allocationSize(value.`privacy`) +
@@ -16383,6 +16391,7 @@ public object FfiConverterTypeFfiAssistantEntry: FfiConverterRustBuffer<FfiAssis
     override fun write(value: FfiAssistantEntry, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
             FfiConverterString.write(value.`description`, buf)
             FfiConverterString.write(value.`provider`, buf)
             FfiConverterString.write(value.`privacy`, buf)
@@ -16530,6 +16539,12 @@ data class FfiBrowseEntry (
     , 
     var `name`: kotlin.String
     , 
+    /**
+     * The name people see, such as "Home Assistant", where `name` is the
+     * identifier "home-assistant". Falls back to `name`.
+     */
+    var `displayName`: kotlin.String
+    , 
     var `description`: kotlin.String
     , 
     /**
@@ -16587,6 +16602,7 @@ public object FfiConverterTypeFfiBrowseEntry: FfiConverterRustBuffer<FfiBrowseEn
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -16601,6 +16617,7 @@ public object FfiConverterTypeFfiBrowseEntry: FfiConverterRustBuffer<FfiBrowseEn
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`version`) +
             FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
             FfiConverterString.allocationSize(value.`description`) +
             FfiConverterString.allocationSize(value.`skillType`) +
             FfiConverterBoolean.allocationSize(value.`installed`) +
@@ -16616,6 +16633,7 @@ public object FfiConverterTypeFfiBrowseEntry: FfiConverterRustBuffer<FfiBrowseEn
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`version`, buf)
             FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
             FfiConverterString.write(value.`description`, buf)
             FfiConverterString.write(value.`skillType`, buf)
             FfiConverterBoolean.write(value.`installed`, buf)
@@ -17923,6 +17941,12 @@ public object FfiConverterTypeFfiLocalTimeComponents: FfiConverterRustBuffer<Ffi
 data class FfiLocalizedDisplay (
     var `name`: kotlin.String
     , 
+    /**
+     * The locale's name people see, or the entry's `display_name` when the
+     * locale has none.
+     */
+    var `displayName`: kotlin.String
+    , 
     var `description`: kotlin.String
     
 ){
@@ -17942,16 +17966,19 @@ public object FfiConverterTypeFfiLocalizedDisplay: FfiConverterRustBuffer<FfiLoc
         return FfiLocalizedDisplay(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiLocalizedDisplay) = (
             FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
             FfiConverterString.allocationSize(value.`description`)
     )
 
     override fun write(value: FfiLocalizedDisplay, buf: ByteBuffer) {
             FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
             FfiConverterString.write(value.`description`, buf)
     }
 }
@@ -19014,6 +19041,12 @@ data class FfiSkillManifest (
     , 
     var `name`: kotlin.String
     , 
+    /**
+     * The name people see, such as "Home Assistant", where `name` is the
+     * identifier "home-assistant". Falls back to `name`.
+     */
+    var `displayName`: kotlin.String
+    , 
     var `description`: kotlin.String
     , 
     var `author`: kotlin.String?
@@ -19043,6 +19076,12 @@ data class FfiSkillManifest (
      * chips without inventing per-skill copy.
      */
     var `examples`: List<kotlin.String>
+    , 
+    /**
+     * The phrase an empty conversation offers to try, if the skill names
+     * one. Never has `{slots}`.
+     */
+    var `starter`: kotlin.String?
     
 ){
     
@@ -19063,6 +19102,7 @@ public object FfiConverterTypeFfiSkillManifest: FfiConverterRustBuffer<FfiSkillM
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -19070,6 +19110,7 @@ public object FfiConverterTypeFfiSkillManifest: FfiConverterRustBuffer<FfiSkillM
             FfiConverterSequenceString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -19077,6 +19118,7 @@ public object FfiConverterTypeFfiSkillManifest: FfiConverterRustBuffer<FfiSkillM
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`version`) +
             FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
             FfiConverterString.allocationSize(value.`description`) +
             FfiConverterOptionalString.allocationSize(value.`author`) +
             FfiConverterOptionalString.allocationSize(value.`homepage`) +
@@ -19084,13 +19126,15 @@ public object FfiConverterTypeFfiSkillManifest: FfiConverterRustBuffer<FfiSkillM
             FfiConverterSequenceString.allocationSize(value.`capabilities`) +
             FfiConverterSequenceString.allocationSize(value.`languages`) +
             FfiConverterString.allocationSize(value.`body`) +
-            FfiConverterSequenceString.allocationSize(value.`examples`)
+            FfiConverterSequenceString.allocationSize(value.`examples`) +
+            FfiConverterOptionalString.allocationSize(value.`starter`)
     )
 
     override fun write(value: FfiSkillManifest, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`version`, buf)
             FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
             FfiConverterString.write(value.`description`, buf)
             FfiConverterOptionalString.write(value.`author`, buf)
             FfiConverterOptionalString.write(value.`homepage`, buf)
@@ -19099,6 +19143,7 @@ public object FfiConverterTypeFfiSkillManifest: FfiConverterRustBuffer<FfiSkillM
             FfiConverterSequenceString.write(value.`languages`, buf)
             FfiConverterString.write(value.`body`, buf)
             FfiConverterSequenceString.write(value.`examples`, buf)
+            FfiConverterOptionalString.write(value.`starter`, buf)
     }
 }
 
@@ -19156,6 +19201,12 @@ data class FfiSkillUpdate (
     , 
     var `name`: kotlin.String
     , 
+    /**
+     * The name people see, such as "Home Assistant", where `name` is the
+     * identifier "home-assistant". Falls back to `name`.
+     */
+    var `displayName`: kotlin.String
+    , 
     var `description`: kotlin.String
     
 ){
@@ -19178,6 +19229,7 @@ public object FfiConverterTypeFfiSkillUpdate: FfiConverterRustBuffer<FfiSkillUpd
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -19186,6 +19238,7 @@ public object FfiConverterTypeFfiSkillUpdate: FfiConverterRustBuffer<FfiSkillUpd
             FfiConverterString.allocationSize(value.`installedVersion`) +
             FfiConverterString.allocationSize(value.`availableVersion`) +
             FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
             FfiConverterString.allocationSize(value.`description`)
     )
 
@@ -19194,6 +19247,7 @@ public object FfiConverterTypeFfiSkillUpdate: FfiConverterRustBuffer<FfiSkillUpd
             FfiConverterString.write(value.`installedVersion`, buf)
             FfiConverterString.write(value.`availableVersion`, buf)
             FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
             FfiConverterString.write(value.`description`, buf)
     }
 }
@@ -20051,6 +20105,11 @@ data class FfiWelcomeSkill (
      * The examples its manifest gives, in its order.
      */
     var `examples`: List<kotlin.String>
+    , 
+    /**
+     * The phrase its manifest offers an empty conversation, if any.
+     */
+    var `starter`: kotlin.String?
     
 ){
     
@@ -20069,17 +20128,20 @@ public object FfiConverterTypeFfiWelcomeSkill: FfiConverterRustBuffer<FfiWelcome
         return FfiWelcomeSkill(
             FfiConverterString.read(buf),
             FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
     override fun allocationSize(value: FfiWelcomeSkill) = (
             FfiConverterString.allocationSize(value.`id`) +
-            FfiConverterSequenceString.allocationSize(value.`examples`)
+            FfiConverterSequenceString.allocationSize(value.`examples`) +
+            FfiConverterOptionalString.allocationSize(value.`starter`)
     )
 
     override fun write(value: FfiWelcomeSkill, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterSequenceString.write(value.`examples`, buf)
+            FfiConverterOptionalString.write(value.`starter`, buf)
     }
 }
 
@@ -24532,13 +24594,14 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
         /**
          * What an empty conversation shows with `skills` installed,
          * `assistant_ids` being the assistant registry's ids, `facts` remembered,
-         * at `hour` (0 to 23).
-         */ fun `welcome`(`skills`: List<FfiWelcomeSkill>, `assistantIds`: List<kotlin.String>, `facts`: List<kotlin.String>, `hour`: kotlin.UByte): FfiWelcome {
+         * at `hour` (0 to 23). Pass a new random `seed` each time the empty
+         * conversation shows, so the suggestions rotate through the skills.
+         */ fun `welcome`(`skills`: List<FfiWelcomeSkill>, `assistantIds`: List<kotlin.String>, `facts`: List<kotlin.String>, `hour`: kotlin.UByte, `seed`: kotlin.ULong): FfiWelcome {
             return FfiConverterTypeFfiWelcome.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_ari_ffi_fn_func_welcome(
     
-        FfiConverterSequenceTypeFfiWelcomeSkill.lower(`skills`),FfiConverterSequenceString.lower(`assistantIds`),FfiConverterSequenceString.lower(`facts`),FfiConverterUByte.lower(`hour`),_status)
+        FfiConverterSequenceTypeFfiWelcomeSkill.lower(`skills`),FfiConverterSequenceString.lower(`assistantIds`),FfiConverterSequenceString.lower(`facts`),FfiConverterUByte.lower(`hour`),FfiConverterULong.lower(`seed`),_status)
 }
     )
     }
