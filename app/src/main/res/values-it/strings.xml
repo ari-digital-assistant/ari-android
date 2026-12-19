@@ -985,7 +985,7 @@
     <string name="devices_bluetooth_refused">Android non lo chiederà più. Attiva Dispositivi nelle vicinanze per Ari nelle sue impostazioni.</string>
     <string name="devices_bluetooth_settings">Apri le impostazioni di Ari</string>
     <string name="devices_pair_computer">Associa a un computer</string>
-    <string name="devices_scan_instructions">Sul computer, apri le Preferenze di Ari, poi Dispositivi, e Associa un telefono. Inquadra con la fotocamera il codice che mostra.</string>
+    <string name="devices_scan_instructions">Sul computer, apri le Impostazioni di Ari, poi Dispositivi, e Associa un telefono. Inquadra con la fotocamera il codice che mostra.</string>
     <string name="devices_scan_camera_denied">Ari ha bisogno della fotocamera per leggere il codice. In alternativa puoi digitare il codice breve del computer.</string>
     <string name="devices_type_code_label">Oppure digita il codice di 8 cifre di un computer</string>
     <string name="devices_type_code_hint">Lo trovi sul computer in Dispositivi, Associa un altro computer.</string>

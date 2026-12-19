@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   list of on-device assistant models with their sizes and ratings, now run in Ari's
   engine instead of the app, so future desktop versions can share them.
   Nothing should behave differently; if any of them does, please report it.
+- Pairing with a computer says to open Ari's Settings there, not Preferences, as the
+  desktop's settings now live in its sidebar.
 
 ### Fixed
 
