@@ -55,6 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "What time does Tesco close" and "a che ora chiude il supermercato" go to the assistant
+  instead of getting the time now, and "is the museum open on Sundays" or "is the shop
+  open" no longer try to open an app: Open only acts when "open", "launch", "start" or
+  "run" begins the request.
 - Answers a skill's language model wrote, such as Home Assistant's, show their formatting
   instead of raw dashes and asterisks, and are spoken without them, from version 0.3.7 of
   the Home Assistant skill.
