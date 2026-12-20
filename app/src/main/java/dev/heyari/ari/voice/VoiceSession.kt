@@ -455,6 +455,7 @@ class VoiceSession @Inject constructor(
         return FfiActionOutcome(
             text = result.text,
             displayText = result.displayText,
+            markdown = result.markdown,
             cards = result.attachments.any { it is Attachment.Card },
             attachments = result.attachments.isNotEmpty(),
         )

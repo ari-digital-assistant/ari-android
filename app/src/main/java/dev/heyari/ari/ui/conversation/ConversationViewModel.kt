@@ -426,6 +426,7 @@ class ConversationViewModel @Inject constructor(
         val result = actionHandler.handle(envelopeJson, skillId ?: "")
         val message = Message(
             text = result.bubbleText,
+            markdown = result.markdown,
             isFromUser = false,
             attachments = result.attachments,
             skillId = skillId?.takeIf { it.isNotBlank() },

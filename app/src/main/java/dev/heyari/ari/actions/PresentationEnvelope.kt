@@ -121,6 +121,11 @@ data class PresentationEnvelope(
      * Null means the bubble shows [speak].
      */
     val display: String?,
+    /**
+     * [speak] as markdown, when the skill marked it so (a model behind it
+     * wrote it). The engine has already made [speak] plain.
+     */
+    val markdown: String?,
     val cards: List<Card>,
     val alerts: List<AlertSpec>,
     val notifications: List<NotificationPrimitive>,
@@ -170,6 +175,7 @@ data class PresentationEnvelope(
 private fun FfiPresentationEnvelope.toEnvelope() = PresentationEnvelope(
     speak = speak,
     display = display,
+    markdown = markdown,
     cards = cards.map { it.toCard() },
     alerts = alerts.map { it.toAlert() },
     notifications = notifications.map { it.toNotification() },

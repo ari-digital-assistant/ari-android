@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Answers a skill's language model wrote, such as Home Assistant's, show their formatting
+  instead of raw dashes and asterisks, and are spoken without them, from version 0.3.7 of
+  the Home Assistant skill.
 - An empty conversation's suggestions no longer offer a skill's example with a slot
   still in it, such as "start a {minutes} minute countdown for the {name}": each skill
   offers a phrase picked to try, such as "set a timer for 5 minutes", or else its first

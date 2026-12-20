@@ -1316,13 +1316,19 @@ internal object IntegrityCheckingUniffiLib {
         uniffiCheckContractApiVersion(this)
         uniffiCheckApiChecksums(this)
     }
-    external fun uniffi_ari_ffi_checksum_func_engine_version(
+    external fun uniffi_ari_ffi_checksum_func_elapsed_since(
+): Short
+external fun uniffi_ari_ffi_checksum_func_engine_version(
+): Short
+external fun uniffi_ari_ffi_checksum_func_message_rows(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_on_device_cpu_info(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_slash_commands(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_welcome(
+): Short
+external fun uniffi_ari_ffi_checksum_func_card_countdown_state(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_parse_presentation_envelope(
 ): Short
@@ -1508,6 +1514,8 @@ external fun uniffi_ari_ffi_checksum_method_ffitasksprovider_query_in_range(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_apply_to_engine(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_assistantregistry_assistant_needs_key(
+): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_get_active_assistant(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_get_assistant_config(
@@ -1575,6 +1583,8 @@ external fun uniffi_ari_ffi_checksum_method_ffideviceshost_take_over(
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_cancel_card(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value(
+): Short
+external fun uniffi_ari_ffi_checksum_method_skillsettingsstore_speech_needs_key(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillregistry_asset_path(
 ): Short
@@ -2013,6 +2023,8 @@ external fun uniffi_ari_ffi_fn_constructor_assistantregistry_new(`skillStoreDir`
 ): Long
 external fun uniffi_ari_ffi_fn_method_assistantregistry_apply_to_engine(`ptr`: Long,`engine`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_method_assistantregistry_assistant_needs_key(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
 external fun uniffi_ari_ffi_fn_method_assistantregistry_get_active_assistant(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_method_assistantregistry_get_assistant_config(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2099,6 +2111,8 @@ external fun uniffi_ari_ffi_fn_constructor_skillsettingsstore_new(uniffi_out_err
 ): Long
 external fun uniffi_ari_ffi_fn_method_skillsettingsstore_set_value(`ptr`: Long,`skillId`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_method_skillsettingsstore_speech_needs_key(`ptr`: Long,`cloud`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
 external fun uniffi_ari_ffi_fn_clone_skillregistry(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
 external fun uniffi_ari_ffi_fn_free_skillregistry(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2307,13 +2321,19 @@ external fun uniffi_ari_ffi_fn_method_ffiwakewordmodel_operating_point(`ptr`: Ru
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_method_ffiwakewordmodel_with_ladder(`ptr`: RustBuffer.ByValue,`ladder`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_elapsed_since(`atMs`: Long,`nowMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_engine_version(uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_message_rows(`messages`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_on_device_cpu_info(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_slash_commands(`locale`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_welcome(`skills`: RustBuffer.ByValue,`assistantIds`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,`hour`: Byte,`seed`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_card_countdown_state(`remainingMs`: Long,`ringing`: Byte,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_presentation_envelope(`json`: RustBuffer.ByValue,`skillId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -2486,7 +2506,13 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if (lib.uniffi_ari_ffi_checksum_func_elapsed_since() != 47044.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_func_engine_version() != 10576.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_message_rows() != 26128.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_on_device_cpu_info() != 51175.toShort()) {
@@ -2496,6 +2522,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_welcome() != 22517.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_card_countdown_state() != 26896.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_parse_presentation_envelope() != 15934.toShort()) {
@@ -2774,6 +2803,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_apply_to_engine() != 17337.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_assistant_needs_key() != 45668.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_get_active_assistant() != 13209.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2874,6 +2906,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value() != 42909.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_skillsettingsstore_speech_needs_key() != 15504.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillregistry_asset_path() != 38608.toShort()) {
@@ -5136,6 +5171,13 @@ public interface AssistantRegistryInterface {
     fun `applyToEngine`(`engine`: AriEngine)
     
     /**
+     * Whether assistant `id` is missing a required key its settings page
+     * shows, for the conversation screen's notice. It reads the shared
+     * store, so the stored values must be written in first.
+     */
+    fun `assistantNeedsKey`(`id`: kotlin.String): kotlin.Boolean
+    
+    /**
      * Get the ID of the currently active assistant, or null if none.
      */
     fun `getActiveAssistant`(): kotlin.String?
@@ -5311,6 +5353,24 @@ open class AssistantRegistry: Disposable, AutoCloseable, AssistantRegistryInterf
 }
     }
     
+    
+
+    
+    /**
+     * Whether assistant `id` is missing a required key its settings page
+     * shows, for the conversation screen's notice. It reads the shared
+     * store, so the stored values must be written in first.
+     */override fun `assistantNeedsKey`(`id`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_assistantregistry_assistant_needs_key(
+        it,
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -15836,6 +15896,12 @@ public interface SkillSettingsStoreInterface {
      */
     fun `setValue`(`skillId`: kotlin.String, `key`: kotlin.String, `value`: kotlin.String)
     
+    /**
+     * Whether cloud transcription has no key to use while `cloud` (the
+     * speech setting) has it on, for the conversation screen's notice.
+     */
+    fun `speechNeedsKey`(`cloud`: kotlin.Boolean): kotlin.Boolean
+    
     companion object
 }
 
@@ -15966,6 +16032,23 @@ open class SkillSettingsStore: Disposable, AutoCloseable, SkillSettingsStoreInte
     
 
     
+    /**
+     * Whether cloud transcription has no key to use while `cloud` (the
+     * speech setting) has it on, for the conversation screen's notice.
+     */override fun `speechNeedsKey`(`cloud`: kotlin.Boolean): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_skillsettingsstore_speech_needs_key(
+        it,
+        FfiConverterBoolean.lower(`cloud`),_status)
+}
+    }
+    )
+    }
+    
+
+    
 
     
 
@@ -16013,6 +16096,11 @@ data class FfiActionOutcome (
     , 
     var `displayText`: kotlin.String?
     , 
+    /**
+     * The envelope's `markdown`, for the log's bubble.
+     */
+    var `markdown`: kotlin.String?
+    , 
     var `cards`: kotlin.Boolean
     , 
     var `attachments`: kotlin.Boolean
@@ -16034,6 +16122,7 @@ public object FfiConverterTypeFfiActionOutcome: FfiConverterRustBuffer<FfiAction
         return FfiActionOutcome(
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
         )
@@ -16042,6 +16131,7 @@ public object FfiConverterTypeFfiActionOutcome: FfiConverterRustBuffer<FfiAction
     override fun allocationSize(value: FfiActionOutcome) = (
             FfiConverterString.allocationSize(value.`text`) +
             FfiConverterOptionalString.allocationSize(value.`displayText`) +
+            FfiConverterOptionalString.allocationSize(value.`markdown`) +
             FfiConverterBoolean.allocationSize(value.`cards`) +
             FfiConverterBoolean.allocationSize(value.`attachments`)
     )
@@ -16049,6 +16139,7 @@ public object FfiConverterTypeFfiActionOutcome: FfiConverterRustBuffer<FfiAction
     override fun write(value: FfiActionOutcome, buf: ByteBuffer) {
             FfiConverterString.write(value.`text`, buf)
             FfiConverterOptionalString.write(value.`displayText`, buf)
+            FfiConverterOptionalString.write(value.`markdown`, buf)
             FfiConverterBoolean.write(value.`cards`, buf)
             FfiConverterBoolean.write(value.`attachments`, buf)
     }
@@ -17242,6 +17333,49 @@ public object FfiConverterTypeFfiContactChannel: FfiConverterRustBuffer<FfiConta
 
 
 
+data class FfiCountdownState (
+    var `label`: FfiCountdownLabel
+    , 
+    var `urgentBar`: kotlin.Boolean
+    , 
+    var `urgentTime`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiCountdownState: FfiConverterRustBuffer<FfiCountdownState> {
+    override fun read(buf: ByteBuffer): FfiCountdownState {
+        return FfiCountdownState(
+            FfiConverterTypeFfiCountdownLabel.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiCountdownState) = (
+            FfiConverterTypeFfiCountdownLabel.allocationSize(value.`label`) +
+            FfiConverterBoolean.allocationSize(value.`urgentBar`) +
+            FfiConverterBoolean.allocationSize(value.`urgentTime`)
+    )
+
+    override fun write(value: FfiCountdownState, buf: ByteBuffer) {
+            FfiConverterTypeFfiCountdownLabel.write(value.`label`, buf)
+            FfiConverterBoolean.write(value.`urgentBar`, buf)
+            FfiConverterBoolean.write(value.`urgentTime`, buf)
+    }
+}
+
+
+
 /**
  * The CPU the on-device assistant runs on, for bug reports and the debug
  * screen.
@@ -18292,6 +18426,55 @@ public object FfiConverterTypeFfiMessageAction: FfiConverterRustBuffer<FfiMessag
 
 
 
+/**
+ * Where a message sits ([`ari_engine::message_rows::MessageRow`]).
+ */
+data class FfiMessageRow (
+    var `firstInGroup`: kotlin.Boolean
+    , 
+    var `lastInGroup`: kotlin.Boolean
+    , 
+    /**
+     * A divider saying how long ago goes above it.
+     */
+    var `divider`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiMessageRow: FfiConverterRustBuffer<FfiMessageRow> {
+    override fun read(buf: ByteBuffer): FfiMessageRow {
+        return FfiMessageRow(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiMessageRow) = (
+            FfiConverterBoolean.allocationSize(value.`firstInGroup`) +
+            FfiConverterBoolean.allocationSize(value.`lastInGroup`) +
+            FfiConverterBoolean.allocationSize(value.`divider`)
+    )
+
+    override fun write(value: FfiMessageRow, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`firstInGroup`, buf)
+            FfiConverterBoolean.write(value.`lastInGroup`, buf)
+            FfiConverterBoolean.write(value.`divider`, buf)
+    }
+}
+
+
+
 data class FfiModelManifest (
     var `version`: kotlin.String
     , 
@@ -18621,6 +18804,12 @@ data class FfiPresentationEnvelope (
     , 
     var `display`: kotlin.String?
     , 
+    /**
+     * The bubble as markdown, for a host that renders it: from a `speak`
+     * the skill marked as markdown, which is then plain text.
+     */
+    var `markdown`: kotlin.String?
+    , 
     var `cards`: List<FfiCard>
     , 
     var `alerts`: List<FfiAlertSpec>
@@ -18681,6 +18870,7 @@ public object FfiConverterTypeFfiPresentationEnvelope: FfiConverterRustBuffer<Ff
         return FfiPresentationEnvelope(
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterSequenceTypeFfiCard.read(buf),
             FfiConverterSequenceTypeFfiAlertSpec.read(buf),
             FfiConverterSequenceTypeFfiNotificationSpec.read(buf),
@@ -18707,6 +18897,7 @@ public object FfiConverterTypeFfiPresentationEnvelope: FfiConverterRustBuffer<Ff
     override fun allocationSize(value: FfiPresentationEnvelope) = (
             FfiConverterOptionalString.allocationSize(value.`speak`) +
             FfiConverterOptionalString.allocationSize(value.`display`) +
+            FfiConverterOptionalString.allocationSize(value.`markdown`) +
             FfiConverterSequenceTypeFfiCard.allocationSize(value.`cards`) +
             FfiConverterSequenceTypeFfiAlertSpec.allocationSize(value.`alerts`) +
             FfiConverterSequenceTypeFfiNotificationSpec.allocationSize(value.`notifications`) +
@@ -18732,6 +18923,7 @@ public object FfiConverterTypeFfiPresentationEnvelope: FfiConverterRustBuffer<Ff
     override fun write(value: FfiPresentationEnvelope, buf: ByteBuffer) {
             FfiConverterOptionalString.write(value.`speak`, buf)
             FfiConverterOptionalString.write(value.`display`, buf)
+            FfiConverterOptionalString.write(value.`markdown`, buf)
             FfiConverterSequenceTypeFfiCard.write(value.`cards`, buf)
             FfiConverterSequenceTypeFfiAlertSpec.write(value.`alerts`, buf)
             FfiConverterSequenceTypeFfiNotificationSpec.write(value.`notifications`, buf)
@@ -18838,6 +19030,47 @@ public object FfiConverterTypeFfiSelectOption: FfiConverterRustBuffer<FfiSelectO
             FfiConverterString.write(value.`label`, buf)
             FfiConverterOptionalString.write(value.`downloadUrl`, buf)
             FfiConverterOptionalULong.write(value.`downloadBytes`, buf)
+    }
+}
+
+
+
+/**
+ * A message as grouping sees it, for [`message_rows`].
+ */
+data class FfiSentMessage (
+    var `fromUser`: kotlin.Boolean
+    , 
+    var `atMs`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSentMessage: FfiConverterRustBuffer<FfiSentMessage> {
+    override fun read(buf: ByteBuffer): FfiSentMessage {
+        return FfiSentMessage(
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSentMessage) = (
+            FfiConverterBoolean.allocationSize(value.`fromUser`) +
+            FfiConverterLong.allocationSize(value.`atMs`)
+    )
+
+    override fun write(value: FfiSentMessage, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`fromUser`, buf)
+            FfiConverterLong.write(value.`atMs`, buf)
     }
 }
 
@@ -20754,6 +20987,41 @@ public object FfiConverterTypeFfiConversationMemory : FfiConverterRustBuffer<Ffi
 
 
 
+enum class FfiCountdownLabel {
+    
+    REMAINING,
+    RINGING,
+    DONE;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiCountdownLabel: FfiConverterRustBuffer<FfiCountdownLabel> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiCountdownLabel.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiCountdownLabel) = 4UL
+
+    override fun write(value: FfiCountdownLabel, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
 enum class FfiDayPart {
     
     MORNING,
@@ -20944,6 +21212,161 @@ public object FfiConverterTypeFfiDevicesError : FfiConverterRustBuffer<FfiDevice
     }
 
 }
+
+
+
+/**
+ * How long ago a divider says it was ([`ari_engine::message_rows::Elapsed`]).
+ */
+sealed class FfiElapsed {
+    
+    object Now : FfiElapsed()
+    
+    
+    data class Minutes(
+        val `count`: kotlin.UInt) : FfiElapsed()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Hours(
+        val `count`: kotlin.UInt) : FfiElapsed()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object Yesterday : FfiElapsed()
+    
+    
+    data class Days(
+        val `count`: kotlin.UInt) : FfiElapsed()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * A week or more: show the date, month and day.
+     */
+    object Date : FfiElapsed()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiElapsed : FfiConverterRustBuffer<FfiElapsed>{
+    override fun read(buf: ByteBuffer): FfiElapsed {
+        return when(buf.getInt()) {
+            1 -> FfiElapsed.Now
+            2 -> FfiElapsed.Minutes(
+                FfiConverterUInt.read(buf),
+                )
+            3 -> FfiElapsed.Hours(
+                FfiConverterUInt.read(buf),
+                )
+            4 -> FfiElapsed.Yesterday
+            5 -> FfiElapsed.Days(
+                FfiConverterUInt.read(buf),
+                )
+            6 -> FfiElapsed.Date
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiElapsed) = when(value) {
+        is FfiElapsed.Now -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiElapsed.Minutes -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`count`)
+            )
+        }
+        is FfiElapsed.Hours -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`count`)
+            )
+        }
+        is FfiElapsed.Yesterday -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiElapsed.Days -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`count`)
+            )
+        }
+        is FfiElapsed.Date -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: FfiElapsed, buf: ByteBuffer) {
+        when(value) {
+            is FfiElapsed.Now -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FfiElapsed.Minutes -> {
+                buf.putInt(2)
+                FfiConverterUInt.write(value.`count`, buf)
+                Unit
+            }
+            is FfiElapsed.Hours -> {
+                buf.putInt(3)
+                FfiConverterUInt.write(value.`count`, buf)
+                Unit
+            }
+            is FfiElapsed.Yesterday -> {
+                buf.putInt(4)
+                Unit
+            }
+            is FfiElapsed.Days -> {
+                buf.putInt(5)
+                FfiConverterUInt.write(value.`count`, buf)
+                Unit
+            }
+            is FfiElapsed.Date -> {
+                buf.putInt(6)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
 
 
 
@@ -24026,6 +24449,34 @@ public object FfiConverterSequenceTypeFfiManifestFile: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiMessageRow: FfiConverterRustBuffer<List<FfiMessageRow>> {
+    override fun read(buf: ByteBuffer): List<FfiMessageRow> {
+        val len = buf.getInt()
+        return List<FfiMessageRow>(len) {
+            FfiConverterTypeFfiMessageRow.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiMessageRow>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiMessageRow.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiMessageRow>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiMessageRow.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiNotificationAction: FfiConverterRustBuffer<List<FfiNotificationAction>> {
     override fun read(buf: ByteBuffer): List<FfiNotificationAction> {
         val len = buf.getInt()
@@ -24128,6 +24579,34 @@ public object FfiConverterSequenceTypeFfiSelectOption: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeFfiSelectOption.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiSentMessage: FfiConverterRustBuffer<List<FfiSentMessage>> {
+    override fun read(buf: ByteBuffer): List<FfiSentMessage> {
+        val len = buf.getInt()
+        return List<FfiSentMessage>(len) {
+            FfiConverterTypeFfiSentMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiSentMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiSentMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiSentMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiSentMessage.write(it, buf)
         }
     }
 }
@@ -24546,6 +25025,19 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     }
 }
         /**
+         * How long before `now_ms` the time `at_ms` was, for a divider to word.
+         */ fun `elapsedSince`(`atMs`: kotlin.Long, `nowMs`: kotlin.Long): FfiElapsed {
+            return FfiConverterTypeFfiElapsed.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_elapsed_since(
+    
+        FfiConverterLong.lower(`atMs`),FfiConverterLong.lower(`nowMs`),_status)
+}
+    )
+    }
+    
+
+        /**
          * The engine version a frontend should quote in a bug report.
          *
          * This is `ari-ffi`'s own crate version, and that is deliberate: the engine's
@@ -24559,6 +25051,20 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_engine_version(
     
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * Each of `messages`' rows, oldest first: which group with the message
+         * before and after, and which have a divider above.
+         */ fun `messageRows`(`messages`: List<FfiSentMessage>): List<FfiMessageRow> {
+            return FfiConverterSequenceTypeFfiMessageRow.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_message_rows(
+    
+        FfiConverterSequenceTypeFfiSentMessage.lower(`messages`),_status)
 }
     )
     }
@@ -24602,6 +25108,21 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_welcome(
     
         FfiConverterSequenceTypeFfiWelcomeSkill.lower(`skills`),FfiConverterSequenceString.lower(`assistantIds`),FfiConverterSequenceString.lower(`facts`),FfiConverterUByte.lower(`hour`),FfiConverterULong.lower(`seed`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * How a countdown card looks with `remaining_ms` to go, below zero once
+         * it's up, and whether its alert is `ringing`
+         * ([`ari_core::envelope::countdown_state`]).
+         */ fun `cardCountdownState`(`remainingMs`: kotlin.Long, `ringing`: kotlin.Boolean): FfiCountdownState {
+            return FfiConverterTypeFfiCountdownState.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_card_countdown_state(
+    
+        FfiConverterLong.lower(`remainingMs`),FfiConverterBoolean.lower(`ringing`),_status)
 }
     )
     }

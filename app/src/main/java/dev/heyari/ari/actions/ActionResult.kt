@@ -14,10 +14,11 @@ sealed class ActionResult {
      * A bubble with [text] for display + TTS, plus an optional list of
      * [attachments] rendered below the bubble. [displayText] overrides what
      * the bubble shows when the skill wants the written and spoken wording
-     * to differ; null means the bubble shows [text]. [followupUtterance] is
-     * populated when the envelope carried a `run_utterance` primitive —
-     * the ViewModel should re-dispatch it through the engine after
-     * rendering the spoken text. Used for skill-round-trip flows
+     * to differ; null means the bubble shows [text]. [markdown] is [text] as
+     * markdown, for the bubble, when a model behind the skill formatted it.
+     * [followupUtterance] is populated when the envelope carried a
+     * `run_utterance` primitive: the ViewModel should re-dispatch it through
+     * the engine after rendering the spoken text. Used for skill-round-trip flows
      * inside card `on_cancel` payloads.
      */
     data class Spoken(
@@ -25,6 +26,7 @@ sealed class ActionResult {
         val attachments: List<Attachment> = emptyList(),
         val followupUtterance: String? = null,
         val displayText: String? = null,
+        val markdown: String? = null,
     ) : ActionResult() {
         /** What the bubble renders: [displayText] when set, else [text]. */
         val bubbleText: String get() = displayText ?: text
