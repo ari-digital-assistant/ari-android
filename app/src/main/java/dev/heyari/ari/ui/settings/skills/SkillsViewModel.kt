@@ -111,6 +111,9 @@ class SkillsViewModel @Inject constructor(
     }
 
     private val _state = MutableStateFlow(SkillsScreenState())
+
+    /** What's typed in the open skill's settings, by key: see [noteSettingDraft]. */
+    private val settingDrafts = mutableMapOf<String, String>()
     val state: StateFlow<SkillsScreenState> = _state.asStateFlow()
 
     /**
@@ -322,6 +325,10 @@ class SkillsViewModel @Inject constructor(
                 },
                 onFailure = { null to "" },
             )
+            // One that can't answer until something's filled in, such as its
+            // API key, is offered the job only once it has that: see [leave].
+            val waits = promptId != null &&
+                withContext(Dispatchers.IO) { skillRegistry.skillNeedsSetup(promptId) }
             _state.update { prev ->
                 val newInstalling = prev.installingIds - id
                 result.fold(
@@ -336,12 +343,19 @@ class SkillsViewModel @Inject constructor(
                             // install qualifies — preserves a prior
                             // pending prompt if the user races two
                             // installs (unlikely but harmless).
-                            pendingAssistantPromptId = promptId
+                            pendingAssistantPromptId = promptId.takeUnless { waits }
                                 ?: prev.pendingAssistantPromptId,
-                            pendingAssistantPromptName = if (promptId != null) {
+                            pendingAssistantPromptName = if (promptId != null && !waits) {
                                 promptName
                             } else {
                                 prev.pendingAssistantPromptName
+                            },
+                            deferredAssistantPromptId = promptId.takeIf { waits }
+                                ?: prev.deferredAssistantPromptId,
+                            deferredAssistantPromptName = if (waits) {
+                                promptName
+                            } else {
+                                prev.deferredAssistantPromptName
                             },
                         )
                     },
@@ -375,6 +389,56 @@ class SkillsViewModel @Inject constructor(
                 it.copy(pendingAssistantPromptId = null, pendingAssistantPromptName = "")
             }
         }
+    }
+
+    /**
+     * Leaving the page of an assistant installed before it had what it
+     * needs. What was typed is kept, as leaving keeps it; then, if the
+     * skill now has everything, it's offered the assistant's job, and the
+     * page closes once that's answered ([SkillsScreenState.leaveAfterAssistantPrompt]).
+     * Otherwise the page just closes.
+     */
+    fun leave(skillId: String, onLeave: () -> Unit) {
+        val deferred = _state.value
+        if (deferred.deferredAssistantPromptId != skillId) {
+            onLeave()
+            return
+        }
+        val name = deferred.deferredAssistantPromptName
+        val fields = deferred.detailSettings
+        val typed = settingDrafts.filterValues { it.isNotEmpty() }
+        _state.update { it.copy(deferredAssistantPromptId = null, deferredAssistantPromptName = "") }
+        viewModelScope.launch {
+            for ((key, value) in typed) {
+                val field = fields.firstOrNull { it.key == key } ?: continue
+                if (value == field.currentValue) continue
+                withContext(Dispatchers.IO) {
+                    persistSkillSetting(skillId, key, value, isSecret = field.fieldType == "secret")
+                }
+            }
+            val ready = withContext(Dispatchers.IO) { !skillRegistry.skillNeedsSetup(skillId) }
+            if (!ready) {
+                onLeave()
+                return@launch
+            }
+            _state.update {
+                it.copy(
+                    pendingAssistantPromptId = skillId,
+                    pendingAssistantPromptName = name,
+                    leaveAfterAssistantPrompt = true,
+                )
+            }
+        }
+    }
+
+    /** The page has closed after the assistant offer [leave] made. */
+    fun leftAfterAssistantPrompt() {
+        _state.update { it.copy(leaveAfterAssistantPrompt = false) }
+    }
+
+    /** What's typed in the open skill's settings, saved or not. */
+    fun noteSettingDraft(key: String, value: String) {
+        settingDrafts[key] = value
     }
 
     /**
@@ -632,26 +696,28 @@ class SkillsViewModel @Inject constructor(
         // any "type API key, press back" flow would silently lose the
         // value. Persisting on a longer-lived scope fixes that without
         // having to run blocking writes on the dispose thread.
-        appScope.launch {
-            skillRegistry.setSkillSetting(skillId, key, value)
-            if (isSecret) {
-                secretStore.set(skillId, key, value)
-                // Belt-and-braces: a previous build may have written a
-                // secret-typed field into DataStore before SecretStore
-                // existed. Wipe it so we never read a stale plaintext.
-                settingsRepository.setAssistantConfigValue(skillId, key, null)
-            } else {
-                settingsRepository.setAssistantConfigValue(skillId, key, value)
-            }
-            // Reflect the write in this VM's state if it's still alive.
-            // Safe to touch _state from any scope — MutableStateFlow is
-            // thread-safe.
-            val locale = settingsRepository.activeLocale.first()
-            val refreshed =
-                runCatching { skillRegistry.getSkillSettings(skillId, locale) }
-                    .getOrDefault(emptyList())
-            _state.update { it.copy(detailSettings = refreshed) }
+        appScope.launch { persistSkillSetting(skillId, key, value, isSecret) }
+    }
+
+    private suspend fun persistSkillSetting(skillId: String, key: String, value: String, isSecret: Boolean) {
+        skillRegistry.setSkillSetting(skillId, key, value)
+        if (isSecret) {
+            secretStore.set(skillId, key, value)
+            // Belt-and-braces: a previous build may have written a
+            // secret-typed field into DataStore before SecretStore
+            // existed. Wipe it so we never read a stale plaintext.
+            settingsRepository.setAssistantConfigValue(skillId, key, null)
+        } else {
+            settingsRepository.setAssistantConfigValue(skillId, key, value)
         }
+        // Reflect the write in this VM's state if it's still alive.
+        // Safe to touch _state from any scope — MutableStateFlow is
+        // thread-safe.
+        val locale = settingsRepository.activeLocale.first()
+        val refreshed =
+            runCatching { skillRegistry.getSkillSettings(skillId, locale) }
+                .getOrDefault(emptyList())
+        _state.update { it.copy(detailSettings = refreshed) }
     }
 
     /**
@@ -682,6 +748,7 @@ class SkillsViewModel @Inject constructor(
     }
 
     fun clearSkillSettings() {
+        settingDrafts.clear()
         _state.update { it.copy(detailSettings = emptyList(), detailSettingsLoading = false) }
     }
 
@@ -782,6 +849,15 @@ data class SkillsScreenState(
      */
     val pendingAssistantPromptId: String? = null,
     val pendingAssistantPromptName: String = "",
+    /**
+     * An assistant installed when that offer was due, but that can't answer
+     * until something's filled in, such as its API key. It's offered once
+     * it has that, as the user leaves its page: see `SkillsViewModel.leave`.
+     */
+    val deferredAssistantPromptId: String? = null,
+    val deferredAssistantPromptName: String = "",
+    /** Close the page once the offer `leave` made is answered. */
+    val leaveAfterAssistantPrompt: Boolean = false,
 )
 
 private fun List<FfiInstalledSkill>.replaceOrAppend(skill: FfiInstalledSkill): List<FfiInstalledSkill> {

@@ -1,25 +1,28 @@
 package dev.heyari.ari.wakeword
 
-import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.StringRes
 import dev.heyari.ari.R
 import dev.heyari.ari.audio.ListenFeed
+import dev.heyari.ari.audio.pcmBytes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.log10
-import kotlin.math.sqrt
+import uniffi.ari_ffi.FfiWakeSampleProgress
+import uniffi.ari_ffi.FfiWakeSampleRecording
+import uniffi.ari_ffi.FfiWakeSampleSegment
 
 /** Why a session could not start. Each one needs a different fix from the user. */
 enum class RecorderProblem(@StringRes val messageRes: Int) {
@@ -32,7 +35,9 @@ enum class RecorderProblem(@StringRes val messageRes: Int) {
 
 /**
  * Records one segment of wake-phrase audio through the wake word service's own
- * microphone.
+ * microphone. The take counter, the level, the countdown and the ten-minute
+ * ceiling are the engine's (ari-voice `wake_samples`); this drives the feed
+ * into it and shows what it says.
  *
  * It reads [ListenFeed] rather than opening its own `AudioRecord`, which is the
  * entire point: the evaluation set has to come down the same path production
@@ -64,16 +69,10 @@ class WakeSampleRecorder @Inject constructor(
             val utterances: Int,
             /** Takes the speaker has flagged with [mark]. */
             val marks: Int,
-            /**
-             * Share of the recording so far at or above [UTTERANCE_LEVEL].
-             *
-             * A recording of a room too quiet to register tells nobody
-             * anything, and there is no way to tell from the level meter alone
-             * — a near-empty bar looks the same as a bar that is working. Ten
-             * minutes of a living room with the television on came back at 1%,
-             * against 15-53% for every recording that turned out to be usable.
-             */
+            /** Share of the recording so far at speaking level. */
             val loudPercent: Int,
+            /** Too quiet to be worth keeping: the speaker should move or speak up. */
+            val tooQuiet: Boolean,
         ) : State
 
         data class Problem(val problem: RecorderProblem) : State
@@ -83,6 +82,14 @@ class WakeSampleRecorder @Inject constructor(
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
+    /**
+     * One event per segment written to disk. A segment stopped during the
+     * countdown, or one that fails to write, sends none, so a counter of
+     * segments recorded counts only the ones that exist.
+     */
+    private val _saved = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val saved: SharedFlow<Unit> = _saved.asSharedFlow()
+
     @Volatile
     private var job: Job? = null
 
@@ -90,7 +97,7 @@ class WakeSampleRecorder @Inject constructor(
      * Whether this recorder is the current owner of the capture bus.
      *
      * [stop] must never disarm a bus it does not hold. A segment that ends on
-     * its own — the [MAX_SEGMENT_MS] ceiling — releases the bus while the Stop
+     * its own at the ten-minute ceiling releases the bus while the Stop
      * button is still on screen, so a late tap would otherwise land on whatever
      * armed it next, and the obvious next claimant is a voice turn's STT.
      * Guarded rather than merely checked, because the ceiling fires on the
@@ -99,15 +106,13 @@ class WakeSampleRecorder @Inject constructor(
     private var owningBus = false
 
     /**
-     * Elapsed-realtime the recording proper began, or 0 while counting down.
-     * Read by [mark] on the main thread and written by the drain coroutine.
+     * The recording in progress, for [mark] on the main thread. Set and
+     * cleared under the lock [mark] takes, so a late tap never reaches a
+     * recording that has been freed.
      */
-    @Volatile
-    private var recordingStartedAt = 0L
+    private var recording: FfiWakeSampleRecording? = null
 
-    private val marks = CopyOnWriteArrayList<Long>()
-
-    fun start(segment: WakeSampleSegment, countdown: Boolean) {
+    fun start(segment: FfiWakeSampleSegment, countdown: Boolean) {
         if (job != null) return
         job = scope.launch {
             try {
@@ -122,15 +127,10 @@ class WakeSampleRecorder @Inject constructor(
     /**
      * Flag that a take was just spoken. Optional — a segment with no marks is
      * still usable, it just has to be split on energy alone.
-     *
-     * The mark lands where the speaker tapped, which is shortly AFTER the
-     * phrase; the off-device split reads it as "a take ended near here" rather
-     * than as a start offset.
      */
+    @Synchronized
     fun mark() {
-        val startedAt = recordingStartedAt
-        if (startedAt == 0L) return
-        marks += SystemClock.elapsedRealtime() - startedAt
+        recording?.mark()
     }
 
     /** Ends the segment and writes it. Closing the channel is what stops the drain. */
@@ -155,7 +155,7 @@ class WakeSampleRecorder @Inject constructor(
         if (_state.value is State.Problem) _state.value = State.Idle
     }
 
-    private suspend fun record(segment: WakeSampleSegment, countdown: Boolean) {
+    private suspend fun record(segment: FfiWakeSampleSegment, countdown: Boolean) {
         val channel = claimBus()
         if (channel == null) {
             _state.value = State.Problem(RecorderProblem.BUS_BUSY)
@@ -169,126 +169,50 @@ class WakeSampleRecorder @Inject constructor(
             _state.value = State.Problem(RecorderProblem.MIC_NOT_RUNNING)
             return
         }
-        drain(channel, first, segment, countdown)
+        FfiWakeSampleRecording(countdown).use { recording ->
+            synchronized(this) { this.recording = recording }
+            try {
+                drain(channel, first, recording)
+            } finally {
+                synchronized(this) { this.recording = null }
+            }
+            val saved = store.save(recording, segment)
+            // Idle only once the file is there, so a page that re-reads the
+            // list on Idle finds it.
+            _state.value = State.Idle
+            if (saved) _saved.tryEmit(Unit)
+        }
     }
 
-    private suspend fun drain(
-        channel: Channel<ShortArray>,
-        first: ShortArray,
-        segment: WakeSampleSegment,
-        countdown: Boolean,
-    ) {
-        marks.clear()
-        val countdownEndsAt =
-            SystemClock.elapsedRealtime() + if (countdown) COUNTDOWN_MS else 0L
-        val chunks = ArrayList<ShortArray>()
-        var samples = 0
-        var startedAt = 0L
-        var utterances = 0
-        var inUtterance = false
-        var quietSince = 0L
-        var loudChunks = 0
-        var totalChunks = 0
-
+    private suspend fun drain(channel: Channel<ShortArray>, first: ShortArray, recording: FfiWakeSampleRecording) {
         var chunk: ShortArray? = first
         while (chunk != null) {
-            val now = SystemClock.elapsedRealtime()
-            val level = levelOf(chunk)
-
-            if (now < countdownEndsAt) {
-                _state.value = State.CountingDown(
-                    secondsLeft = ((countdownEndsAt - now) / 1000L).toInt() + 1,
-                    level = level,
-                )
-                chunk = channel.receiveCatching().getOrNull()
-                continue
-            }
-            if (startedAt == 0L) {
-                startedAt = now
-                recordingStartedAt = now
-            }
-
-            chunks += chunk
-            samples += chunk.size
-
-            totalChunks++
-            if (level >= UTTERANCE_LEVEL) {
-                loudChunks++
-                quietSince = 0L
-                if (!inUtterance) {
-                    inUtterance = true
-                    utterances++
-                }
-            } else if (inUtterance) {
-                if (quietSince == 0L) {
-                    quietSince = now
-                } else if (now - quietSince >= UTTERANCE_GAP_MS) {
-                    inUtterance = false
-                    quietSince = 0L
-                }
-            }
-
-            val elapsed = now - startedAt
-            _state.value = State.Recording(
-                elapsedMs = elapsed,
-                level = level,
-                utterances = utterances,
-                marks = marks.size,
-                loudPercent = loudChunks * 100 / totalChunks,
-            )
-            if (elapsed >= MAX_SEGMENT_MS) {
-                Log.i(TAG, "Segment hit the ${MAX_SEGMENT_MS}ms ceiling — stopping")
-                break
+            _state.value = stateOf(recording.push(pcmBytes(chunk)))
+            if (recording.isFull()) {
+                Log.i(TAG, "Segment hit the ten-minute ceiling, stopping")
+                return
             }
             chunk = channel.receiveCatching().getOrNull()
         }
-
-        recordingStartedAt = 0L
-        _state.value = State.Idle
-        if (samples == 0) return
-
-        val pcm = ShortArray(samples)
-        var offset = 0
-        for (part in chunks) {
-            part.copyInto(pcm, offset)
-            offset += part.size
-        }
-        store.save(
-            pcm,
-            segment,
-            System.currentTimeMillis(),
-            samples * 1000L / SAMPLE_RATE,
-            marks.toList(),
-        )
     }
 
-    /**
-     * Chunk loudness as 0..1, mapped from RMS dBFS with [FLOOR_DB] as silence.
-     * Drives the meter and the take counter, neither of which is data — the
-     * recording is what gets kept, and takes are split off-device where the
-     * thresholds can be chosen after hearing the room.
-     */
-    private fun levelOf(chunk: ShortArray): Float {
-        if (chunk.isEmpty()) return 0f
-        var sum = 0.0
-        for (sample in chunk) {
-            val value = sample.toDouble()
-            sum += value * value
-        }
-        val rms = sqrt(sum / chunk.size)
-        if (rms <= 0.0) return 0f
-        val db = 20.0 * log10(rms / Short.MAX_VALUE.toDouble())
-        return ((db - FLOOR_DB) / -FLOOR_DB).toFloat().coerceIn(0f, 1f)
+    private fun stateOf(progress: FfiWakeSampleProgress): State = when (progress) {
+        is FfiWakeSampleProgress.CountingDown -> State.CountingDown(
+            secondsLeft = progress.secondsLeft.toInt(),
+            level = progress.level,
+        )
+        is FfiWakeSampleProgress.Recording -> State.Recording(
+            elapsedMs = progress.elapsedMs,
+            level = progress.level,
+            utterances = progress.takes.toInt(),
+            marks = progress.marks.toInt(),
+            loudPercent = progress.loudPercent.toInt(),
+            tooQuiet = progress.tooQuiet,
+        )
     }
 
     private companion object {
         const val TAG = "WakeSampleRecorder"
-        const val COUNTDOWN_MS = 10_000L
         const val AUDIO_TIMEOUT_MS = 1_000L
-        const val MAX_SEGMENT_MS = 10 * 60 * 1000L
-        const val SAMPLE_RATE = 16000L
-        const val FLOOR_DB = -60.0
-        const val UTTERANCE_LEVEL = 0.25f
-        const val UTTERANCE_GAP_MS = 300L
     }
 }

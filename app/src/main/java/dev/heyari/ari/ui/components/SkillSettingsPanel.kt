@@ -107,6 +107,8 @@ fun SkillSettingsPanel(
     querySkillSetting: suspend (field: String, values: Map<String, String>) -> FfiSettingsQueryResult,
     settingsAction: suspend (action: String, values: Map<String, String>) -> FfiSettingsQueryResult,
     modifier: Modifier = Modifier,
+    /** Each edit as it's typed, before it's saved. */
+    onDraftChange: (key: String, value: String) -> Unit = { _, _ -> },
 ) {
     if (fields.isEmpty()) return
 
@@ -125,7 +127,10 @@ fun SkillSettingsPanel(
     // refresh (same keys, new values) doesn't wipe drafts mid-edit,
     // while switching to a different skill's schema starts clean.
     val drafts = remember(fields.map { it.key }) { mutableStateMapOf<String, String>() }
-    val onDraft: (String, String) -> Unit = { key, value -> drafts[key] = value }
+    val onDraft: (String, String) -> Unit = { key, value ->
+        drafts[key] = value
+        onDraftChange(key, value)
+    }
 
     // Bumped by an action whose result asks for a refresh (`refresh ==
     // true`) — e.g. signing in via the OAuth action button, after which

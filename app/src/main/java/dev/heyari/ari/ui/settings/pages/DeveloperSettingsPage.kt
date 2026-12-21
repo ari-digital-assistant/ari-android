@@ -34,10 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heyari.ari.R
-import dev.heyari.ari.contrib.DeleteOutcome
 import dev.heyari.ari.ui.settings.RecordingsViewModel
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 import dev.heyari.ari.ui.theme.LocalAriSemanticColors
+import uniffi.ari_ffi.FfiDeleteOutcome
 
 /**
  * Everything to do with keeping and contributing recordings, in one place.
@@ -68,9 +68,9 @@ fun DeveloperSettingsPage(
     LaunchedEffect(state.deleteOutcome) {
         val outcome = state.deleteOutcome ?: return@LaunchedEffect
         val message = when (outcome) {
-            is DeleteOutcome.Erased -> deleteDone
-            is DeleteOutcome.Refused -> outcome.reason
-            is DeleteOutcome.Failed -> deleteFailed
+            is FfiDeleteOutcome.Erased -> deleteDone
+            is FfiDeleteOutcome.Refused -> outcome.reason
+            is FfiDeleteOutcome.Failed -> deleteFailed
         }
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         viewModel.consumeDeleteOutcome()

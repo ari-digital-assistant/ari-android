@@ -1,5 +1,15 @@
 package dev.heyari.ari.data
 
+import uniffi.ari_ffi.FfiBackupException
+import uniffi.ari_ffi.FfiBackupOrigin
+import uniffi.ari_ffi.FfiBackupSetting
+import uniffi.ari_ffi.FfiSettingsBackup
+import uniffi.ari_ffi.FfiSkillSettingName
+import uniffi.ari_ffi.FfiSkillSettingValue
+import uniffi.ari_ffi.settingsBackupEncode
+import uniffi.ari_ffi.settingsBackupKeepsUnlisted
+import uniffi.ari_ffi.settingsBackupParse
+import uniffi.ari_ffi.settingsBackupSkillChanges
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -17,16 +27,11 @@ import dev.heyari.ari.wakeword.WakeWordService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import uniffi.ari_ffi.SkillRegistry
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "SettingsTransfer"
-private const val EXPORT_FORMAT = "ari-settings"
-private const val EXPORT_VERSION = 1
 
 /** What an import did, or why it couldn't. */
 sealed interface ImportOutcome {
@@ -60,44 +65,41 @@ data class SettingsExport(
     val skills: List<String>,
 ) : ParsedExport
 
-internal fun encodeExport(export: SettingsExport): String {
-    val settings = JSONObject()
-    export.settings.toSortedMap().forEach { (name, value) -> settings.put(name, value) }
-    val autoUpdate = JSONObject()
-    export.autoUpdate?.let { autoUpdate.put("enabled", it) }
-    export.autoUpdateOnMetered?.let { autoUpdate.put("allow_metered", it) }
-    return JSONObject()
-        .put("format", EXPORT_FORMAT)
-        .put("version", EXPORT_VERSION)
-        .put("settings", settings)
-        .put("auto_update", autoUpdate)
-        .put("skills", JSONArray(export.skills.sorted()))
-        .toString(2)
-}
+// The format is the engine's (`ari_core::settings_backup`, with its tests),
+// so a computer's backup loads here and the other way round.
+internal fun encodeExport(export: SettingsExport): String = settingsBackupEncode(export.toFfi())
+
+private fun SettingsExport.toFfi() = FfiSettingsBackup(
+    settings = settings.mapNotNull { (name, value) ->
+        when (value) {
+            is String -> name to FfiBackupSetting.Text(value)
+            is Boolean -> name to FfiBackupSetting.Switch(value)
+            else -> null
+        }
+    }.toMap(),
+    autoUpdate = autoUpdate,
+    autoUpdateOnMetered = autoUpdateOnMetered,
+    skills = skills,
+)
 
 internal fun parseExport(text: String): ParsedExport {
-    val root = try {
-        JSONObject(text)
-    } catch (e: JSONException) {
+    val backup = try {
+        settingsBackupParse(text)
+    } catch (e: FfiBackupException.NotAnExport) {
         return ImportOutcome.NotAnExport
+    } catch (e: FfiBackupException.FromNewerAri) {
+        return ImportOutcome.FromNewerAri
     }
-    if (root.optString("format") != EXPORT_FORMAT) return ImportOutcome.NotAnExport
-    val version = root.optInt("version")
-    if (version < 1) return ImportOutcome.NotAnExport
-    if (version > EXPORT_VERSION) return ImportOutcome.FromNewerAri
-
-    val settingsJson = root.optJSONObject("settings") ?: JSONObject()
-    val settings = settingsJson.keys().asSequence()
-        .associateWith { settingsJson.get(it) }
-        .filterValues { it is String || it is Boolean }
-    val autoUpdate = root.optJSONObject("auto_update") ?: JSONObject()
-    val skillsJson = root.optJSONArray("skills") ?: JSONArray()
-    val skills = (0 until skillsJson.length()).mapNotNull { skillsJson.opt(it) as? String }
     return SettingsExport(
-        settings = settings,
-        autoUpdate = autoUpdate.opt("enabled") as? Boolean,
-        autoUpdateOnMetered = autoUpdate.opt("allow_metered") as? Boolean,
-        skills = skills,
+        settings = backup.settings.mapValues { (_, value) ->
+            when (value) {
+                is FfiBackupSetting.Text -> value.value
+                is FfiBackupSetting.Switch -> value.value
+            }
+        },
+        autoUpdate = backup.autoUpdate,
+        autoUpdateOnMetered = backup.autoUpdateOnMetered,
+        skills = backup.skills,
     )
 }
 
@@ -150,7 +152,27 @@ class SettingsTransfer @Inject constructor(
                 .isFailure
         }
 
-        settingsRepository.replaceExportedSettings(export.settings)
+        // The engine decides the skills' settings: a skill the file lists is
+        // set as the file has it, and a computer's file leaves this phone's own
+        // calendars and task lists alone.
+        val secrets = secretFields(export.skills)
+        val current = settingsRepository.allAssistantConfigEntries()
+            .filter { (it.skillId to it.key) !in secrets }
+            .map { FfiSkillSettingValue(skillId = it.skillId, key = it.key, value = it.value) }
+        val backup = export.toFfi()
+        val skillChanges = settingsBackupSkillChanges(
+            backup,
+            current,
+            ownFields(export.skills),
+            FfiBackupOrigin.PHONE,
+        )
+        // A computer's file hasn't the settings only a phone has, such as the
+        // listening modes and the voice: the engine says to keep them.
+        settingsRepository.replaceExportedSettings(
+            export.settings,
+            skillChanges,
+            keepUnlisted = settingsBackupKeepsUnlisted(backup, FfiBackupOrigin.PHONE),
+        )
         export.autoUpdate?.let { autoUpdatePreferences.setEnabled(it) }
         export.autoUpdateOnMetered?.let { autoUpdatePreferences.setAllowMetered(it) }
         // A cold start only schedules the update check when none is pending,
@@ -182,6 +204,19 @@ class SettingsTransfer @Inject constructor(
                     allConfig.filter { it.skillId == id }.map { id to it.key }
                 },
             )
+        }
+    }
+
+    /**
+     * Skill settings that name something on this phone, a calendar or a task
+     * list, as (skillId, key). A skill whose schema can't be read has none.
+     */
+    private suspend fun ownFields(skills: List<String>): List<FfiSkillSettingName> {
+        val locale = settingsRepository.activeLocale.first()
+        return skills.flatMap { id ->
+            runCatching { skillRegistry.getSkillSettings(id, locale) }.getOrDefault(emptyList())
+                .filter { it.fieldType == "device_calendar" || it.fieldType == "device_task_list" }
+                .map { FfiSkillSettingName(skillId = id, key = it.key) }
         }
     }
 

@@ -939,6 +939,9 @@
     <string name="wake_samples_stored">%1$d registrazioni</string>
     <string name="wake_samples_export">Esporta</string>
     <string name="wake_samples_clear">Elimina tutto</string>
+    <string name="wake_samples_clear_title">Eliminare tutti i campioni?</string>
+    <string name="wake_samples_clear_body">I campioni della parola di attivazione registrati su questo telefono vengono eliminati.</string>
+    <string name="wake_samples_clear_confirm">Elimina</string>
     <string name="wake_samples_export_chooser">Esporta campioni della parola di attivazione</string>
     <plurals name="notif_false_wake_burst_text">
         <item quantity="one">Oggi si è attivato una volta senza che nessuno gli parlasse. Tocca per sistemare.</item>

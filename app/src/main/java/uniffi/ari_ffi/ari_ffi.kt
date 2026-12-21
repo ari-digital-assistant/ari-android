@@ -688,6 +688,21 @@ internal interface UniffiCallbackInterfaceFfiTasksProviderMethod3 : com.sun.jna.
 internal interface UniffiCallbackInterfaceFfiTasksProviderMethod4 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`startMs`: Long,`endMs`: Long,`limit`: Int,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceFfiContribHostMethod0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiContribHostMethod1 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`dirName`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiContribHostMethod2 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`dirName`: RustBuffer.ByValue,`stem`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiContribHostMethod3 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiContribHostMethod4 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`level`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`state`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -1100,6 +1115,37 @@ internal open class UniffiVTableCallbackInterfaceFfiTasksProvider(
     }
 
 }
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "contributorId", "watermark", "setWatermark", "shared", "log")
+internal open class UniffiVTableCallbackInterfaceFfiContribHost(
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+    @JvmField internal var `contributorId`: UniffiCallbackInterfaceFfiContribHostMethod0? = null,
+    @JvmField internal var `watermark`: UniffiCallbackInterfaceFfiContribHostMethod1? = null,
+    @JvmField internal var `setWatermark`: UniffiCallbackInterfaceFfiContribHostMethod2? = null,
+    @JvmField internal var `shared`: UniffiCallbackInterfaceFfiContribHostMethod3? = null,
+    @JvmField internal var `log`: UniffiCallbackInterfaceFfiContribHostMethod4? = null,
+) : Structure() {
+    class UniffiByValue(
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+        `contributorId`: UniffiCallbackInterfaceFfiContribHostMethod0? = null,
+        `watermark`: UniffiCallbackInterfaceFfiContribHostMethod1? = null,
+        `setWatermark`: UniffiCallbackInterfaceFfiContribHostMethod2? = null,
+        `shared`: UniffiCallbackInterfaceFfiContribHostMethod3? = null,
+        `log`: UniffiCallbackInterfaceFfiContribHostMethod4? = null,
+    ): UniffiVTableCallbackInterfaceFfiContribHost(`uniffiFree`,`uniffiClone`,`contributorId`,`watermark`,`setWatermark`,`shared`,`log`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiContribHost) {
+        `uniffiFree` = other.`uniffiFree`
+        `uniffiClone` = other.`uniffiClone`
+        `contributorId` = other.`contributorId`
+        `watermark` = other.`watermark`
+        `setWatermark` = other.`setWatermark`
+        `shared` = other.`shared`
+        `log` = other.`log`
+    }
+
+}
 @Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering", "bluetoothAdvertise", "bluetoothScan", "bluetoothConnect", "bluetoothSend", "bluetoothClose", "handedOff", "standbyWake", "takeOver", "cancelCard")
 internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1328,6 +1374,14 @@ external fun uniffi_ari_ffi_checksum_func_slash_commands(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_welcome(
 ): Short
+external fun uniffi_ari_ffi_checksum_func_contrib_delete_all(
+): Short
+external fun uniffi_ari_ffi_checksum_func_contrib_parse_contributor_code(
+): Short
+external fun uniffi_ari_ffi_checksum_func_contrib_seal(
+): Short
+external fun uniffi_ari_ffi_checksum_func_contrib_sweep(
+): Short
 external fun uniffi_ari_ffi_checksum_func_card_countdown_state(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_parse_presentation_envelope(
@@ -1337,6 +1391,24 @@ external fun uniffi_ari_ffi_checksum_func_resolve_card_press(
 external fun uniffi_ari_ffi_checksum_func_llm_models(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_parse_model_manifest(
+): Short
+external fun uniffi_ari_ffi_checksum_func_phone_memory_fit(
+): Short
+external fun uniffi_ari_ffi_checksum_func_phone_memory_gb(
+): Short
+external fun uniffi_ari_ffi_checksum_func_phone_memory_minimum_gb(
+): Short
+external fun uniffi_ari_ffi_checksum_func_phone_recommended_model(
+): Short
+external fun uniffi_ari_ffi_checksum_func_settings_backup_encode(
+): Short
+external fun uniffi_ari_ffi_checksum_func_settings_backup_keeps_unlisted(
+): Short
+external fun uniffi_ari_ffi_checksum_func_settings_backup_parse(
+): Short
+external fun uniffi_ari_ffi_checksum_func_settings_backup_skill_changes(
+): Short
+external fun uniffi_ari_ffi_checksum_func_split_skill_setting_name(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_stt_models(
 ): Short
@@ -1381,6 +1453,10 @@ external fun uniffi_ari_ffi_checksum_func_tuning_schedule(
 external fun uniffi_ari_ffi_checksum_func_tuning_take_kinds(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_wake_model_files(
+): Short
+external fun uniffi_ari_ffi_checksum_func_list_wake_samples(
+): Short
+external fun uniffi_ari_ffi_checksum_func_save_wake_sample(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ariengine_cancel_pending_reply(
 ): Short
@@ -1530,6 +1606,16 @@ external fun uniffi_ari_ffi_checksum_method_assistantregistry_set_active_assista
 ): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_set_assistant_config_value(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_fficontribhost_contributor_id(
+): Short
+external fun uniffi_ari_ffi_checksum_method_fficontribhost_watermark(
+): Short
+external fun uniffi_ari_ffi_checksum_method_fficontribhost_set_watermark(
+): Short
+external fun uniffi_ari_ffi_checksum_method_fficontribhost_shared(
+): Short
+external fun uniffi_ari_ffi_checksum_method_fficontribhost_log(
+): Short
 external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_closed(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_failed(
@@ -1611,6 +1697,8 @@ external fun uniffi_ari_ffi_checksum_method_skillregistry_read_installed_manifes
 external fun uniffi_ari_ffi_checksum_method_skillregistry_refresh_model_catalog(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillregistry_set_skill_setting(
+): Short
+external fun uniffi_ari_ffi_checksum_method_skillregistry_skill_needs_setup(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_skillregistry_uninstall_skill_by_id(
 ): Short
@@ -1736,6 +1824,14 @@ external fun uniffi_ari_ffi_checksum_method_ffiwakelog_outcome(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffiwakelog_report(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_is_full(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_mark(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_push(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_save(
+): Short
 external fun uniffi_ari_ffi_checksum_constructor_ariengine_new(
 ): Short
 external fun uniffi_ari_ffi_checksum_constructor_ariengine_with_log_sink(
@@ -1758,6 +1854,8 @@ external fun uniffi_ari_ffi_checksum_constructor_ffiwakelog_new(
 ): Short
 external fun uniffi_ari_ffi_checksum_constructor_ffiwakemodelfiles_new(
 ): Short
+external fun uniffi_ari_ffi_checksum_constructor_ffiwakesamplerecording_new(
+): Short
 external fun ffi_ari_ffi_uniffi_contract_version(
 ): Int
 
@@ -1778,6 +1876,7 @@ internal object UniffiLib {
         uniffiCallbackInterfaceFfiAuthorizeProvider.register(this)
         uniffiCallbackInterfaceFfiCalendarProvider.register(this)
         uniffiCallbackInterfaceFfiContactsProvider.register(this)
+        uniffiCallbackInterfaceFfiContribHost.register(this)
         uniffiCallbackInterfaceFfiDevicesHost.register(this)
         uniffiCallbackInterfaceFfiEnvelopeSink.register(this)
         uniffiCallbackInterfaceFfiLiveConversationsProvider.register(this)
@@ -2039,6 +2138,22 @@ external fun uniffi_ari_ffi_fn_method_assistantregistry_set_active_assistant(`pt
 ): Unit
 external fun uniffi_ari_ffi_fn_method_assistantregistry_set_assistant_config_value(`ptr`: Long,`skillId`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_clone_fficontribhost(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Long
+external fun uniffi_ari_ffi_fn_free_fficontribhost(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_init_callback_vtable_fficontribhost(`vtable`: UniffiVTableCallbackInterfaceFfiContribHost,
+): Unit
+external fun uniffi_ari_ffi_fn_method_fficontribhost_contributor_id(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_method_fficontribhost_watermark(`ptr`: Long,`dirName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_method_fficontribhost_set_watermark(`ptr`: Long,`dirName`: RustBuffer.ByValue,`stem`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_fficontribhost_shared(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_fficontribhost_log(`ptr`: Long,`level`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
 external fun uniffi_ari_ffi_fn_clone_ffidevices(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
 external fun uniffi_ari_ffi_fn_free_ffidevices(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2145,6 +2260,8 @@ external fun uniffi_ari_ffi_fn_method_skillregistry_refresh_model_catalog(`ptr`:
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_method_skillregistry_set_skill_setting(`ptr`: Long,`skillId`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_method_skillregistry_skill_needs_setup(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
 external fun uniffi_ari_ffi_fn_method_skillregistry_uninstall_skill_by_id(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_clone_ffilistenfeed(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2315,6 +2432,24 @@ external fun uniffi_ari_ffi_fn_free_ffiwakemodelfiles(`handle`: Long,uniffi_out_
 ): Unit
 external fun uniffi_ari_ffi_fn_constructor_ffiwakemodelfiles_new(`model`: RustBuffer.ByValue,`melspectrogram`: RustBuffer.ByValue,`embedding`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Long
+external fun uniffi_ari_ffi_fn_clone_ffiwakesamplerecording(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Long
+external fun uniffi_ari_ffi_fn_free_ffiwakesamplerecording(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_constructor_ffiwakesamplerecording_new(`countdown`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+): Long
+external fun uniffi_ari_ffi_fn_method_ffiwakesamplerecording_is_full(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
+external fun uniffi_ari_ffi_fn_method_ffiwakesamplerecording_mark(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_method_ffiwakesamplerecording_push(`ptr`: Long,`pcm`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_method_ffiwakesamplerecording_save(`ptr`: Long,`dir`: RustBuffer.ByValue,`segment`: RustBuffer.ByValue,`appVersion`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_method_ffirecordingchoices_covers(`ptr`: RustBuffer.ByValue,`category`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
+external fun uniffi_ari_ffi_fn_method_ffirecordingchoices_is_empty(`ptr`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
 external fun uniffi_ari_ffi_fn_method_ffitunedladder_format(`ptr`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_method_ffiwakewordmodel_operating_point(`ptr`: RustBuffer.ByValue,`sensitivity`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2333,6 +2468,14 @@ external fun uniffi_ari_ffi_fn_func_slash_commands(`locale`: RustBuffer.ByValue,
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_welcome(`skills`: RustBuffer.ByValue,`assistantIds`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,`hour`: Byte,`seed`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_contrib_delete_all(`contributorId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_contrib_parse_contributor_code(`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_contrib_seal(`filesDir`: RustBuffer.ByValue,`enabled`: RustBuffer.ByValue,`host`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): Unit
+external fun uniffi_ari_ffi_fn_func_contrib_sweep(`filesDir`: RustBuffer.ByValue,`keep`: RustBuffer.ByValue,`share`: RustBuffer.ByValue,`locale`: RustBuffer.ByValue,`host`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_card_countdown_state(`remainingMs`: Long,`ringing`: Byte,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_presentation_envelope(`json`: RustBuffer.ByValue,`skillId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2342,6 +2485,24 @@ external fun uniffi_ari_ffi_fn_func_resolve_card_press(`id`: RustBuffer.ByValue,
 external fun uniffi_ari_ffi_fn_func_llm_models(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_model_manifest(`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_phone_memory_fit(`modelId`: RustBuffer.ByValue,`phoneGb`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_phone_memory_gb(`totalBytes`: Long,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_phone_memory_minimum_gb(`modelId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_phone_recommended_model(`phoneGb`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_settings_backup_encode(`backup`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_settings_backup_keeps_unlisted(`backup`: RustBuffer.ByValue,`here`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
+external fun uniffi_ari_ffi_fn_func_settings_backup_parse(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_settings_backup_skill_changes(`backup`: RustBuffer.ByValue,`current`: RustBuffer.ByValue,`own`: RustBuffer.ByValue,`here`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_split_skill_setting_name(`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_stt_models(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -2386,6 +2547,10 @@ external fun uniffi_ari_ffi_fn_func_tuning_schedule(uniffi_out_err: UniffiRustCa
 external fun uniffi_ari_ffi_fn_func_tuning_take_kinds(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_wake_model_files(`model`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_list_wake_samples(`dir`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_save_wake_sample(`dir`: RustBuffer.ByValue,`pcm`: RustBuffer.ByValue,`segment`: RustBuffer.ByValue,`marks`: RustBuffer.ByValue,`appVersion`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun ffi_ari_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -2524,6 +2689,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_func_welcome() != 22517.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_func_contrib_delete_all() != 18674.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_contrib_parse_contributor_code() != 60308.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_contrib_seal() != 52897.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_contrib_sweep() != 9462.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_func_card_countdown_state() != 26896.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2537,6 +2714,33 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_parse_model_manifest() != 43704.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_phone_memory_fit() != 62837.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_phone_memory_gb() != 68.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_phone_memory_minimum_gb() != 28751.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_phone_recommended_model() != 8662.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_settings_backup_encode() != 62017.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_settings_backup_keeps_unlisted() != 33803.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_settings_backup_parse() != 42471.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_settings_backup_skill_changes() != 16674.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_split_skill_setting_name() != 23385.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_stt_models() != 48267.toShort()) {
@@ -2603,6 +2807,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_wake_model_files() != 24847.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_list_wake_samples() != 35568.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_save_wake_sample() != 32327.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_ariengine_cancel_pending_reply() != 705.toShort()) {
@@ -2827,6 +3037,21 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_set_assistant_config_value() != 37309.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_fficontribhost_contributor_id() != 63801.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_fficontribhost_watermark() != 29515.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_fficontribhost_set_watermark() != 33614.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_fficontribhost_shared() != 1175.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_fficontribhost_log() != 29491.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_method_ffidevices_bluetooth_closed() != 16324.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2948,6 +3173,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillregistry_set_skill_setting() != 54661.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_skillregistry_skill_needs_setup() != 50408.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillregistry_uninstall_skill_by_id() != 56184.toShort()) {
@@ -3136,6 +3364,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_ffiwakelog_report() != 48422.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_is_full() != 56930.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_mark() != 68.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_push() != 44220.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffiwakesamplerecording_save() != 48641.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_constructor_ariengine_new() != 23511.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3167,6 +3407,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_constructor_ffiwakemodelfiles_new() != 11539.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_constructor_ffiwakesamplerecording_new() != 28246.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -7009,6 +7252,445 @@ public object FfiConverterTypeFfiContactsProvider: FfiConverter<FfiContactsProvi
     override fun allocationSize(value: FfiContactsProvider) = 8UL
 
     override fun write(value: FfiContactsProvider, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * What sharing needs from the app ([`ContribHost`]). Called on the thread
+ * that called [`contrib_seal`] or [`contrib_sweep`], which waits for each
+ * call to return.
+ */
+public interface FfiContribHost {
+    
+    /**
+     * The contributor's anonymous id, minted and kept the first time it is
+     * asked for.
+     */
+    fun `contributorId`(): kotlin.String
+    
+    fun `watermark`(`dirName`: kotlin.String): kotlin.String?
+    
+    fun `setWatermark`(`dirName`: kotlin.String, `stem`: kotlin.String)
+    
+    /**
+     * Something reached the corpus, so there is now something to delete.
+     */
+    fun `shared`()
+    
+    fun `log`(`level`: FfiLogLevel, `message`: kotlin.String)
+    
+    companion object
+}
+
+/**
+ * What sharing needs from the app ([`ContribHost`]). Called on the thread
+ * that called [`contrib_seal`] or [`contrib_sweep`], which waits for each
+ * call to return.
+ */
+open class FfiContribHostImpl: Disposable, AutoCloseable, FfiContribHost
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_ari_ffi_fn_free_fficontribhost(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_ari_ffi_fn_clone_fficontribhost(handle, status)
+        }
+    }
+
+    
+    /**
+     * The contributor's anonymous id, minted and kept the first time it is
+     * asked for.
+     */override fun `contributorId`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_fficontribhost_contributor_id(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `watermark`(`dirName`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_fficontribhost_watermark(
+        it,
+        FfiConverterString.lower(`dirName`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `setWatermark`(`dirName`: kotlin.String, `stem`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_fficontribhost_set_watermark(
+        it,
+        FfiConverterString.lower(`dirName`),FfiConverterString.lower(`stem`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Something reached the corpus, so there is now something to delete.
+     */override fun `shared`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_fficontribhost_shared(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    override fun `log`(`level`: FfiLogLevel, `message`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_fficontribhost_log(
+        it,
+        FfiConverterTypeFfiLogLevel.lower(`level`),FfiConverterString.lower(`message`),_status)
+}
+    }
+    
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceFfiContribHost {
+    internal object `contributorId`: UniffiCallbackInterfaceFfiContribHostMethod0 {
+        override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiContribHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`contributorId`(
+                )
+            }
+            val writeReturn = { value: kotlin.String -> uniffiOutReturn.setValue(FfiConverterString.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `watermark`: UniffiCallbackInterfaceFfiContribHostMethod1 {
+        override fun callback(`uniffiHandle`: Long,`dirName`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiContribHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`watermark`(
+                    FfiConverterString.lift(`dirName`),
+                )
+            }
+            val writeReturn = { value: kotlin.String? -> uniffiOutReturn.setValue(FfiConverterOptionalString.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `setWatermark`: UniffiCallbackInterfaceFfiContribHostMethod2 {
+        override fun callback(`uniffiHandle`: Long,`dirName`: RustBuffer.ByValue,`stem`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiContribHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`setWatermark`(
+                    FfiConverterString.lift(`dirName`),
+                    FfiConverterString.lift(`stem`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `shared`: UniffiCallbackInterfaceFfiContribHostMethod3 {
+        override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiContribHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`shared`(
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `log`: UniffiCallbackInterfaceFfiContribHostMethod4 {
+        override fun callback(`uniffiHandle`: Long,`level`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiContribHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`log`(
+                    FfiConverterTypeFfiLogLevel.lift(`level`),
+                    FfiConverterString.lift(`message`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeFfiContribHost.handleMap.remove(handle)
+        }
+    }
+
+    internal object uniffiClone: UniffiCallbackInterfaceClone {
+        override fun callback(handle: Long): Long {
+            return FfiConverterTypeFfiContribHost.handleMap.clone(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceFfiContribHost.UniffiByValue(
+        uniffiFree,
+        uniffiClone,
+        `contributorId`,
+        `watermark`,
+        `setWatermark`,
+        `shared`,
+        `log`,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_ari_ffi_fn_init_callback_vtable_fficontribhost(vtable)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiContribHost: FfiConverter<FfiContribHost, Long> {
+    internal val handleMap = UniffiHandleMap<FfiContribHost>()
+
+    override fun lower(value: FfiContribHost): Long {
+        if (value is FfiContribHostImpl) {
+             // Rust-implemented object.  Clone the handle and return it
+            return value.uniffiCloneHandle()
+         } else {
+            // Kotlin object, generate a new vtable handle and return that.
+            return handleMap.insert(value)
+         }
+    }
+
+    override fun lift(value: Long): FfiContribHost {
+        if ((value and 1.toLong()) == 0.toLong()) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return FfiContribHostImpl(UniffiWithHandle, value)
+        } else {
+            // Kotlin-generated handle, get the object from the handle map
+            return handleMap.remove(value)
+        }
+    }
+
+    override fun read(buf: ByteBuffer): FfiContribHost {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: FfiContribHost) = 8UL
+
+    override fun write(value: FfiContribHost, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
 }
@@ -15076,6 +15758,346 @@ public object FfiConverterTypeFfiWakeModelFiles: FfiConverter<FfiWakeModelFiles,
 
 
 /**
+ * One recording in progress (`ari_voice::wake_samples::SampleRecording`).
+ * Pushed from the thread reading the listen feed and marked from the UI's.
+ */
+public interface FfiWakeSampleRecordingInterface {
+    
+    /**
+     * The ten minutes are up: stop and save.
+     */
+    fun `isFull`(): kotlin.Boolean
+    
+    /**
+     * Flag that a take was just spoken.
+     */
+    fun `mark`()
+    
+    /**
+     * Hear `pcm` and say where the recording stands.
+     */
+    fun `push`(`pcm`: kotlin.ByteArray): FfiWakeSampleProgress
+    
+    /**
+     * Write what was kept, with its marks, as a recording made under
+     * `segment` in `dir`. The WAV's path, or `None` when nothing was kept.
+     */
+    fun `save`(`dir`: kotlin.String, `segment`: FfiWakeSampleSegment, `appVersion`: kotlin.String): kotlin.String?
+    
+    companion object
+}
+
+/**
+ * One recording in progress (`ari_voice::wake_samples::SampleRecording`).
+ * Pushed from the thread reading the listen feed and marked from the UI's.
+ */
+open class FfiWakeSampleRecording: Disposable, AutoCloseable, FfiWakeSampleRecordingInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+    /**
+     * With `countdown`, the first ten seconds are heard but not kept.
+     */
+    constructor(`countdown`: kotlin.Boolean) :
+        this(UniffiWithHandle, 
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_constructor_ffiwakesamplerecording_new(
+    
+        FfiConverterBoolean.lower(`countdown`),_status)
+}
+    )
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_ari_ffi_fn_free_ffiwakesamplerecording(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_ari_ffi_fn_clone_ffiwakesamplerecording(handle, status)
+        }
+    }
+
+    
+    /**
+     * The ten minutes are up: stop and save.
+     */override fun `isFull`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffiwakesamplerecording_is_full(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Flag that a take was just spoken.
+     */override fun `mark`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffiwakesamplerecording_mark(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Hear `pcm` and say where the recording stands.
+     */override fun `push`(`pcm`: kotlin.ByteArray): FfiWakeSampleProgress {
+            return FfiConverterTypeFfiWakeSampleProgress.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffiwakesamplerecording_push(
+        it,
+        FfiConverterByteArray.lower(`pcm`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Write what was kept, with its marks, as a recording made under
+     * `segment` in `dir`. The WAV's path, or `None` when nothing was kept.
+     */
+    @Throws(FfiVoiceException::class)override fun `save`(`dir`: kotlin.String, `segment`: FfiWakeSampleSegment, `appVersion`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(FfiVoiceException) { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffiwakesamplerecording_save(
+        it,
+        FfiConverterString.lower(`dir`),FfiConverterTypeFfiWakeSampleSegment.lower(`segment`),FfiConverterString.lower(`appVersion`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWakeSampleRecording: FfiConverter<FfiWakeSampleRecording, Long> {
+    override fun lower(value: FfiWakeSampleRecording): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): FfiWakeSampleRecording {
+        return FfiWakeSampleRecording(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): FfiWakeSampleRecording {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: FfiWakeSampleRecording) = 8UL
+
+    override fun write(value: FfiWakeSampleRecording, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
  * Thread-safe handle to a skill store. One instance per process, created
  * at app startup and injected wherever it's needed. `storage_dir` is
  * retained so install calls can rebuild [`LoadOptions`] with the same
@@ -15263,6 +16285,12 @@ public interface SkillRegistryInterface {
      * dependency.
      */
     fun `setSkillSetting`(`skillId`: kotlin.String, `key`: kotlin.String, `value`: kotlin.String)
+    
+    /**
+     * Whether installed skill `id` has a required setting still empty, so
+     * the app waits for it before offering the skill the assistant's job.
+     */
+    fun `skillNeedsSetup`(`id`: kotlin.String): kotlin.Boolean
     
     /**
      * Remove an installed skill from disk and wipe its `storage_kv`
@@ -15726,6 +16754,23 @@ open class SkillRegistry: Disposable, AutoCloseable, SkillRegistryInterface
 }
     }
     
+    
+
+    
+    /**
+     * Whether installed skill `id` has a required setting still empty, so
+     * the app waits for it before offering the skill the assistant's job.
+     */override fun `skillNeedsSetup`(`id`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_skillregistry_skill_needs_setup(
+        it,
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -18949,6 +19994,83 @@ public object FfiConverterTypeFfiPresentationEnvelope: FfiConverterRustBuffer<Ff
 
 
 
+/**
+ * Which categories are kept, or shared ([`Choices`]).
+ */
+data class FfiRecordingChoices (
+    var `wake`: kotlin.Boolean = false 
+    , 
+    var `falseTrigger`: kotlin.Boolean = false 
+    , 
+    var `command`: kotlin.Boolean = false 
+    , 
+    var `everything`: kotlin.Boolean = false 
+    
+){
+    
+    /**
+     * See [`Choices::covers`].
+     */ fun `covers`(`category`: FfiContribCategory): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffirecordingchoices_covers(FfiConverterTypeFfiRecordingChoices.lower(this),
+        FfiConverterTypeFfiContribCategory.lower(`category`),_status)
+}
+    )
+    }
+    
+
+    
+    /**
+     * See [`Choices::is_empty`].
+     */ fun `isEmpty`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffirecordingchoices_is_empty(FfiConverterTypeFfiRecordingChoices.lower(this),
+        _status)
+}
+    )
+    }
+    
+
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiRecordingChoices: FfiConverterRustBuffer<FfiRecordingChoices> {
+    override fun read(buf: ByteBuffer): FfiRecordingChoices {
+        return FfiRecordingChoices(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiRecordingChoices) = (
+            FfiConverterBoolean.allocationSize(value.`wake`) +
+            FfiConverterBoolean.allocationSize(value.`falseTrigger`) +
+            FfiConverterBoolean.allocationSize(value.`command`) +
+            FfiConverterBoolean.allocationSize(value.`everything`)
+    )
+
+    override fun write(value: FfiRecordingChoices, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`wake`, buf)
+            FfiConverterBoolean.write(value.`falseTrigger`, buf)
+            FfiConverterBoolean.write(value.`command`, buf)
+            FfiConverterBoolean.write(value.`everything`, buf)
+    }
+}
+
+
+
 data class FfiReplyAction (
     var `text`: kotlin.String
     , 
@@ -19200,6 +20322,54 @@ public object FfiConverterTypeFfiSessionTake: FfiConverterRustBuffer<FfiSessionT
 
 
 
+data class FfiSettingsBackup (
+    var `settings`: Map<kotlin.String, FfiBackupSetting>
+    , 
+    var `autoUpdate`: kotlin.Boolean?
+    , 
+    var `autoUpdateOnMetered`: kotlin.Boolean?
+    , 
+    var `skills`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSettingsBackup: FfiConverterRustBuffer<FfiSettingsBackup> {
+    override fun read(buf: ByteBuffer): FfiSettingsBackup {
+        return FfiSettingsBackup(
+            FfiConverterMapStringTypeFfiBackupSetting.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSettingsBackup) = (
+            FfiConverterMapStringTypeFfiBackupSetting.allocationSize(value.`settings`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`autoUpdate`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`autoUpdateOnMetered`) +
+            FfiConverterSequenceString.allocationSize(value.`skills`)
+    )
+
+    override fun write(value: FfiSettingsBackup, buf: ByteBuffer) {
+            FfiConverterMapStringTypeFfiBackupSetting.write(value.`settings`, buf)
+            FfiConverterOptionalBoolean.write(value.`autoUpdate`, buf)
+            FfiConverterOptionalBoolean.write(value.`autoUpdateOnMetered`, buf)
+            FfiConverterSequenceString.write(value.`skills`, buf)
+    }
+}
+
+
+
 /**
  * Result of a settings-time skill invocation, mirrored from
  * [`ari_core::SettingsQueryResult`] across the UniFFI boundary. `options`
@@ -19255,6 +20425,50 @@ public object FfiConverterTypeFfiSettingsQueryResult: FfiConverterRustBuffer<Ffi
             FfiConverterSequenceTypeFfiSelectOption.write(value.`options`, buf)
             FfiConverterOptionalString.write(value.`message`, buf)
             FfiConverterBoolean.write(value.`refresh`, buf)
+    }
+}
+
+
+
+/**
+ * What reading a backup does to the skills' settings.
+ */
+data class FfiSkillChanges (
+    var `set`: List<FfiSkillSettingValue>
+    , 
+    /**
+     * Back to the skill's default.
+     */
+    var `forget`: List<FfiSkillSettingName>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSkillChanges: FfiConverterRustBuffer<FfiSkillChanges> {
+    override fun read(buf: ByteBuffer): FfiSkillChanges {
+        return FfiSkillChanges(
+            FfiConverterSequenceTypeFfiSkillSettingValue.read(buf),
+            FfiConverterSequenceTypeFfiSkillSettingName.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSkillChanges) = (
+            FfiConverterSequenceTypeFfiSkillSettingValue.allocationSize(value.`set`) +
+            FfiConverterSequenceTypeFfiSkillSettingName.allocationSize(value.`forget`)
+    )
+
+    override fun write(value: FfiSkillChanges, buf: ByteBuffer) {
+            FfiConverterSequenceTypeFfiSkillSettingValue.write(value.`set`, buf)
+            FfiConverterSequenceTypeFfiSkillSettingName.write(value.`forget`, buf)
     }
 }
 
@@ -19377,6 +20591,87 @@ public object FfiConverterTypeFfiSkillManifest: FfiConverterRustBuffer<FfiSkillM
             FfiConverterString.write(value.`body`, buf)
             FfiConverterSequenceString.write(value.`examples`, buf)
             FfiConverterOptionalString.write(value.`starter`, buf)
+    }
+}
+
+
+
+data class FfiSkillSettingName (
+    var `skillId`: kotlin.String
+    , 
+    var `key`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSkillSettingName: FfiConverterRustBuffer<FfiSkillSettingName> {
+    override fun read(buf: ByteBuffer): FfiSkillSettingName {
+        return FfiSkillSettingName(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSkillSettingName) = (
+            FfiConverterString.allocationSize(value.`skillId`) +
+            FfiConverterString.allocationSize(value.`key`)
+    )
+
+    override fun write(value: FfiSkillSettingName, buf: ByteBuffer) {
+            FfiConverterString.write(value.`skillId`, buf)
+            FfiConverterString.write(value.`key`, buf)
+    }
+}
+
+
+
+data class FfiSkillSettingValue (
+    var `skillId`: kotlin.String
+    , 
+    var `key`: kotlin.String
+    , 
+    var `value`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSkillSettingValue: FfiConverterRustBuffer<FfiSkillSettingValue> {
+    override fun read(buf: ByteBuffer): FfiSkillSettingValue {
+        return FfiSkillSettingValue(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSkillSettingValue) = (
+            FfiConverterString.allocationSize(value.`skillId`) +
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`value`)
+    )
+
+    override fun write(value: FfiSkillSettingValue, buf: ByteBuffer) {
+            FfiConverterString.write(value.`skillId`, buf)
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`value`, buf)
     }
 }
 
@@ -20183,6 +21478,148 @@ public object FfiConverterTypeFfiWakeConfig: FfiConverterRustBuffer<FfiWakeConfi
 
 
 
+/**
+ * The conditions a recording was made under (`ari_voice::wake_samples::SampleSegment`).
+ */
+data class FfiWakeSampleSegment (
+    var `setName`: kotlin.String
+    , 
+    var `phrase`: kotlin.String
+    , 
+    var `room`: kotlin.String
+    , 
+    var `distance`: FfiSampleDistance
+    , 
+    var `background`: FfiSampleBackground
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWakeSampleSegment: FfiConverterRustBuffer<FfiWakeSampleSegment> {
+    override fun read(buf: ByteBuffer): FfiWakeSampleSegment {
+        return FfiWakeSampleSegment(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeFfiSampleDistance.read(buf),
+            FfiConverterTypeFfiSampleBackground.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiWakeSampleSegment) = (
+            FfiConverterString.allocationSize(value.`setName`) +
+            FfiConverterString.allocationSize(value.`phrase`) +
+            FfiConverterString.allocationSize(value.`room`) +
+            FfiConverterTypeFfiSampleDistance.allocationSize(value.`distance`) +
+            FfiConverterTypeFfiSampleBackground.allocationSize(value.`background`)
+    )
+
+    override fun write(value: FfiWakeSampleSegment, buf: ByteBuffer) {
+            FfiConverterString.write(value.`setName`, buf)
+            FfiConverterString.write(value.`phrase`, buf)
+            FfiConverterString.write(value.`room`, buf)
+            FfiConverterTypeFfiSampleDistance.write(value.`distance`, buf)
+            FfiConverterTypeFfiSampleBackground.write(value.`background`, buf)
+    }
+}
+
+
+
+/**
+ * One saved recording (`ari_voice::wake_samples::SampleSummary`).
+ * `distance` and `background` are `None` for a slug this build does not
+ * know; the slug itself is always there.
+ */
+data class FfiWakeSampleSummary (
+    var `stem`: kotlin.String
+    , 
+    var `setName`: kotlin.String
+    , 
+    var `room`: kotlin.String
+    , 
+    var `distanceSlug`: kotlin.String
+    , 
+    var `backgroundSlug`: kotlin.String
+    , 
+    var `distance`: FfiSampleDistance?
+    , 
+    var `background`: FfiSampleBackground?
+    , 
+    var `durationMs`: kotlin.Long
+    , 
+    var `recordedAtMs`: kotlin.Long
+    , 
+    /**
+     * Milliseconds from the start of the recording; empty when unmarked.
+     */
+    var `marks`: List<kotlin.Long>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWakeSampleSummary: FfiConverterRustBuffer<FfiWakeSampleSummary> {
+    override fun read(buf: ByteBuffer): FfiWakeSampleSummary {
+        return FfiWakeSampleSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeFfiSampleDistance.read(buf),
+            FfiConverterOptionalTypeFfiSampleBackground.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterSequenceLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiWakeSampleSummary) = (
+            FfiConverterString.allocationSize(value.`stem`) +
+            FfiConverterString.allocationSize(value.`setName`) +
+            FfiConverterString.allocationSize(value.`room`) +
+            FfiConverterString.allocationSize(value.`distanceSlug`) +
+            FfiConverterString.allocationSize(value.`backgroundSlug`) +
+            FfiConverterOptionalTypeFfiSampleDistance.allocationSize(value.`distance`) +
+            FfiConverterOptionalTypeFfiSampleBackground.allocationSize(value.`background`) +
+            FfiConverterLong.allocationSize(value.`durationMs`) +
+            FfiConverterLong.allocationSize(value.`recordedAtMs`) +
+            FfiConverterSequenceLong.allocationSize(value.`marks`)
+    )
+
+    override fun write(value: FfiWakeSampleSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`stem`, buf)
+            FfiConverterString.write(value.`setName`, buf)
+            FfiConverterString.write(value.`room`, buf)
+            FfiConverterString.write(value.`distanceSlug`, buf)
+            FfiConverterString.write(value.`backgroundSlug`, buf)
+            FfiConverterOptionalTypeFfiSampleDistance.write(value.`distance`, buf)
+            FfiConverterOptionalTypeFfiSampleBackground.write(value.`background`, buf)
+            FfiConverterLong.write(value.`durationMs`, buf)
+            FfiConverterLong.write(value.`recordedAtMs`, buf)
+            FfiConverterSequenceLong.write(value.`marks`, buf)
+    }
+}
+
+
+
 data class FfiWakeWordModel (
     var `id`: kotlin.String
     , 
@@ -20409,6 +21846,178 @@ public object FfiConverterTypeFfiAccent: FfiConverterRustBuffer<FfiAccent> {
 
     override fun write(value: FfiAccent, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+
+sealed class FfiBackupException(message: String): kotlin.Exception(message) {
+        
+        class NotAnExport(message: String) : FfiBackupException(message)
+        
+        class FromNewerAri(message: String) : FfiBackupException(message)
+        
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<FfiBackupException> {
+        override fun lift(error_buf: RustBuffer.ByValue): FfiBackupException = FfiConverterTypeFfiBackupError.lift(error_buf)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiBackupError : FfiConverterRustBuffer<FfiBackupException> {
+    override fun read(buf: ByteBuffer): FfiBackupException {
+        
+            return when(buf.getInt()) {
+            1 -> FfiBackupException.NotAnExport(FfiConverterString.read(buf))
+            2 -> FfiBackupException.FromNewerAri(FfiConverterString.read(buf))
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+        
+    }
+
+    override fun allocationSize(value: FfiBackupException): ULong {
+        return 4UL
+    }
+
+    override fun write(value: FfiBackupException, buf: ByteBuffer) {
+        when(value) {
+            is FfiBackupException.NotAnExport -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FfiBackupException.FromNewerAri -> {
+                buf.putInt(2)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+/**
+ * The kind of Ari reading a backup ([`ari_core::settings_backup::Origin`]).
+ */
+
+enum class FfiBackupOrigin {
+    
+    PHONE,
+    COMPUTER;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiBackupOrigin: FfiConverterRustBuffer<FfiBackupOrigin> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiBackupOrigin.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiBackupOrigin) = 4UL
+
+    override fun write(value: FfiBackupOrigin, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * A setting in a settings backup ([`ari_core::settings_backup`]).
+ */
+sealed class FfiBackupSetting {
+    
+    data class Text(
+        val `value`: kotlin.String) : FfiBackupSetting()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Switch(
+        val `value`: kotlin.Boolean) : FfiBackupSetting()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiBackupSetting : FfiConverterRustBuffer<FfiBackupSetting>{
+    override fun read(buf: ByteBuffer): FfiBackupSetting {
+        return when(buf.getInt()) {
+            1 -> FfiBackupSetting.Text(
+                FfiConverterString.read(buf),
+                )
+            2 -> FfiBackupSetting.Switch(
+                FfiConverterBoolean.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiBackupSetting) = when(value) {
+        is FfiBackupSetting.Text -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`value`)
+            )
+        }
+        is FfiBackupSetting.Switch -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterBoolean.allocationSize(value.`value`)
+            )
+        }
+    }
+
+    override fun write(value: FfiBackupSetting, buf: ByteBuffer) {
+        when(value) {
+            is FfiBackupSetting.Text -> {
+                buf.putInt(1)
+                FfiConverterString.write(value.`value`, buf)
+                Unit
+            }
+            is FfiBackupSetting.Switch -> {
+                buf.putInt(2)
+                FfiConverterBoolean.write(value.`value`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 
@@ -20858,6 +22467,41 @@ public object FfiConverterTypeFfiConfidence: FfiConverterRustBuffer<FfiConfidenc
 
 
 
+
+enum class FfiContribCategory {
+    
+    WAKE,
+    FALSE_TRIGGER,
+    COMMAND;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiContribCategory: FfiConverterRustBuffer<FfiContribCategory> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiContribCategory.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiContribCategory) = 4UL
+
+    override fun write(value: FfiContribCategory, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 /**
  * The user's conversation-length setting; see [`ConversationLength`].
  */
@@ -21049,6 +22693,116 @@ public object FfiConverterTypeFfiDayPart: FfiConverterRustBuffer<FfiDayPart> {
 
     override fun write(value: FfiDayPart, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * See [`DeleteOutcome`].
+ */
+sealed class FfiDeleteOutcome {
+    
+    data class Erased(
+        val `files`: kotlin.ULong) : FfiDeleteOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Refused(
+        val `reason`: kotlin.String) : FfiDeleteOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Failed(
+        val `reason`: kotlin.String) : FfiDeleteOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiDeleteOutcome : FfiConverterRustBuffer<FfiDeleteOutcome>{
+    override fun read(buf: ByteBuffer): FfiDeleteOutcome {
+        return when(buf.getInt()) {
+            1 -> FfiDeleteOutcome.Erased(
+                FfiConverterULong.read(buf),
+                )
+            2 -> FfiDeleteOutcome.Refused(
+                FfiConverterString.read(buf),
+                )
+            3 -> FfiDeleteOutcome.Failed(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiDeleteOutcome) = when(value) {
+        is FfiDeleteOutcome.Erased -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterULong.allocationSize(value.`files`)
+            )
+        }
+        is FfiDeleteOutcome.Refused -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`reason`)
+            )
+        }
+        is FfiDeleteOutcome.Failed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`reason`)
+            )
+        }
+    }
+
+    override fun write(value: FfiDeleteOutcome, buf: ByteBuffer) {
+        when(value) {
+            is FfiDeleteOutcome.Erased -> {
+                buf.putInt(1)
+                FfiConverterULong.write(value.`files`, buf)
+                Unit
+            }
+            is FfiDeleteOutcome.Refused -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`reason`, buf)
+                Unit
+            }
+            is FfiDeleteOutcome.Failed -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`reason`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 
@@ -21867,6 +23621,45 @@ public object FfiConverterTypeFfiManifestError : FfiConverterRustBuffer<FfiManif
 
 
 
+/**
+ * How an on-device model suits the phone's memory
+ * ([`ari_core::model_memory`]).
+ */
+
+enum class FfiMemoryFit {
+    
+    FITS,
+    TIGHT,
+    TOO_BIG;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiMemoryFit: FfiConverterRustBuffer<FfiMemoryFit> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiMemoryFit.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiMemoryFit) = 4UL
+
+    override fun write(value: FfiMemoryFit, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 enum class FfiPhrase {
     
@@ -22250,6 +24043,78 @@ public object FfiConverterTypeFfiResponse : FfiConverterRustBuffer<FfiResponse>{
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class FfiSampleBackground {
+    
+    QUIET,
+    TELEVISION,
+    KITCHEN,
+    CONVERSATION,
+    MUSIC;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSampleBackground: FfiConverterRustBuffer<FfiSampleBackground> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiSampleBackground.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiSampleBackground) = 4UL
+
+    override fun write(value: FfiSampleBackground, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class FfiSampleDistance {
+    
+    NEAR,
+    MID,
+    ACROSS_ROOM;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSampleDistance: FfiConverterRustBuffer<FfiSampleDistance> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiSampleDistance.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiSampleDistance) = 4UL
+
+    override fun write(value: FfiSampleDistance, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
     }
 }
 
@@ -22688,6 +24553,96 @@ public object FfiConverterTypeFfiSuggestion : FfiConverterRustBuffer<FfiSuggesti
 
 
 /**
+ * See [`SweepOutcome`].
+ */
+sealed class FfiSweepOutcome {
+    
+    object Idle : FfiSweepOutcome()
+    
+    
+    data class Sent(
+        val `clips`: kotlin.UInt) : FfiSweepOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object Retry : FfiSweepOutcome()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSweepOutcome : FfiConverterRustBuffer<FfiSweepOutcome>{
+    override fun read(buf: ByteBuffer): FfiSweepOutcome {
+        return when(buf.getInt()) {
+            1 -> FfiSweepOutcome.Idle
+            2 -> FfiSweepOutcome.Sent(
+                FfiConverterUInt.read(buf),
+                )
+            3 -> FfiSweepOutcome.Retry
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiSweepOutcome) = when(value) {
+        is FfiSweepOutcome.Idle -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiSweepOutcome.Sent -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`clips`)
+            )
+        }
+        is FfiSweepOutcome.Retry -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: FfiSweepOutcome, buf: ByteBuffer) {
+        when(value) {
+            is FfiSweepOutcome.Idle -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FfiSweepOutcome.Sent -> {
+                buf.putInt(2)
+                FfiConverterUInt.write(value.`clips`, buf)
+                Unit
+            }
+            is FfiSweepOutcome.Retry -> {
+                buf.putInt(3)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
  * See [`TakeKind`].
  */
 
@@ -22899,6 +24854,116 @@ public object FfiConverterTypeFfiWakeOutcome: FfiConverterRustBuffer<FfiWakeOutc
 
 
 /**
+ * Where a recording stands (`ari_voice::wake_samples::SampleProgress`).
+ */
+sealed class FfiWakeSampleProgress {
+    
+    data class CountingDown(
+        val `secondsLeft`: kotlin.UInt, 
+        val `level`: kotlin.Float) : FfiWakeSampleProgress()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Recording(
+        val `elapsedMs`: kotlin.Long, 
+        val `level`: kotlin.Float, 
+        val `takes`: kotlin.UInt, 
+        val `marks`: kotlin.UInt, 
+        val `loudPercent`: kotlin.UInt, 
+        val `tooQuiet`: kotlin.Boolean) : FfiWakeSampleProgress()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWakeSampleProgress : FfiConverterRustBuffer<FfiWakeSampleProgress>{
+    override fun read(buf: ByteBuffer): FfiWakeSampleProgress {
+        return when(buf.getInt()) {
+            1 -> FfiWakeSampleProgress.CountingDown(
+                FfiConverterUInt.read(buf),
+                FfiConverterFloat.read(buf),
+                )
+            2 -> FfiWakeSampleProgress.Recording(
+                FfiConverterLong.read(buf),
+                FfiConverterFloat.read(buf),
+                FfiConverterUInt.read(buf),
+                FfiConverterUInt.read(buf),
+                FfiConverterUInt.read(buf),
+                FfiConverterBoolean.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiWakeSampleProgress) = when(value) {
+        is FfiWakeSampleProgress.CountingDown -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`secondsLeft`)
+                + FfiConverterFloat.allocationSize(value.`level`)
+            )
+        }
+        is FfiWakeSampleProgress.Recording -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterLong.allocationSize(value.`elapsedMs`)
+                + FfiConverterFloat.allocationSize(value.`level`)
+                + FfiConverterUInt.allocationSize(value.`takes`)
+                + FfiConverterUInt.allocationSize(value.`marks`)
+                + FfiConverterUInt.allocationSize(value.`loudPercent`)
+                + FfiConverterBoolean.allocationSize(value.`tooQuiet`)
+            )
+        }
+    }
+
+    override fun write(value: FfiWakeSampleProgress, buf: ByteBuffer) {
+        when(value) {
+            is FfiWakeSampleProgress.CountingDown -> {
+                buf.putInt(1)
+                FfiConverterUInt.write(value.`secondsLeft`, buf)
+                FfiConverterFloat.write(value.`level`, buf)
+                Unit
+            }
+            is FfiWakeSampleProgress.Recording -> {
+                buf.putInt(2)
+                FfiConverterLong.write(value.`elapsedMs`, buf)
+                FfiConverterFloat.write(value.`level`, buf)
+                FfiConverterUInt.write(value.`takes`, buf)
+                FfiConverterUInt.write(value.`marks`, buf)
+                FfiConverterUInt.write(value.`loudPercent`, buf)
+                FfiConverterBoolean.write(value.`tooQuiet`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
  * Kotlin names these `HIGH`, `MEDIUM` and `LOW`, which are the names
  * [`wake_sensitivity_from_name`] reads back.
  */
@@ -22974,6 +25039,38 @@ public object FfiConverterTypeFfiWelcomeFace: FfiConverterRustBuffer<FfiWelcomeF
 }
 
 
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
+        }
+    }
+}
 
 
 
@@ -23653,6 +25750,38 @@ public object FfiConverterOptionalTypeFfiReplyAction: FfiConverterRustBuffer<Ffi
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeFfiSkillSettingName: FfiConverterRustBuffer<FfiSkillSettingName?> {
+    override fun read(buf: ByteBuffer): FfiSkillSettingName? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeFfiSkillSettingName.read(buf)
+    }
+
+    override fun allocationSize(value: FfiSkillSettingName?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeFfiSkillSettingName.allocationSize(value)
+        }
+    }
+
+    override fun write(value: FfiSkillSettingName?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeFfiSkillSettingName.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeFfiSkillSuggestion: FfiConverterRustBuffer<FfiSkillSuggestion?> {
     override fun read(buf: ByteBuffer): FfiSkillSuggestion? {
         if (buf.get().toInt() == 0) {
@@ -23739,6 +25868,102 @@ public object FfiConverterOptionalTypeFfiTunedLadder: FfiConverterRustBuffer<Ffi
         } else {
             buf.put(1)
             FfiConverterTypeFfiTunedLadder.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeFfiMemoryFit: FfiConverterRustBuffer<FfiMemoryFit?> {
+    override fun read(buf: ByteBuffer): FfiMemoryFit? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeFfiMemoryFit.read(buf)
+    }
+
+    override fun allocationSize(value: FfiMemoryFit?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeFfiMemoryFit.allocationSize(value)
+        }
+    }
+
+    override fun write(value: FfiMemoryFit?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeFfiMemoryFit.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeFfiSampleBackground: FfiConverterRustBuffer<FfiSampleBackground?> {
+    override fun read(buf: ByteBuffer): FfiSampleBackground? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeFfiSampleBackground.read(buf)
+    }
+
+    override fun allocationSize(value: FfiSampleBackground?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeFfiSampleBackground.allocationSize(value)
+        }
+    }
+
+    override fun write(value: FfiSampleBackground?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeFfiSampleBackground.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeFfiSampleDistance: FfiConverterRustBuffer<FfiSampleDistance?> {
+    override fun read(buf: ByteBuffer): FfiSampleDistance? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeFfiSampleDistance.read(buf)
+    }
+
+    override fun allocationSize(value: FfiSampleDistance?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeFfiSampleDistance.allocationSize(value)
+        }
+    }
+
+    override fun write(value: FfiSampleDistance?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeFfiSampleDistance.write(value, buf)
         }
     }
 }
@@ -24645,6 +26870,62 @@ public object FfiConverterSequenceTypeFfiSessionTake: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiSkillSettingName: FfiConverterRustBuffer<List<FfiSkillSettingName>> {
+    override fun read(buf: ByteBuffer): List<FfiSkillSettingName> {
+        val len = buf.getInt()
+        return List<FfiSkillSettingName>(len) {
+            FfiConverterTypeFfiSkillSettingName.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiSkillSettingName>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiSkillSettingName.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiSkillSettingName>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiSkillSettingName.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiSkillSettingValue: FfiConverterRustBuffer<List<FfiSkillSettingValue>> {
+    override fun read(buf: ByteBuffer): List<FfiSkillSettingValue> {
+        val len = buf.getInt()
+        return List<FfiSkillSettingValue>(len) {
+            FfiConverterTypeFfiSkillSettingValue.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiSkillSettingValue>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiSkillSettingValue.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiSkillSettingValue>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiSkillSettingValue.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiSkillUpdate: FfiConverterRustBuffer<List<FfiSkillUpdate>> {
     override fun read(buf: ByteBuffer): List<FfiSkillUpdate> {
         val len = buf.getInt()
@@ -24841,6 +27122,34 @@ public object FfiConverterSequenceTypeFfiTunedSession: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiWakeSampleSummary: FfiConverterRustBuffer<List<FfiWakeSampleSummary>> {
+    override fun read(buf: ByteBuffer): List<FfiWakeSampleSummary> {
+        val len = buf.getInt()
+        return List<FfiWakeSampleSummary>(len) {
+            FfiConverterTypeFfiWakeSampleSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiWakeSampleSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiWakeSampleSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiWakeSampleSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiWakeSampleSummary.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiWakeWordModel: FfiConverterRustBuffer<List<FfiWakeWordModel>> {
     override fun read(buf: ByteBuffer): List<FfiWakeWordModel> {
         val len = buf.getInt()
@@ -25024,6 +27333,45 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
         }
     }
 }
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterMapStringTypeFfiBackupSetting: FfiConverterRustBuffer<Map<kotlin.String, FfiBackupSetting>> {
+    override fun read(buf: ByteBuffer): Map<kotlin.String, FfiBackupSetting> {
+        val len = buf.getInt()
+        return buildMap<kotlin.String, FfiBackupSetting>(len) {
+            repeat(len) {
+                val k = FfiConverterString.read(buf)
+                val v = FfiConverterTypeFfiBackupSetting.read(buf)
+                this[k] = v
+            }
+        }
+    }
+
+    override fun allocationSize(value: Map<kotlin.String, FfiBackupSetting>): ULong {
+        val spaceForMapSize = 4UL
+        val spaceForChildren = value.map { (k, v) ->
+            FfiConverterString.allocationSize(k) +
+            FfiConverterTypeFfiBackupSetting.allocationSize(v)
+        }.sum()
+        return spaceForMapSize + spaceForChildren
+    }
+
+    override fun write(value: Map<kotlin.String, FfiBackupSetting>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        // The parens on `(k, v)` here ensure we're calling the right method,
+        // which is important for compatibility with older android devices.
+        // Ref https://blog.danlew.net/2017/03/16/kotlin-puzzler-whose-line-is-it-anyways/
+        value.forEach { (k, v) ->
+            FfiConverterString.write(k, buf)
+            FfiConverterTypeFfiBackupSetting.write(v, buf)
+        }
+    }
+}
         /**
          * How long before `now_ms` the time `at_ms` was, for a divider to word.
          */ fun `elapsedSince`(`atMs`: kotlin.Long, `nowMs`: kotlin.Long): FfiElapsed {
@@ -25114,6 +27462,62 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     
 
         /**
+         * Erase everything shared under `contributor_id` ([`contrib::delete_all`]).
+         * Blocking, network included.
+         */ fun `contribDeleteAll`(`contributorId`: kotlin.String): FfiDeleteOutcome {
+            return FfiConverterTypeFfiDeleteOutcome.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_contrib_delete_all(
+    
+        FfiConverterString.lower(`contributorId`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * See [`contrib::parse_contributor_code`].
+         */ fun `contribParseContributorCode`(`code`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_contrib_parse_contributor_code(
+    
+        FfiConverterString.lower(`code`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Seal the capture directories under `files_dir` that `enabled` covers
+         * ([`contrib::seal`]). Call it as a share switch goes on, before the switch
+         * is saved: a run that raced the save would find no watermark and send the
+         * whole directory.
+         */ fun `contribSeal`(`filesDir`: kotlin.String, `enabled`: FfiRecordingChoices, `host`: FfiContribHost)
+        = 
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_contrib_seal(
+    
+        FfiConverterString.lower(`filesDir`),FfiConverterTypeFfiRecordingChoices.lower(`enabled`),FfiConverterTypeFfiContribHost.lower(`host`),_status)
+}
+    
+    
+
+        /**
+         * Send what is new under `files_dir` in every category both kept and shared
+         * ([`contrib::sweep`]). Blocking, network included.
+         */ fun `contribSweep`(`filesDir`: kotlin.String, `keep`: FfiRecordingChoices, `share`: FfiRecordingChoices, `locale`: kotlin.String, `host`: FfiContribHost): FfiSweepOutcome {
+            return FfiConverterTypeFfiSweepOutcome.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_contrib_sweep(
+    
+        FfiConverterString.lower(`filesDir`),FfiConverterTypeFfiRecordingChoices.lower(`keep`),FfiConverterTypeFfiRecordingChoices.lower(`share`),FfiConverterString.lower(`locale`),FfiConverterTypeFfiContribHost.lower(`host`),_status)
+}
+    )
+    }
+    
+
+        /**
          * How a countdown card looks with `remaining_ms` to go, below zero once
          * it's up, and whether its alert is `ringing`
          * ([`ari_core::envelope::countdown_state`]).
@@ -25180,6 +27584,134 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_parse_model_manifest(
     
         FfiConverterString.lower(`json`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * How model `model_id` suits a phone of `phone_gb`; `None` for an id the
+         * engine doesn't offer.
+         */ fun `phoneMemoryFit`(`modelId`: kotlin.String, `phoneGb`: kotlin.UInt): FfiMemoryFit? {
+            return FfiConverterOptionalTypeFfiMemoryFit.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_phone_memory_fit(
+    
+        FfiConverterString.lower(`modelId`),FfiConverterUInt.lower(`phoneGb`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The memory the phone was sold with, in GB, from the total Android
+         * reports (`ActivityManager.MemoryInfo.totalMem`); `None` when unknown.
+         */ fun `phoneMemoryGb`(`totalBytes`: kotlin.Long): kotlin.UInt? {
+            return FfiConverterOptionalUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_phone_memory_gb(
+    
+        FfiConverterLong.lower(`totalBytes`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The smallest phone, in GB, that model `model_id` isn't too big for.
+         */ fun `phoneMemoryMinimumGb`(`modelId`: kotlin.String): kotlin.UInt? {
+            return FfiConverterOptionalUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_phone_memory_minimum_gb(
+    
+        FfiConverterString.lower(`modelId`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The id of the most capable model that fits a phone of `phone_gb`
+         * comfortably, or `None` when none does.
+         */ fun `phoneRecommendedModel`(`phoneGb`: kotlin.UInt): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_phone_recommended_model(
+    
+        FfiConverterUInt.lower(`phoneGb`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The backup file's text for `backup`.
+         */ fun `settingsBackupEncode`(`backup`: FfiSettingsBackup): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_settings_backup_encode(
+    
+        FfiConverterTypeFfiSettingsBackup.lower(`backup`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Whether reading `backup` on a `here` leaves the settings the file doesn't
+         * have as they are, instead of putting them back to their defaults: a
+         * phone reading a computer's file keeps its own listening modes, voice and
+         * the rest. See [`ari_core::settings_backup::keeps_unlisted`].
+         */ fun `settingsBackupKeepsUnlisted`(`backup`: FfiSettingsBackup, `here`: FfiBackupOrigin): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_settings_backup_keeps_unlisted(
+    
+        FfiConverterTypeFfiSettingsBackup.lower(`backup`),FfiConverterTypeFfiBackupOrigin.lower(`here`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Read a backup file's text.
+         */
+    @Throws(FfiBackupException::class) fun `settingsBackupParse`(`text`: kotlin.String): FfiSettingsBackup {
+            return FfiConverterTypeFfiSettingsBackup.lift(
+    uniffiRustCallWithError(FfiBackupException) { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_settings_backup_parse(
+    
+        FfiConverterString.lower(`text`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * What reading `backup` on a `here` does to the skill settings it has now
+         * (secrets left out). `own` are the settings that name something on the
+         * device itself, its calendars and task lists. See
+         * [`ari_core::settings_backup::skill_changes`].
+         */ fun `settingsBackupSkillChanges`(`backup`: FfiSettingsBackup, `current`: List<FfiSkillSettingValue>, `own`: List<FfiSkillSettingName>, `here`: FfiBackupOrigin): FfiSkillChanges {
+            return FfiConverterTypeFfiSkillChanges.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_settings_backup_skill_changes(
+    
+        FfiConverterTypeFfiSettingsBackup.lower(`backup`),FfiConverterSequenceTypeFfiSkillSettingValue.lower(`current`),FfiConverterSequenceTypeFfiSkillSettingName.lower(`own`),FfiConverterTypeFfiBackupOrigin.lower(`here`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A skill setting's id and key from its stored name
+         * (`assistant_config_<skill>_<key>`), or `None` for a name that isn't one.
+         */ fun `splitSkillSettingName`(`name`: kotlin.String): FfiSkillSettingName? {
+            return FfiConverterOptionalTypeFfiSkillSettingName.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_split_skill_setting_name(
+    
+        FfiConverterString.lower(`name`),_status)
 }
     )
     }
@@ -25472,6 +28004,35 @@ public object FfiConverterMapStringTypeFfiLocalizedDisplay: FfiConverterRustBuff
     UniffiLib.uniffi_ari_ffi_fn_func_wake_model_files(
     
         FfiConverterTypeFfiWakeWordModel.lower(`model`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Every recording in `dir`, newest first.
+         */ fun `listWakeSamples`(`dir`: kotlin.String): List<FfiWakeSampleSummary> {
+            return FfiConverterSequenceTypeFfiWakeSampleSummary.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_list_wake_samples(
+    
+        FfiConverterString.lower(`dir`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Write audio recorded elsewhere, the sensitivity tuner's session, as a
+         * recording made under `segment` in `dir`, with `marks` in milliseconds from
+         * its start. The WAV's path, or `None` for empty audio.
+         */
+    @Throws(FfiVoiceException::class) fun `saveWakeSample`(`dir`: kotlin.String, `pcm`: kotlin.ByteArray, `segment`: FfiWakeSampleSegment, `marks`: List<kotlin.Long>, `appVersion`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCallWithError(FfiVoiceException) { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_save_wake_sample(
+    
+        FfiConverterString.lower(`dir`),FfiConverterByteArray.lower(`pcm`),FfiConverterTypeFfiWakeSampleSegment.lower(`segment`),FfiConverterSequenceLong.lower(`marks`),FfiConverterString.lower(`appVersion`),_status)
 }
     )
     }

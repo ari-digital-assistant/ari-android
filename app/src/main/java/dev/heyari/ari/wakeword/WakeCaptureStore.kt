@@ -75,9 +75,7 @@ class WakeCaptureStore internal constructor(
     fun files(): List<File> =
         silentClips.files() + rejectedClips.files() + acceptedClips.files()
 
-    // Internal rather than private: ContributionCategory names these
-    // directories too, and one definition beats two that can drift apart.
-    internal companion object {
+    private companion object {
         const val DIR_NAME = "wake-captures"
         const val REJECTED_DIR_NAME = "wake-captures-rejected"
         const val ACCEPTED_DIR_NAME = "wake-captures-accepted"

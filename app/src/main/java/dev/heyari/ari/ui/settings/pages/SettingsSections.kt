@@ -51,8 +51,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.heyari.ari.R
 import dev.heyari.ari.audio.ClipStats
-import dev.heyari.ari.contrib.ContributionCategory
-import dev.heyari.ari.contrib.RecordingChoices
 import dev.heyari.ari.ui.theme.LocalAriSemanticColors
 import dev.heyari.ari.stt.ModelDownloadState
 import dev.heyari.ari.stt.RecognitionServiceOption
@@ -69,6 +67,8 @@ import dev.heyari.ari.ui.settings.WakeWordOption
 import dev.heyari.ari.wakeword.descriptionRes
 import dev.heyari.ari.wakeword.displayNameRes
 import java.util.Locale
+import uniffi.ari_ffi.FfiContribCategory
+import uniffi.ari_ffi.FfiRecordingChoices
 import uniffi.ari_ffi.FfiWakeSensitivity
 import uniffi.ari_ffi.FfiWakeWordModel
 import uniffi.ari_ffi.defaultWakeWordModel
@@ -430,7 +430,7 @@ internal fun CaptureStorageSection(
  */
 @Composable
 internal fun WhatToRecordSection(
-    keep: RecordingChoices,
+    keep: FfiRecordingChoices,
     onKeepWake: (Boolean) -> Unit,
     onKeepFalseTrigger: (Boolean) -> Unit,
     onKeepCommand: (Boolean) -> Unit,
@@ -477,8 +477,8 @@ internal fun WhatToRecordSection(
  */
 @Composable
 internal fun WhatToShareSection(
-    keep: RecordingChoices,
-    share: RecordingChoices,
+    keep: FfiRecordingChoices,
+    share: FfiRecordingChoices,
     onShareWake: (Boolean) -> Unit,
     onShareFalseTrigger: (Boolean) -> Unit,
     onShareCommand: (Boolean) -> Unit,
@@ -503,21 +503,21 @@ internal fun WhatToShareSection(
         ShareToggleRow(
             title = stringResource(R.string.settings_share_wake_title),
             checked = share.wake,
-            allowed = keep.covers(ContributionCategory.WAKE),
+            allowed = keep.covers(FfiContribCategory.WAKE),
             blockedMessage = blocked,
             onCheckedChange = onShareWake,
         )
         ShareToggleRow(
             title = stringResource(R.string.settings_share_false_trigger_title),
             checked = share.falseTrigger,
-            allowed = keep.covers(ContributionCategory.FALSE_TRIGGER),
+            allowed = keep.covers(FfiContribCategory.FALSE_TRIGGER),
             blockedMessage = blocked,
             onCheckedChange = onShareFalseTrigger,
         )
         ShareToggleRow(
             title = stringResource(R.string.settings_share_command_title),
             checked = share.command,
-            allowed = keep.covers(ContributionCategory.COMMAND),
+            allowed = keep.covers(FfiContribCategory.COMMAND),
             blockedMessage = blocked,
             onCheckedChange = onShareCommand,
         )

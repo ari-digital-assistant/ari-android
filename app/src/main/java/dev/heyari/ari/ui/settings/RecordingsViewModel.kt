@@ -6,8 +6,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.heyari.ari.audio.ClipStats
 import dev.heyari.ari.contrib.ContributionUploader
-import dev.heyari.ari.contrib.DeleteOutcome
-import dev.heyari.ari.contrib.RecordingChoices
 import dev.heyari.ari.data.SettingsRepository
 import dev.heyari.ari.stt.UtteranceCaptureStore
 import dev.heyari.ari.wakeword.WakeCaptureStore
@@ -18,13 +16,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import uniffi.ari_ffi.FfiDeleteOutcome
+import uniffi.ari_ffi.FfiRecordingChoices
 import javax.inject.Inject
 
 data class RecordingsState(
     /** Which categories are being written to disk. */
-    val keep: RecordingChoices = RecordingChoices(),
+    val keep: FfiRecordingChoices = FfiRecordingChoices(),
     /** Which of those the user has agreed to contribute. */
-    val share: RecordingChoices = RecordingChoices(),
+    val share: FfiRecordingChoices = FfiRecordingChoices(),
     val wakeCaptureStats: ClipStats = ClipStats(0, 0L),
     val utteranceCaptureStats: ClipStats = ClipStats(0, 0L),
     /** Null until the user first turns sharing on. */
@@ -33,7 +33,7 @@ data class RecordingsState(
     val hasSharedRecordings: Boolean = false,
     val deleting: Boolean = false,
     /** Set when a deletion finishes, cleared once the screen has shown it. */
-    val deleteOutcome: DeleteOutcome? = null,
+    val deleteOutcome: FfiDeleteOutcome? = null,
 )
 
 /**
@@ -63,7 +63,7 @@ class RecordingsViewModel @Inject constructor(
                 settingsRepository.keepFalseTriggerAudio,
                 settingsRepository.keepUtteranceAudio,
                 settingsRepository.keepEverythingAudio,
-                ::RecordingChoices,
+                ::FfiRecordingChoices,
             ).collect { keep ->
                 // Stats are re-read alongside the toggles because turning one
                 // on is the moment a user looks at how much is stored.
@@ -85,7 +85,7 @@ class RecordingsViewModel @Inject constructor(
                 settingsRepository.shareFalseTriggerAudio,
                 settingsRepository.shareUtteranceAudio,
                 settingsRepository.shareEverythingAudio,
-                ::RecordingChoices,
+                ::FfiRecordingChoices,
             ).collect { share -> _state.update { it.copy(share = share) } }
         }
 
@@ -122,21 +122,22 @@ class RecordingsViewModel @Inject constructor(
         if (!enabled) settingsRepository.setShareEverythingAudio(false)
     }
 
-    fun setShareWake(enabled: Boolean) = updateShare(enabled, RecordingChoices(wake = true)) {
+    fun setShareWake(enabled: Boolean) = updateShare(enabled, FfiRecordingChoices(wake = true)) {
         settingsRepository.setShareWakeAudio(enabled)
     }
 
     fun setShareFalseTrigger(enabled: Boolean) =
-        updateShare(enabled, RecordingChoices(falseTrigger = true)) {
+        updateShare(enabled, FfiRecordingChoices(falseTrigger = true)) {
             settingsRepository.setShareFalseTriggerAudio(enabled)
         }
 
-    fun setShareCommand(enabled: Boolean) = updateShare(enabled, RecordingChoices(command = true)) {
-        settingsRepository.setShareUtteranceAudio(enabled)
-    }
+    fun setShareCommand(enabled: Boolean) =
+        updateShare(enabled, FfiRecordingChoices(command = true)) {
+            settingsRepository.setShareUtteranceAudio(enabled)
+        }
 
     fun setShareEverything(enabled: Boolean) =
-        updateShare(enabled, RecordingChoices(everything = true)) {
+        updateShare(enabled, FfiRecordingChoices(everything = true)) {
             settingsRepository.setShareEverythingAudio(enabled)
         }
 
@@ -200,7 +201,7 @@ class RecordingsViewModel @Inject constructor(
 
     private fun updateShare(
         enabled: Boolean,
-        covers: RecordingChoices,
+        covers: FfiRecordingChoices,
         write: suspend () -> Unit,
     ) {
         viewModelScope.launch {

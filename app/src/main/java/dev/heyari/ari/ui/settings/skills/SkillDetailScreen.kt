@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
@@ -397,6 +398,17 @@ fun SkillDetailScreen(
     // here. Cleared either by `confirmPendingAssistantPrompt` (which
     // activates the assistant via the same path Settings uses) or
     // `dismissPendingAssistantPrompt` (which just clears the fields).
+    // An assistant installed before it had its key is offered the job as
+    // the user leaves, once it has one: the page closes after the answer.
+    val leave = { viewModel.leave(skillId, onBack) }
+    BackHandler(enabled = state.deferredAssistantPromptId == skillId, onBack = leave)
+    LaunchedEffect(state.leaveAfterAssistantPrompt, state.pendingAssistantPromptId) {
+        if (state.leaveAfterAssistantPrompt && state.pendingAssistantPromptId == null) {
+            viewModel.leftAfterAssistantPrompt()
+            onBack()
+        }
+    }
+
     if (state.pendingAssistantPromptId != null) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissPendingAssistantPrompt() },
@@ -463,7 +475,7 @@ fun SkillDetailScreen(
         topBar = {
             AriTopBar(
                 title = view.title,
-                onBack = onBack,
+                onBack = leave,
                 actions = {
                     // Reporting a listing is what stops a skill registry
                     // reading as an unmoderated app store. In the top bar
@@ -535,6 +547,7 @@ fun SkillDetailScreen(
                         onValueChange = { key, value, isSecret ->
                             viewModel.setSkillSetting(skillId, key, value, isSecret)
                         },
+                        onDraftChange = viewModel::noteSettingDraft,
                         querySkillSetting = { field, values ->
                             viewModel.querySkillSetting(skillId, field, values)
                         },
@@ -763,6 +776,7 @@ private fun SettingsSection(
     loading: Boolean,
     fields: List<FfiConfigField>,
     onValueChange: (key: String, value: String, isSecret: Boolean) -> Unit,
+    onDraftChange: (key: String, value: String) -> Unit,
     querySkillSetting: suspend (field: String, values: Map<String, String>) -> FfiSettingsQueryResult,
     settingsAction: suspend (action: String, values: Map<String, String>) -> FfiSettingsQueryResult,
 ) {
@@ -806,6 +820,7 @@ private fun SettingsSection(
                     onValueChange = onValueChange,
                     querySkillSetting = querySkillSetting,
                     settingsAction = settingsAction,
+                    onDraftChange = onDraftChange,
                 )
             }
         }

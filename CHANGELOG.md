@@ -37,6 +37,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Installing an assistant skill that can't answer until its API key is in no longer offers
+  it the assistant's job straight away. The offer comes as you leave its page, once the key
+  is there.
+- Delete all on the wake word samples page asks first.
+- The engine now decides whether an on-device model fits the phone's memory, and reads
+  and writes the settings backup file, so a computer's backup loads on the phone. Nothing
+  changes in what you see.
+- The engine now measures wake word samples as they're recorded and writes them, and
+  sends shared recordings to heyari.dev, so the computer records and shares the same way.
+  The take counter and the too-quiet warning now count in fixed 30 ms steps, and the
+  countdown runs on the audio rather than the clock. Nothing else changes in what you see.
+- Importing settings leaves a skill the file doesn't list as it is, and a computer's file
+  no longer replaces this phone's calendars and task lists (Reminder's list, for one) with
+  the computer's. A computer's file also leaves the settings only a phone has as they are,
+  such as the listening modes, the voice and Keep Everything, instead of putting them back
+  to their defaults.
 - A skill's lists are dropdowns, not rows of radio buttons: Music's default service,
   Reminder's "Save reminders to", Home Assistant's agent. Music's list shows only the music
   apps on the phone, and Spotify's settings show only when Spotify is installed.
@@ -55,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Wake word samples: the list shows a recording as soon as it's saved, and "Segments
+  recorded" counts only the ones saved, not one cancelled during the countdown.
+- Shared recordings that storage couldn't take for the moment are sent again later, not
+  skipped.
 - "What time does Tesco close" and "a che ora chiude il supermercato" go to the assistant
   instead of getting the time now, and "is the museum open on Sundays" or "is the shop
   open" no longer try to open an app: Open only acts when "open", "launch", "start" or

@@ -952,6 +952,9 @@
     <string name="wake_samples_stored">%1$d recordings</string>
     <string name="wake_samples_export">Export</string>
     <string name="wake_samples_clear">Delete all</string>
+    <string name="wake_samples_clear_title">Delete all samples?</string>
+    <string name="wake_samples_clear_body">The wake word samples recorded on this phone are deleted.</string>
+    <string name="wake_samples_clear_confirm">Delete</string>
     <string name="wake_samples_export_chooser">Export wake word samples</string>
     <plurals name="notif_false_wake_burst_text">
         <item quantity="one">It woke up once today with nobody talking to it. Tap to fix.</item>

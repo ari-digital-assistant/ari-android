@@ -14,6 +14,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.ari_ffi.FfiSweepOutcome
 import java.util.concurrent.TimeUnit
 
 /**
@@ -37,12 +38,12 @@ class ContributionWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         when (val outcome = uploader.sweep()) {
-            is SweepOutcome.Idle -> Result.success()
-            is SweepOutcome.Sent -> {
+            is FfiSweepOutcome.Idle -> Result.success()
+            is FfiSweepOutcome.Sent -> {
                 Log.i(TAG, "contributed ${outcome.clips} clip(s)")
                 Result.success()
             }
-            is SweepOutcome.Retry -> Result.retry()
+            is FfiSweepOutcome.Retry -> Result.retry()
         }
     }
 

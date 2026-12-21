@@ -30,8 +30,7 @@ class UtteranceCaptureStore @Inject constructor(
     /** Every captured clip and its sidecar, for the share sheet or a bug report. */
     fun files(): List<File> = clips.files()
 
-    // Internal rather than private: see WakeCaptureStore's companion.
-    internal companion object {
+    private companion object {
         const val DIR_NAME = "utterance-captures"
     }
 }

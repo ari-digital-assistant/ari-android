@@ -1,5 +1,8 @@
 package dev.heyari.ari.data
 
+import uniffi.ari_ffi.FfiSkillChanges
+import uniffi.ari_ffi.contribParseContributorCode
+import uniffi.ari_ffi.splitSkillSettingName
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -29,7 +32,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,10 +39,6 @@ import kotlin.reflect.KClass
 
 private const val ASSISTANT_CONFIG_PREFIX = "assistant_config_"
 private const val CONTRIBUTION_WATERMARK_PREFIX = "contrib_watermark_"
-
-/** What [SettingsRepository.contributorId] mints, and the only thing the bucket accepts. */
-private val CONTRIBUTOR_ID_FORMAT =
-    Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
 private val Context.dataStore by preferencesDataStore(name = "ari_settings")
 
@@ -528,8 +526,7 @@ class SettingsRepository @Inject constructor(
      * silent batch of uploads that never arrive.
      */
     suspend fun adoptContributorId(code: String): Boolean {
-        val id = code.trim().lowercase(Locale.ROOT)
-        if (!CONTRIBUTOR_ID_FORMAT.matches(id)) return false
+        val id = contribParseContributorCode(code) ?: return false
         context.dataStore.edit { prefs -> prefs[KEY_CONTRIBUTOR_ID] = id }
         return true
     }
@@ -679,14 +676,8 @@ class SettingsRepository @Inject constructor(
         return prefs.asMap().entries.mapNotNull { (dsKey, rawValue) ->
             val name = dsKey.name
             if (!name.startsWith(ASSISTANT_CONFIG_PREFIX) || rawValue !is String) return@mapNotNull null
-            val remainder = name.removePrefix(ASSISTANT_CONFIG_PREFIX)
-            val boundary = remainder.indexOf('_')
-            if (boundary <= 0 || boundary >= remainder.length - 1) return@mapNotNull null
-            AssistantConfigEntry(
-                skillId = remainder.substring(0, boundary),
-                key = remainder.substring(boundary + 1),
-                value = rawValue,
-            )
+            val split = splitSkillSettingName(name) ?: return@mapNotNull null
+            AssistantConfigEntry(skillId = split.skillId, key = split.key, value = rawValue)
         }
     }
 
@@ -709,13 +700,32 @@ class SettingsRepository @Inject constructor(
     /**
      * Replace every exported setting with [values]. One the file leaves out
      * goes back to its default, so this phone ends up set up like the one
-     * that wrote the file. A value of the wrong type, or a language this build
-     * doesn't have, is skipped.
+     * that wrote the file, unless [keepUnlisted]: a computer's file hasn't
+     * the settings only a phone has, and those stay as they are. A value of the wrong type, or a language this build
+     * doesn't have, is skipped. The skills' settings are [skills]' instead,
+     * which the engine works out from the file.
      */
-    suspend fun replaceExportedSettings(values: Map<String, Any>) {
+    suspend fun replaceExportedSettings(
+        values: Map<String, Any>,
+        skills: FfiSkillChanges,
+        keepUnlisted: Boolean,
+    ) {
+        val skillSetting = { name: String -> name.startsWith(ASSISTANT_CONFIG_PREFIX) }
         context.dataStore.edit { prefs ->
-            prefs.asMap().keys.filter { exportedType(it.name) != null }.forEach { prefs -= it }
+            // Back to the default unless the file has it, or [keepUnlisted]
+            // says what it leaves out is this phone's own.
+            prefs.asMap().keys
+                .filter { exportedType(it.name) != null && !skillSetting(it.name) }
+                .filter { !keepUnlisted || it.name in values }
+                .forEach { prefs -= it }
+            for (forget in skills.forget) {
+                prefs -= stringPreferencesKey("$ASSISTANT_CONFIG_PREFIX${forget.skillId}_${forget.key}")
+            }
+            for (set in skills.set) {
+                prefs[stringPreferencesKey("$ASSISTANT_CONFIG_PREFIX${set.skillId}_${set.key}")] = set.value
+            }
             for ((name, value) in values) {
+                if (skillSetting(name)) continue
                 if (exportedType(name)?.isInstance(value) != true) continue
                 if (name == KEY_ACTIVE_LOCALE.name && !SupportedLocales.isSupported(value as String)) continue
                 when (value) {

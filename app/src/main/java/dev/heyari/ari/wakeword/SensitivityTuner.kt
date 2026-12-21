@@ -21,12 +21,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
+import uniffi.ari_ffi.FfiSampleBackground
+import uniffi.ari_ffi.FfiSampleDistance
 import uniffi.ari_ffi.FfiSessionTake
 import uniffi.ari_ffi.FfiTakeKind
 import uniffi.ari_ffi.FfiTunedSession
 import uniffi.ari_ffi.FfiTuningProgress
 import uniffi.ari_ffi.FfiVoiceException
 import uniffi.ari_ffi.FfiWakeModelFiles
+import uniffi.ari_ffi.FfiWakeSampleSegment
 import uniffi.ari_ffi.FfiWakeWordModel
 import uniffi.ari_ffi.scoreTuningSession
 import uniffi.ari_ffi.tuningSchedule
@@ -201,15 +204,13 @@ class SensitivityTuner @Inject constructor(
         // the model failed to hear, which is the opposite of what they are.
         samples.save(
             pcm = pcm,
-            segment = WakeSampleSegment(
+            segment = FfiWakeSampleSegment(
                 setName = "session-$id",
                 phrase = "tuning",
                 room = "tuning",
-                distance = SampleDistance.NEAR,
-                background = SampleBackground.QUIET,
+                distance = FfiSampleDistance.NEAR,
+                background = FfiSampleBackground.QUIET,
             ),
-            timestampMs = System.currentTimeMillis(),
-            durationMs = pcm.size * 1000L / SAMPLE_RATE,
             marks = windows.filterIndexed { index, _ -> takes[index].kind == FfiTakeKind.PHRASE }
                 .map { it.last * 1000L / SAMPLE_RATE },
         )

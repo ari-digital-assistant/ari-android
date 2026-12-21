@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,6 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,19 +43,27 @@ import dev.heyari.ari.ui.settings.WakeSamplesUiState
 import dev.heyari.ari.ui.settings.WakeSamplesViewModel
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 import dev.heyari.ari.ui.theme.LocalAriSemanticColors
-import dev.heyari.ari.wakeword.SampleBackground
-import dev.heyari.ari.wakeword.SampleDistance
 import dev.heyari.ari.wakeword.WakeSampleRecorder
-import dev.heyari.ari.wakeword.WakeSampleSummary
 import java.util.Locale
+import uniffi.ari_ffi.FfiSampleBackground
+import uniffi.ari_ffi.FfiSampleDistance
+import uniffi.ari_ffi.FfiWakeSampleSummary
 
-/**
- * Below this share of audio at speaking level, a recording is too quiet to tell
- * anybody anything. Usable recordings have run 15-53%; a living room with the
- * television on and nobody talking came back at 1%.
- */
-private const val QUIET_PERCENT = 10
-private const val QUIET_WARNING_AFTER_MS = 20_000L
+private val FfiSampleDistance.labelRes: Int
+    get() = when (this) {
+        FfiSampleDistance.NEAR -> R.string.wake_samples_distance_near
+        FfiSampleDistance.MID -> R.string.wake_samples_distance_mid
+        FfiSampleDistance.ACROSS_ROOM -> R.string.wake_samples_distance_across
+    }
+
+private val FfiSampleBackground.labelRes: Int
+    get() = when (this) {
+        FfiSampleBackground.QUIET -> R.string.wake_samples_background_quiet
+        FfiSampleBackground.TELEVISION -> R.string.wake_samples_background_tv
+        FfiSampleBackground.KITCHEN -> R.string.wake_samples_background_kitchen
+        FfiSampleBackground.CONVERSATION -> R.string.wake_samples_background_conversation
+        FfiSampleBackground.MUSIC -> R.string.wake_samples_background_music
+    }
 
 /**
  * Records wake-phrase audio for the retrain evaluation set.
@@ -71,6 +83,31 @@ fun WakeSamplesPage(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val exportChooserTitle = stringResource(R.string.wake_samples_export_chooser)
+    var confirmClear by remember { mutableStateOf(false) }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.wake_samples_clear_title)) },
+            text = { Text(stringResource(R.string.wake_samples_clear_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmClear = false
+                    viewModel.clear()
+                }) {
+                    Text(
+                        text = stringResource(R.string.wake_samples_clear_confirm),
+                        color = LocalAriSemanticColors.current.danger,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) {
+                    Text(stringResource(R.string.wake_samples_cancel))
+                }
+            },
+        )
+    }
 
     SettingsScaffold(
         title = stringResource(R.string.wake_samples_title),
@@ -137,7 +174,7 @@ fun WakeSamplesPage(
                             Text(stringResource(R.string.wake_samples_export))
                         }
                         TextButton(
-                            onClick = viewModel::clear,
+                            onClick = { confirmClear = true },
                             enabled = !state.isBusy,
                         ) {
                             Text(
@@ -227,8 +264,8 @@ private fun SetHeader(
 private fun ConditionsSection(
     state: WakeSamplesUiState,
     onRoom: (String) -> Unit,
-    onDistance: (SampleDistance) -> Unit,
-    onBackground: (SampleBackground) -> Unit,
+    onDistance: (FfiSampleDistance) -> Unit,
+    onBackground: (FfiSampleBackground) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
@@ -258,7 +295,7 @@ private fun ConditionsSection(
             style = MaterialTheme.typography.titleSmall,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SampleDistance.entries.forEach { option ->
+            FfiSampleDistance.entries.forEach { option ->
                 FilterChip(
                     selected = state.distance == option,
                     onClick = { onDistance(option) },
@@ -274,7 +311,7 @@ private fun ConditionsSection(
             style = MaterialTheme.typography.titleSmall,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SampleBackground.entries.forEach { option ->
+            FfiSampleBackground.entries.forEach { option ->
                 FilterChip(
                     selected = state.background == option,
                     onClick = { onBackground(option) },
@@ -350,11 +387,7 @@ private fun RecorderSection(
                     text = stringResource(R.string.wake_samples_loudness, recorder.loudPercent),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                // Held back for the first stretch: a recording is all quiet
-                // until somebody speaks, and warning about that is just noise.
-                if (recorder.elapsedMs > QUIET_WARNING_AFTER_MS &&
-                    recorder.loudPercent < QUIET_PERCENT
-                ) {
+                if (recorder.tooQuiet) {
                     Text(
                         text = stringResource(R.string.wake_samples_too_quiet),
                         style = MaterialTheme.typography.bodyMedium,
@@ -405,7 +438,7 @@ private fun RecorderSection(
  * which rooms and distances are still missing.
  */
 @Composable
-private fun RecordedRow(segment: WakeSampleSummary) {
+private fun RecordedRow(segment: FfiWakeSampleSummary) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
