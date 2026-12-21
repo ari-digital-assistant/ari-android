@@ -186,8 +186,13 @@ class SkillsViewModel @Inject constructor(
         }
     }
 
-    fun checkForUpdates() {
-        _state.update { it.copy(checking = true, errorMessage = null) }
+    /**
+     * [quiet] keeps a failed check off the screen. The detail page checks on
+     * open only to decide whether to show Update, so being offline there
+     * shouldn't greet the user with an error about something they didn't ask for.
+     */
+    fun checkForUpdates(quiet: Boolean = false) {
+        _state.update { if (quiet) it.copy(checking = true) else it.copy(checking = true, errorMessage = null) }
         viewModelScope.launch {
             val result = runCatching {
                 withContext(Dispatchers.IO) { skillRegistry.checkForUpdates() }
@@ -213,7 +218,7 @@ class SkillsViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             checking = false,
-                            errorMessage = friendlyError(e),
+                            errorMessage = if (quiet) it.errorMessage else friendlyError(e),
                             lastCheckOk = false,
                         )
                     }

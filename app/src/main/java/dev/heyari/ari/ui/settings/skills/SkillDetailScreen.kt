@@ -156,9 +156,9 @@ fun SkillDetailScreen(
         // NavHost), so its state.updates list starts empty even if the
         // Skills tab fetched one. Refresh on land so the Update button
         // shows up correctly without the user having to bounce out and
-        // back.
+        // back. Quiet, so opening a skill offline doesn't raise an error.
         if (source == "installed" && state.updates.isEmpty()) {
-            viewModel.checkForUpdates()
+            viewModel.checkForUpdates(quiet = true)
         }
     }
     val isInstalledLocally = state.installed.any { it.id == skillId } ||
