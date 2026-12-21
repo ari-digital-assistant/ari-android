@@ -23744,6 +23744,13 @@ sealed class FfiRegistryException(message: String): kotlin.Exception(message) {
      */
         class Integrity(message: String) : FfiRegistryException(message)
         
+    /**
+     * The skill's `engine` range doesn't include this engine, so it wasn't
+     * downloaded. The UI should say a newer Ari is needed, not blame the
+     * connection or the skill.
+     */
+        class UnsupportedEngine(message: String) : FfiRegistryException(message)
+        
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<FfiRegistryException> {
         override fun lift(error_buf: RustBuffer.ByValue): FfiRegistryException = FfiConverterTypeFfiRegistryError.lift(error_buf)
@@ -23768,6 +23775,7 @@ public object FfiConverterTypeFfiRegistryError : FfiConverterRustBuffer<FfiRegis
             9 -> FfiRegistryException.BadStatus(FfiConverterString.read(buf))
             10 -> FfiRegistryException.TooLarge(FfiConverterString.read(buf))
             11 -> FfiRegistryException.Integrity(FfiConverterString.read(buf))
+            12 -> FfiRegistryException.UnsupportedEngine(FfiConverterString.read(buf))
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
         
@@ -23821,6 +23829,10 @@ public object FfiConverterTypeFfiRegistryError : FfiConverterRustBuffer<FfiRegis
             }
             is FfiRegistryException.Integrity -> {
                 buf.putInt(11)
+                Unit
+            }
+            is FfiRegistryException.UnsupportedEngine -> {
+                buf.putInt(12)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

@@ -75,6 +75,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recorded" counts only the ones saved, not one cancelled during the countdown.
 - Shared recordings that storage couldn't take for the moment are sent again later, not
   skipped.
+- A skill that needs a newer Ari is no longer offered as an update or in Browse, and
+  installing one says "This skill needs a newer version of Ari." On 0.3.0, Music 0.3
+  failed every update, and once uninstalled it couldn't be installed again
+  ([#59](https://github.com/ari-digital-assistant/ari-android/issues/59)).
+- A skill's page shows a failed install, update or load in a snackbar. It was a line at
+  the foot of the page, below the description and screenshots, so a failed install
+  looked like nothing happening
+  ([#59](https://github.com/ari-digital-assistant/ari-android/issues/59)).
 - "What time does Tesco close" and "a che ora chiude il supermercato" go to the assistant
   instead of getting the time now, and "is the museum open on Sundays" or "is the shop
   open" no longer try to open an app: Open only acts when "open", "launch", "start" or

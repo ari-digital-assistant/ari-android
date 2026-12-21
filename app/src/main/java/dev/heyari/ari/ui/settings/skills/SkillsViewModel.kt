@@ -752,6 +752,11 @@ class SkillsViewModel @Inject constructor(
         _state.update { it.copy(detailSettings = emptyList(), detailSettingsLoading = false) }
     }
 
+    /** The detail screen has shown the error, so it isn't shown again. */
+    fun clearError() {
+        _state.update { it.copy(errorMessage = null) }
+    }
+
     private fun friendlyError(t: Throwable): SkillErrorMessage {
         // Log the full exception (class + message + cause chain) before
         // mapping to the user-facing message. The friendly version
@@ -779,6 +784,8 @@ class SkillsViewModel @Inject constructor(
             is FfiRegistryException.ManifestUnavailable ->
                 SkillErrorMessage(R.string.skills_error_manifest_unavailable)
             is FfiRegistryException.TrustKey -> SkillErrorMessage(R.string.skills_error_trust_key)
+            is FfiRegistryException.UnsupportedEngine ->
+                SkillErrorMessage(R.string.skills_error_unsupported_engine)
             else -> SkillErrorMessage(R.string.skills_error_generic)
         }
     }

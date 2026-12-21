@@ -145,6 +145,7 @@
     <string name="skills_error_manifest">Couldn\'t read the skill manifest.</string>
     <string name="skills_error_manifest_unavailable">The registry has no preview for that skill yet.</string>
     <string name="skills_error_trust_key">Signing key error — reinstall Ari.</string>
+    <string name="skills_error_unsupported_engine">This skill needs a newer version of Ari.</string>
     <string name="skills_error_store">Local skill store error: %1$s</string>
     <string name="skills_error_generic">Something went wrong.</string>
 

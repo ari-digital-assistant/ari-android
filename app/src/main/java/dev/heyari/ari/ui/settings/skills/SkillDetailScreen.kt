@@ -42,6 +42,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -215,6 +218,23 @@ fun SkillDetailScreen(
         state.updates.firstOrNull { it.id == skillId }
     }
     val busy = skillId in state.installingIds
+
+    // A failed install, update or load shows as a snackbar. At the foot of
+    // the page it sat below the description and screenshots, out of sight of
+    // the Install button, so a failed install looked like nothing happening
+    // (ari-android#59).
+    val snackbarHostState = remember { SnackbarHostState() }
+    val errorText = state.errorMessage?.let { skillErrorText(it) }
+    LaunchedEffect(errorText) {
+        if (errorText != null) {
+            snackbarHostState.showSnackbar(
+                message = errorText,
+                withDismissAction = true,
+                duration = SnackbarDuration.Long,
+            )
+            viewModel.clearError()
+        }
+    }
 
     // Skill-install-time permission request, driven by
     // [CAPABILITY_PERMISSIONS]. A skill's declared capabilities are asked
@@ -509,6 +529,7 @@ fun SkillDetailScreen(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -587,14 +608,6 @@ fun SkillDetailScreen(
                         Markdown(content = view.body.trim())
                     }
                 }
-            }
-
-            state.errorMessage?.let { err ->
-                Text(
-                    text = skillErrorText(err),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
             }
 
             Spacer(Modifier.height(8.dp))

@@ -151,6 +151,7 @@
     <string name="skills_error_manifest">Impossibile leggere il manifest della skill.</string>
     <string name="skills_error_manifest_unavailable">Il registro non ha ancora un\'anteprima per questa skill.</string>
     <string name="skills_error_trust_key">Errore con la chiave di firma. Reinstalla Ari.</string>
+    <string name="skills_error_unsupported_engine">Questa skill richiede una versione più recente di Ari.</string>
     <string name="skills_error_store">Errore nell\'archivio locale delle skill: %1$s</string>
     <string name="skills_error_generic">Si è verificato un problema.</string>
 
