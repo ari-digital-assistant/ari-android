@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Added
 
 - Settings, Devices: pair this phone with Ari on a computer by scanning the QR code in the

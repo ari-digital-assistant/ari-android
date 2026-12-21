@@ -959,16 +959,16 @@
     <string name="whats_new_dismiss">Ho capito</string>
     <string name="whats_new_changelog">Tutte le modifiche</string>
     <string name="whats_new_skill_updates">Alcune novità arrivano come aggiornamenti delle skill. Installali dal banner nella schermata principale quando compare.</string>
-    <string name="whats_new_0_3_0_gesture_title">Scorri per parlare</string>
-    <string name="whats_new_0_3_0_gesture_body">Se Ari è l\'assistente predefinito, scorri verso l\'alto da un angolo in basso e Ari si apre già in ascolto, come gli altri assistenti.</string>
-    <string name="whats_new_0_3_0_interrupt_title">Interrompere Ari</string>
-    <string name="whats_new_0_3_0_interrupt_body">In una conversazione “parliamo” con “Lasciami interrompere mentre Ari parla” attivo, Ari non scambia più la propria voce per la tua. La risposta resta sullo schermo mentre Ari parla, e il segnale suona quando tocca a te.</string>
-    <string name="whats_new_0_3_0_hearing_title">Meno richieste fraintese</string>
-    <string name="whats_new_0_3_0_hearing_body">In inglese, quando il riconoscimento sul dispositivo capisce male una richiesta, Ari prova la sua seconda ipotesi prima di passarla all\'assistente. Anche il pulsante di una scheda detto a voce funziona quando Ari sente “cancelled” invece di “cancel”.</string>
-    <string name="whats_new_0_3_0_engine_title">Voce ricostruita</string>
-    <string name="whats_new_0_3_0_engine_body">La parola di attivazione, il riconoscimento vocale e le conversazioni ora funzionano nel motore di Ari, pronti per le versioni desktop. Non dovrebbe cambiare nulla. Se qualcosa nel parlare con Ari è diverso, segnalacelo con il pulsante segnalazioni.</string>
-    <string name="whats_new_0_3_0_more_title">Altre modifiche</string>
-    <string name="whats_new_0_3_0_more_body">La calibrazione della sensibilità tiene lo schermo acceso, emette un segnale quando è il momento di parlare e vale subito. La configurazione iniziale scarica il modello vocale quando prosegui. Whisper sul tuo server funziona anche con un indirizzo http://.</string>
+    <string name="whats_new_0_4_0_pair_title">Abbina il computer</string>
+    <string name="whats_new_0_4_0_pair_body">Abbina questo telefono ad Ari su un computer: in Impostazioni, Dispositivi, inquadra il codice QR nelle impostazioni di Ari sul computer, oppure digita il suo codice di 8 cifre. Si trovano sulla tua rete Wi-Fi, o via Bluetooth quando non sono sulla stessa rete.</string>
+    <string name="whats_new_0_4_0_one_answer_title">Una risposta, non due</string>
+    <string name="whats_new_0_4_0_one_answer_body">Quando il telefono e un computer abbinato sentono entrambi “Hey Ari”, risponde uno solo: quello che stai usando, altrimenti quello che ti ha sentito meglio.</string>
+    <string name="whats_new_0_4_0_handoff_title">Continua altrove</string>
+    <string name="whats_new_0_4_0_handoff_body">Di\' “continua sul mio portatile” e la conversazione passa a quel dispositivo, che riprende da dove eri rimasto. Una conversazione passata al telefono si aggiunge in fondo alla chat.</string>
+    <string name="whats_new_0_4_0_standby_title">Sveglie che ti seguono</string>
+    <string name="whats_new_0_4_0_standby_body">Sveglie e timer impostati su un computer abbinato suonano sul telefono quando il computer va in sospensione, perde il contatto o sei lontano da lui. Un timer che passa al telefono diventa suo, quindi “annulla il timer della pasta” funziona lì.</string>
+    <string name="whats_new_0_4_0_more_title">Altre modifiche</string>
+    <string name="whats_new_0_4_0_more_body">Le impostazioni delle skill usano menu a tendina, e la pagina di una skill installata si apre su di esse. Le skill mostrano il loro vero nome. “A che ora chiude il supermercato” va all\'assistente, ruotare il telefono non chiude più la conversazione, e una skill che questo Ari non può eseguire non viene più proposta.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">Nome di questo telefono</string>

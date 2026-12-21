@@ -972,16 +972,16 @@
     <string name="whats_new_dismiss">Got it</string>
     <string name="whats_new_changelog">Full changelog</string>
     <string name="whats_new_skill_updates">Some of this comes as skill updates. Install them from the banner on the home screen when it appears.</string>
-    <string name="whats_new_0_3_0_gesture_title">Swipe to talk</string>
-    <string name="whats_new_0_3_0_gesture_body">With Ari as your default assistant, swipe up from a bottom corner and Ari opens already listening, as other assistants do.</string>
-    <string name="whats_new_0_3_0_interrupt_title">Interrupting Ari</string>
-    <string name="whats_new_0_3_0_interrupt_body">In a “let\'s talk” conversation with “Let me interrupt while Ari is speaking” on, Ari no longer mistakes its own voice for yours. Its answer stays on screen while it speaks, and the chime plays when it\'s your turn.</string>
-    <string name="whats_new_0_3_0_hearing_title">Fewer misheard requests</string>
-    <string name="whats_new_0_3_0_hearing_body">When on-device recognition mishears a request, Ari tries its second guess before handing it to the assistant, so “reminded me to buy milk” still sets a reminder. A card\'s button said out loud works even when Ari hears “cancel” as “cancelled”.</string>
-    <string name="whats_new_0_3_0_engine_title">Voice, rebuilt</string>
-    <string name="whats_new_0_3_0_engine_body">The wake word, speech recognition and conversations now run in Ari\'s engine, ready for desktop versions. Nothing should feel different. If anything about talking to Ari does, please tell us with the bug button.</string>
-    <string name="whats_new_0_3_0_more_title">Smaller changes</string>
-    <string name="whats_new_0_3_0_more_body">Sensitivity tuning keeps the screen on, beeps when it\'s time to speak, and takes effect straight away. Setup downloads the speech model when you continue. Self-hosted Whisper works at a plain http:// address.</string>
+    <string name="whats_new_0_4_0_pair_title">Pair with your computer</string>
+    <string name="whats_new_0_4_0_pair_body">Pair this phone with Ari on a computer: in Settings, Devices, scan the QR code from Ari\'s settings on the computer, or type its 8-digit code. They find each other on your Wi-Fi, or over Bluetooth when they aren\'t on the same network.</string>
+    <string name="whats_new_0_4_0_one_answer_title">One answer, not two</string>
+    <string name="whats_new_0_4_0_one_answer_body">When the phone and a paired computer both hear “Hey Ari”, only one answers: the one you\'re using, or else the one that heard you best.</string>
+    <string name="whats_new_0_4_0_handoff_title">Carry on elsewhere</string>
+    <string name="whats_new_0_4_0_handoff_body">Say “continue this on my laptop” and the conversation moves to that device, which carries on from where you were. A conversation handed to the phone joins the end of the chat.</string>
+    <string name="whats_new_0_4_0_standby_title">Alarms that follow you</string>
+    <string name="whats_new_0_4_0_standby_body">Alarms and timers set on a paired computer ring on the phone when the computer goes to sleep, loses touch, or you\'re away from it. A timer that moves to the phone becomes the phone\'s own, so “cancel the pasta timer” works there.</string>
+    <string name="whats_new_0_4_0_more_title">Smaller changes</string>
+    <string name="whats_new_0_4_0_more_body">Skill settings use dropdowns, and an installed skill\'s page opens on them. Skills show their proper names. “What time does Tesco close” goes to the assistant, turning the phone sideways no longer ends a conversation, and a skill this Ari can\'t run is no longer offered.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">This phone\'s name</string>

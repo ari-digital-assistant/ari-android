@@ -35,8 +35,8 @@ android {
         // moved. Unrelated to versionName, which is the string users see —
         // five test uploads in a week is 1..5 against a versionName that
         // never budges.
-        versionCode = 10
-        versionName = "0.3.0"
+        versionCode = 11
+        versionName = "0.4.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
