@@ -84,10 +84,13 @@ fun SkillsScreen(
     var selectedTab by rememberSaveable { mutableIntStateOf(if (initialTypeFilter != null) 1 else 0) }
     var typeFilter by rememberSaveable { mutableStateOf(initialTypeFilter) }
 
-    // Auto-refresh each tab when it becomes visible, per wtf.md.
+    // Auto-refresh each tab when it becomes visible, per wtf.md. The update
+    // check is quiet: offline, an error card for a check nobody asked for is
+    // noise, and the refresh button still reports one. Browse keeps its error,
+    // since without it an empty list would look like no skills.
     LaunchedEffect(selectedTab) {
         when (selectedTab) {
-            0 -> viewModel.checkForUpdates()
+            0 -> viewModel.checkForUpdates(quiet = true)
             1 -> viewModel.browse()
         }
     }

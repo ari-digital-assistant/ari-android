@@ -138,7 +138,9 @@ fun SkillDetailScreen(
     // — only fire the "just installed from browse" signal on a real
     // not-installed → installed transition, never for skills the user
     // tapped in via Installed tab in the first place.
-    val wasInstalledOnEntry = remember(skillId) {
+    // Keyed on installedLoaded too: read before the installed list loads,
+    // every installed skill would count as freshly installed.
+    val wasInstalledOnEntry = remember(skillId, state.installedLoaded) {
         state.installed.any { it.id == skillId } ||
             state.browse.firstOrNull { it.id == skillId }?.installed == true
     }
@@ -181,7 +183,11 @@ fun SkillDetailScreen(
     // Pick the right source for the rich manifest: local SKILL.md for
     // installed skills, registry preview sidecar for browse-only. Both
     // land in state.detailManifest, so the render path doesn't care.
-    LaunchedEffect(skillId, isInstalledLocally) {
+    // Wait for the installed list: before it loads, an installed skill looks
+    // uninstalled, and fetching its registry preview raised a network error
+    // on every installed skill's page when offline.
+    LaunchedEffect(skillId, isInstalledLocally, state.installedLoaded) {
+        if (!state.installedLoaded) return@LaunchedEffect
         if (isInstalledLocally) {
             viewModel.loadInstalledManifest(skillId)
             viewModel.loadSkillSettings(skillId)

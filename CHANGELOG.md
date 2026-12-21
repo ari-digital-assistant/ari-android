@@ -81,8 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#59](https://github.com/ari-digital-assistant/ari-android/issues/59)).
 - A skill's page shows a failed install, update or load in a snackbar. It was a line at
   the foot of the page, below the description and screenshots, so a failed install
-  looked like nothing happening. Opening an installed skill's page offline no longer
-  shows an error from its update check
+  looked like nothing happening. Offline, the Installed tab and an installed skill's
+  page no longer show an error for checks they run on their own
   ([#59](https://github.com/ari-digital-assistant/ari-android/issues/59)).
 - "What time does Tesco close" and "a che ora chiude il supermercato" go to the assistant
   instead of getting the time now, and "is the museum open on Sundays" or "is the shop

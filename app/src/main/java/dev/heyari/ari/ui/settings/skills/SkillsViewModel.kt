@@ -182,7 +182,7 @@ class SkillsViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             val installed = withContext(Dispatchers.IO) { skillRegistry.listInstalled() }
-            _state.update { it.copy(installed = installed) }
+            _state.update { it.copy(installed = installed, installedLoaded = true) }
         }
     }
 
@@ -813,6 +813,11 @@ data class InstalledDisplay(val name: String, val description: String)
 
 data class SkillsScreenState(
     val installed: List<FfiInstalledSkill> = emptyList(),
+    /**
+     * Whether [installed] has been read yet. Until it has, an installed skill
+     * looks uninstalled, and the detail page mustn't act on that.
+     */
+    val installedLoaded: Boolean = false,
     /** By skill id; a skill whose manifest couldn't be read has none. */
     val installedDisplays: Map<String, InstalledDisplay> = emptyMap(),
     val updates: List<FfiSkillUpdate> = emptyList(),
