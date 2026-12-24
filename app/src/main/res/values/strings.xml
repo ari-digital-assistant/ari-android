@@ -361,6 +361,17 @@
     <string name="mic_disclosure_continue">Continue</string>
     <string name="mic_disclosure_not_now">Not now</string>
 
+    <!-- Prominent disclosure shown before Android's location prompts on the
+         Places page. Play requires the first sentence of the body in this
+         form: it has to say "location", "even when the app is closed or not in
+         use", and name every feature that uses location in the background. -->
+    <string name="location_disclosure_title">Ari uses your location for Places</string>
+    <string name="location_disclosure_background">Ari collects location data to enable listening at your places even when the app is closed or not in use.</string>
+    <string name="location_disclosure_use">It tells Ari when you arrive at a place you\'ve added and when you leave. The places you add stay on this device.</string>
+    <string name="location_disclosure_next">Android will ask for location next.</string>
+    <string name="location_disclosure_continue">Continue</string>
+    <string name="location_disclosure_not_now">Not now</string>
+
     <!-- Permissions section (used by onboarding + settings) -->
     <string name="permission_microphone_label">Microphone</string>
     <string name="permission_microphone_description">Required for wake word and speech input</string>
@@ -585,7 +596,7 @@
     <string name="settings_listening_places_blurb">Ari listens whenever you\'re at any of these places. Add as many as you like.</string>
     <string name="settings_listening_places_empty">No places yet.</string>
     <string name="settings_listening_places_no_play_services">Google Play Services isn\'t available on this device, so place-based listening can\'t work — it relies on Play Services geofencing.</string>
-    <string name="settings_listening_places_need_fine_location">Places need precise location to tell whether you\'ve arrived. Ari only uses this to check against the places you add — never for anything else.</string>
+    <string name="settings_listening_places_need_fine_location">Places need precise location to tell whether you\'ve arrived.</string>
     <string name="settings_listening_places_need_background_location">Places also need to check your location in the background — Android calls this \"%1$s\". Tap below, then choose it on the next screen.</string>
     <!-- Same thing on Android 10, which has no API to ask what it calls the option. -->
     <string name="settings_listening_places_need_background_location_unnamed">Places also need to check your location in the background. Tap below, then choose the option that allows location all the time.</string>

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - About has a link to Ari's privacy policy.
+- Places explains how Ari uses your location, in a pop-up before Android asks for it. The
+  page no longer says location is never used for anything else, as weather uses it too.
 
 ### Changed
 

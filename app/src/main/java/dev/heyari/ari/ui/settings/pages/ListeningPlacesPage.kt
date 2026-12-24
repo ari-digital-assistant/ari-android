@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heyari.ari.R
 import dev.heyari.ari.listening.ListeningPlace
 import dev.heyari.ari.listening.PlaceFenceSource
+import dev.heyari.ari.ui.components.LocationDisclosureDialog
 import dev.heyari.ari.ui.settings.SettingsViewModel
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 import org.ramani.compose.CameraPosition
@@ -117,6 +118,19 @@ fun ListeningPlacesPage(
         viewModel.refreshPermissions()
     }
 
+    // The request waiting on the location disclosure; null when it isn't up.
+    var pendingRequest by remember { mutableStateOf<(() -> Unit)?>(null) }
+    pendingRequest?.let { request ->
+        LocationDisclosureDialog(
+            onDismiss = { pendingRequest = null },
+            onContinue = {
+                pendingRequest = null
+                askedAt = SystemClock.elapsedRealtime()
+                request()
+            },
+        )
+    }
+
     SettingsScaffold(
         title = stringResource(R.string.settings_listening_places_title),
         onBack = onBack,
@@ -142,13 +156,14 @@ fun ListeningPlacesPage(
                     body = stringResource(R.string.settings_listening_places_need_fine_location),
                     buttonLabel = stringResource(R.string.action_grant),
                     onClick = {
-                        askedAt = SystemClock.elapsedRealtime()
-                        fineLocationLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION,
-                            ),
-                        )
+                        pendingRequest = {
+                            fineLocationLauncher.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                                ),
+                            )
+                        }
                     },
                 )
             } else if (!state.hasBackgroundLocation) {
@@ -164,8 +179,9 @@ fun ListeningPlacesPage(
                     },
                     buttonLabel = stringResource(R.string.action_open_settings),
                     onClick = {
-                        askedAt = SystemClock.elapsedRealtime()
-                        backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        pendingRequest = {
+                            backgroundLocationLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                        }
                     },
                 )
             }
