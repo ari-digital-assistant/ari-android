@@ -1,0 +1,5 @@
+The first public release of Ari, an open-source assistant.
+• Say "Hey Ari", even with the phone locked, or type
+• Skills for timers, alarms, reminders, weather, music, directions and hands-free texts, with more to add, such as Home Assistant
+• Bigger questions go to an assistant you choose: a model on your phone, or ChatGPT, Claude or Gemini
+• Choose when Ari listens: always, on a schedule, at your places, or never

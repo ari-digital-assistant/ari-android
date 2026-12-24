@@ -124,7 +124,26 @@ There are two flavours. `play` is the one for Google Play and GitHub releases.
 `fdroid` is for F-Droid, which doesn't accept Google Play Services: it finds
 your places with Android's own location, and tells you before the first skill
 that skills don't come from F-Droid. The flavour goes in the task name, as in
-`assembleFdroidDebug` or `bundlePlayRelease`. Each has these build types:
+`assembleFdroidDebug` or `bundlePlayRelease`.
+
+F-Droid also builds the engine from the `ari-engine` submodule in this repo,
+which records the exact engine commit each release was made with. Your own
+builds use the sibling checkout, so leave the submodule empty. Before tagging a
+release, tag `ari-engine` too and move the submodule to that tag:
+
+```bash
+git submodule update --init ari-engine
+git -C ari-engine fetch --tags
+git -C ari-engine checkout v1.0.0
+git add ari-engine
+```
+
+F-Droid's store page comes from `fastlane/metadata/android/`. F-Droid builds one
+APK for each ABI and puts a digit after the version code: 1 for `arm64-v8a`, 2
+for `x86_64`. Each release needs a file in `changelogs/` for both, so version
+code 13 has `131.txt` and `132.txt`, 500 characters at most.
+
+Each flavour has these build types:
 
 | Variant | Signed with | Minified | Testing features |
 |---|---|---|---|
