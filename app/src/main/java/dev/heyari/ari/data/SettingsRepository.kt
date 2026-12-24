@@ -842,6 +842,17 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** Whether the user has agreed, in the F-Droid build, to skills F-Droid hasn't checked. */
+    val skillNoticeAgreed: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_SKILL_NOTICE_AGREED] ?: false
+    }.distinctUntilChanged()
+
+    suspend fun setSkillNoticeAgreed() {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_SKILL_NOTICE_AGREED] = true
+        }
+    }
+
     /** The versionCode whose release notes this install has shown or skipped, or 0. */
     val whatsNewSeenVersion: Flow<Long> = context.dataStore.data.map { prefs ->
         prefs[KEY_WHATS_NEW_SEEN_VERSION] ?: 0L
@@ -1063,6 +1074,7 @@ class SettingsRepository @Inject constructor(
         private val KEY_REMEMBERED_FACTS = stringPreferencesKey("remembered_facts")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         private val KEY_EXACT_ALARMS_DECLINED = booleanPreferencesKey("exact_alarms_declined")
+        private val KEY_SKILL_NOTICE_AGREED = booleanPreferencesKey("skill_notice_agreed")
         private val KEY_WHATS_NEW_SEEN_VERSION = longPreferencesKey("whats_new_seen_version")
         private val KEY_INSTALL_ID = stringPreferencesKey("install_id")
         private val KEY_FILED_REPORTS = stringPreferencesKey("filed_bug_reports")

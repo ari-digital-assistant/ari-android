@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Android 11+ hides installed packages unless they are declared here. Ari
+      asks for exactly one, and only to answer a yes/no question: is Play
+      Services on this device GrapheneOS's sandboxed build? That decides
+      whether place fences are worth registering twice over, and whether the
+      choice is worth putting in front of the user at all. Nothing is read
+      from the package and nothing is launched.
+    -->
+    <queries>
+        <package android:name="app.grapheneos.gmscompat" />
+        <package android:name="com.google.android.gms" />
+    </queries>
+</manifest>

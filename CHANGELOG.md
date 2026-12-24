@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+### Added
+
+- A version of Ari for F-Droid, without Google Play Services. It finds your places with
+  Android's own location, and tells you before your first skill that skills don't come from
+  F-Droid. The Google Play version works as before.
+
 ## [1.0.0] - 2026-12-24
 
 The first public release.

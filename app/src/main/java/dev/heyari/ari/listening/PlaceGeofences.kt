@@ -18,12 +18,6 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.GoogleApiAvailability
-import com.google.android.gms.location.Geofence
-import com.google.android.gms.location.GeofencingEvent
-import com.google.android.gms.location.GeofencingRequest
-import com.google.android.gms.location.LocationServices
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +41,7 @@ import javax.inject.Singleton
 class PlaceGeofences @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
-    private val client by lazy { LocationServices.getGeofencingClient(context) }
+    private val playFences = PlayFences(context)
 
     private val insideIds = MutableStateFlow<Set<String>>(emptySet())
 
@@ -102,10 +96,6 @@ class PlaceGeofences @Inject constructor(
         )
     }
 
-    fun playServicesAvailable(): Boolean =
-        GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) ==
-            ConnectionResult.SUCCESS
-
     /**
      * Geofencing needs fine location AND background location. Coarse is not
      * enough, and without the background grant the location app-op resolves to
@@ -141,7 +131,7 @@ class PlaceGeofences @Inject constructor(
         // Falling back rather than switching the feature off: somebody who
         // picked Play fences on a device that turns out not to have them is
         // better served by the worse mechanism than by silence.
-        val usePlay = source.usesPlay && playServicesAvailable()
+        val usePlay = source.usesPlay && playFences.available()
         val usePlatform = source.usesPlatform || !usePlay
         if (source.usesPlay && !usePlay) {
             Log.w(TAG, "Play Services unavailable — falling back to platform fences")
@@ -157,34 +147,8 @@ class PlaceGeofences @Inject constructor(
 
         clearLegacyProximityAlerts(places)
         if (usePlatform) watchNetworkLocation(places)
-        if (usePlay) armPlayFences(places)
+        if (usePlay) playFences.add(places, RESPONSIVENESS_MS, transitionPendingIntent())
         seedFromCurrentLocation(places)
-    }
-
-    @SuppressLint("MissingPermission") // gated on hasPermissions() in arm()
-    private fun armPlayFences(places: List<ListeningPlace>) {
-        val fences = places.map { place ->
-            Geofence.Builder()
-                .setRequestId(place.id)
-                .setCircularRegion(place.latitude, place.longitude, place.radiusMetres)
-                .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
-                // Five minutes of slack. The docs are explicit that a larger
-                // responsiveness saves significant power, and against a
-                // listening window measured in hours it costs nothing.
-                .setNotificationResponsiveness(RESPONSIVENESS_MS)
-                .build()
-        }
-
-        val request = GeofencingRequest.Builder()
-            // Report immediately if we're already standing inside one, rather
-            // than waiting for the user to walk out and back in again.
-            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
-            .addGeofences(fences)
-            .build()
-
-        client.addGeofences(request, transitionPendingIntent())
-            .addOnFailureListener { Log.w(TAG, "Failed to register geofences", it) }
     }
 
     /**
@@ -449,9 +413,7 @@ class PlaceGeofences @Inject constructor(
         registered = emptyList()
         insideIds.value = emptySet()
         publish()
-        if (!playServicesAvailable()) return
-        client.removeGeofences(transitionPendingIntent())
-            .addOnFailureListener { Log.w(TAG, "Failed to remove geofences", it) }
+        if (playFences.available()) playFences.remove(transitionPendingIntent())
     }
 
     /**
@@ -479,12 +441,8 @@ class PlaceGeofences @Inject constructor(
         publish()
     }
 
-    internal fun onTransition(event: GeofencingEvent) {
-        if (event.hasError()) {
-            Log.w(TAG, "Geofence event error code ${event.errorCode}")
-            return
-        }
-        val ids = event.triggeringGeofences?.map { it.requestId }?.toSet() ?: return
+    internal fun onTransition(crossing: FenceCrossing) {
+        val ids = crossing.placeIds
         // Anything at all from the geofencer proves it is still watching, which
         // is the only question [refreshIfStale] is asking.
         lastConfirmedAt = SystemClock.elapsedRealtime()
@@ -497,19 +455,14 @@ class PlaceGeofences @Inject constructor(
         // crossing arrived, it is which stack said it first and how far apart
         // they were.
         val names = ids.map { id -> registered.firstOrNull { it.id == id }?.name ?: id }
-        when (event.geofenceTransition) {
-            Geofence.GEOFENCE_TRANSITION_ENTER -> {
-                Log.i(TAG, "Play fence: entered ${names.joinToString()}")
-                insideIds.update { it + ids }
-                publish()
-            }
-            Geofence.GEOFENCE_TRANSITION_EXIT -> {
-                Log.i(TAG, "Play fence: left ${names.joinToString()}")
-                insideIds.update { it - ids }
-                publish()
-            }
-            else -> Log.w(TAG, "Ignoring geofence transition ${event.geofenceTransition}")
+        if (crossing.entered) {
+            Log.i(TAG, "Play fence: entered ${names.joinToString()}")
+            insideIds.update { it + ids }
+        } else {
+            Log.i(TAG, "Play fence: left ${names.joinToString()}")
+            insideIds.update { it - ids }
         }
+        publish()
     }
 
     private fun transitionPendingIntent(): PendingIntent {
@@ -559,6 +512,8 @@ class PlaceGeofences @Inject constructor(
         const val REQUEST_NETWORK = 2
         const val LEGACY_ACTION_PROXIMITY = "dev.heyari.ari.PLACE_PROXIMITY"
 
+        // Five minutes of slack for the Play fences, which costs nothing here
+        // and saves them power.
         const val RESPONSIVENESS_MS = 5 * 60 * 1000
 
         // The Play fences' own slack, so neither stack is the slower to notice.
@@ -631,6 +586,9 @@ private fun ListeningPlace.distanceFrom(location: Location): Float {
     return metres[0]
 }
 
+/** A Play Services report that the device has entered or left [placeIds]. */
+internal data class FenceCrossing(val placeIds: Set<String>, val entered: Boolean)
+
 /** Sent by `:gms`, consumed by the main process. Never leaves the package. */
 const val ACTION_PLACE_STATE = "dev.heyari.ari.PLACE_STATE"
 const val EXTRA_PLACE_NAMES = "place_names"
@@ -644,10 +602,7 @@ class GeofenceReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_NETWORK_FIX -> placeGeofences.onNetworkFix(intent)
-            else -> {
-                val event = GeofencingEvent.fromIntent(intent) ?: return
-                placeGeofences.onTransition(event)
-            }
+            else -> PlayFences.crossing(intent)?.let(placeGeofences::onTransition)
         }
     }
 

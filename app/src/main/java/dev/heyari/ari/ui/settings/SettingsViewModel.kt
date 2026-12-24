@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.heyari.ari.BuildConfig
 import dev.heyari.ari.actions.canSetExactAlarms
 import dev.heyari.ari.data.ConversationLength
 import dev.heyari.ari.data.MAX_PERSONALITY_CHARS
@@ -39,8 +40,8 @@ import dev.heyari.ari.listening.ListeningMode
 import dev.heyari.ari.listening.ListeningPlace
 import dev.heyari.ari.listening.ListeningSchedule
 import dev.heyari.ari.listening.PlaceFenceSource
+import dev.heyari.ari.listening.placesAvailable
 import dev.heyari.ari.listening.playServicesAreSandboxed
-import dev.heyari.ari.listening.playServicesInstalled
 import dev.heyari.ari.stt.SpeechRecognizer
 import dev.heyari.ari.stt.SttMode
 import dev.heyari.ari.stt.SttModel
@@ -745,8 +746,8 @@ class SettingsViewModel @Inject constructor(
                 hasBackgroundLocation = ContextCompat.checkSelfPermission(
                     application, Manifest.permission.ACCESS_BACKGROUND_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED,
-                geofencingAvailable = playServicesInstalled(application),
-                sandboxedPlay = playServicesAreSandboxed(application),
+                geofencingAvailable = placesAvailable(application),
+                sandboxedPlay = !BuildConfig.FDROID && playServicesAreSandboxed(application),
             )
         }
     }

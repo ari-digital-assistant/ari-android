@@ -3,6 +3,7 @@ package dev.heyari.ari.listening
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.annotation.StringRes
+import dev.heyari.ari.BuildConfig
 import dev.heyari.ari.R
 
 /**
@@ -48,7 +49,8 @@ enum class PlaceFenceSource(
 
     companion object {
         /**
-         * [BOTH] where Play Services is sandboxed, [PLAY] everywhere else.
+         * [BOTH] where Play Services is sandboxed, [PLAY] everywhere else, and
+         * [PLATFORM] in the F-Droid build, which has no Play fences to offer.
          *
          * An ordinary device has no reason to pay for two sets of fences: Play
          * Services there is a system app with a good fix behind it, and the
@@ -57,7 +59,11 @@ enum class PlaceFenceSource(
          * being the other picks up the right answer on its own.
          */
         fun defaultFor(context: Context): PlaceFenceSource =
-            if (playServicesAreSandboxed(context)) BOTH else PLAY
+            when {
+                BuildConfig.FDROID -> PLATFORM
+                playServicesAreSandboxed(context) -> BOTH
+                else -> PLAY
+            }
 
         fun fromSlug(slug: String?, fallback: PlaceFenceSource): PlaceFenceSource =
             entries.firstOrNull { it.slug == slug } ?: fallback
@@ -100,6 +106,12 @@ fun playServicesInstalled(context: Context): Boolean = try {
 } catch (e: PackageManager.NameNotFoundException) {
     false
 }
+
+/**
+ * Whether listening at places can work here. The F-Droid build watches network
+ * location by itself, so it needs nothing installed.
+ */
+fun placesAvailable(context: Context): Boolean = BuildConfig.FDROID || playServicesInstalled(context)
 
 const val GMSCOMPAT_PACKAGE = "app.grapheneos.gmscompat"
 const val PLAY_SERVICES_PACKAGE = "com.google.android.gms"

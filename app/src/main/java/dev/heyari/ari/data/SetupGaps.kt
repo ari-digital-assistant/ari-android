@@ -7,7 +7,7 @@ import dev.heyari.ari.devices.PairedDevices
 import dev.heyari.ari.listening.ListeningCondition
 import dev.heyari.ari.listening.ListeningMode
 import dev.heyari.ari.listening.PlaceGeofences
-import dev.heyari.ari.listening.playServicesInstalled
+import dev.heyari.ari.listening.placesAvailable
 import dev.heyari.ari.stt.CloudTranscriber
 import dev.heyari.ari.stt.SttMode
 import kotlinx.coroutines.Dispatchers
@@ -61,9 +61,9 @@ class SetupGapFinder @Inject constructor(
         settingsRepository.listeningMode.first() == ListeningMode.CUSTOM &&
             ListeningCondition.PLACE in settingsRepository.listeningConditions.first() &&
             settingsRepository.listeningPlacesOnce().isNotEmpty() &&
-            // Without Play Services there are no geofences to grant location
-            // for, and the Places page already says so.
-            playServicesInstalled(context) &&
+            // Where places can't work there is nothing to grant location for,
+            // and the Places page already says so.
+            placesAvailable(context) &&
             !placeGeofences.hasPermissions()
 
     /** A skill that rings, a paired computer's alarms on standby here, or a listening schedule. */

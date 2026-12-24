@@ -28,6 +28,8 @@ class SettingsExportKeysTest {
         "place_fence_source",
         // An answer about this phone's own alarms permission.
         "exact_alarms_declined",
+        // Agreeing to unchecked skills is asked on each phone, before an import installs any.
+        "skill_notice_agreed",
         // Which release notes this install has already shown.
         "whats_new_seen_version",
         // Use, not a choice: the cloud assistant that answered last.

@@ -254,6 +254,7 @@ fun SkillDetailScreen(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { viewModel.installById(skillId) }
+    val skillNotice = rememberSkillNotice()
     fun startInstall() {
         val missing = missingPermissionsFor(view.capabilities, context, viewModel.isDefaultAssistant())
         if (missing.isNotEmpty()) {
@@ -551,10 +552,12 @@ fun SkillDetailScreen(
                             // are treated as universal — no prompt.
                             val supports = view.languages.isEmpty() ||
                                 view.languages.any { it.equals(state.activeLocale, ignoreCase = true) }
-                            if (supports) {
-                                startInstall()
-                            } else {
-                                pendingLocaleMismatchInstall = true
+                            skillNotice {
+                                if (supports) {
+                                    startInstall()
+                                } else {
+                                    pendingLocaleMismatchInstall = true
+                                }
                             }
                         },
                         onUpdate = { viewModel.installUpdate(skillId) },

@@ -118,6 +118,8 @@
     <string name="skills_install_locale_mismatch_title">Lingua non supportata</string>
     <string name="skills_install_locale_mismatch_message">Questo skill non è disponibile in %1$s. Lingue supportate: %2$s. Risponderà nelle lingue supportate. Continuare?</string>
     <string name="skills_install_locale_mismatch_continue">Installa comunque</string>
+    <string name="skills_fdroid_notice_title">Le skill non arrivano da F-Droid</string>
+    <string name="skills_fdroid_notice_message">Le skill sono piccoli programmi. Ari le scarica, insieme ai loro aggiornamenti, dal proprio registro, quindi non passano dai controlli di F-Droid. Ari installa solo le skill firmate dal progetto Ari.</string>
     <string name="skills_set_as_default_assistant_title">Imposta come assistente predefinito?</string>
     <string name="skills_set_as_default_assistant_message">%1$s è installato. Vuoi impostarlo come assistente predefinito? Ari instraderà tutto ciò che non corrisponde a uno skill diretto attraverso di esso.</string>
     <string name="skills_set_as_default_assistant_confirm">Imposta come predefinito</string>

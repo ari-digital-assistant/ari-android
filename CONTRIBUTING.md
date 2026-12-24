@@ -73,7 +73,7 @@ locale or improve an existing one:
    that register if you're translating into another European
    language; for languages with sharper formal/informal splits
    (e.g. Japanese), pick one and document the choice in a comment.
-6. Run `./gradlew :app:assembleDebug` before opening the PR. The
+6. Run `./gradlew :app:assemblePlayDebug` before opening the PR. The
    build fails on malformed XML (mismatched tags, bad `%`
    placeholders, unescaped quotes).
 7. Set Ari to your new locale and walk through onboarding +
@@ -110,16 +110,16 @@ that's there is user-visible chrome. Don't translate:
 ## Testing
 
 ```bash
-./gradlew :app:testDebugUnitTest
+./gradlew :app:testPlayDebugUnitTest
 ```
 
 499 tests, no device, no emulator, about twelve seconds warm. The HTML
 report lands at
-`app/build/reports/tests/testDebugUnitTest/index.html`. To run one
+`app/build/reports/tests/testPlayDebugUnitTest/index.html`. To run one
 class:
 
 ```bash
-./gradlew :app:testDebugUnitTest --tests '*LogScrubberTest'
+./gradlew :app:testPlayDebugUnitTest --tests '*LogScrubberTest'
 ```
 
 The translation parity lint runs locally too, and needs nothing but
@@ -174,7 +174,7 @@ write it, replace this paragraph with the conventions you set.
 ### Running it on a device
 
 ```bash
-./gradlew :app:installDebug        # device or emulator attached
+./gradlew :app:installPlayDebug        # device or emulator attached
 ```
 
 An emulator is fine for most things, but not for the parts most likely
@@ -187,7 +187,7 @@ touching either, use a physical phone.
 - Direct-to-main is fine for app-side changes. The `ari-skills/`
   skill repo gates everything in `skills/` behind PRs; this repo
   doesn't.
-- Run `./gradlew :app:assembleDebug` and the relevant unit tests
+- Run `./gradlew :app:assemblePlayDebug` and the relevant unit tests
   before pushing.
 - Keep the diff focused. Mechanical refactors (rename, externalise
   inline strings) belong in their own commits, separate from the

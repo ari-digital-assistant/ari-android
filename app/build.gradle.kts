@@ -160,6 +160,22 @@ android {
         }
     }
 
+    // Where the build is going. F-Droid takes no Google Play Services, so what
+    // needs them lives in src/play, with a stand-in in src/fdroid that says
+    // they aren't there and leaves the platform's own location to do the work.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            isDefault = true
+            buildConfigField("boolean", "FDROID", "false")
+        }
+        create("fdroid") {
+            dimension = "store"
+            buildConfigField("boolean", "FDROID", "true")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -283,7 +299,7 @@ dependencies {
     implementation("com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v2.0.1@aar")
     implementation(libs.richtext.commonmark)
     implementation(libs.richtext.ui.material3)
-    implementation(libs.play.services.location)
+    "playImplementation"(libs.play.services.location)
     implementation(libs.androidx.media)
     implementation(libs.ramani.maplibre)
     implementation(libs.androidx.camera.camera2)

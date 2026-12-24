@@ -91,6 +91,7 @@ import dev.heyari.ari.ui.settings.pages.WakeWordSettingsPage
 import dev.heyari.ari.ui.settings.skills.SKILLS_SHOW_INSTALLED_TAB_KEY
 import dev.heyari.ari.ui.settings.skills.SkillDetailScreen
 import dev.heyari.ari.ui.settings.skills.SkillsScreen
+import dev.heyari.ari.ui.settings.skills.rememberSkillNotice
 import dev.heyari.ari.wakeword.WakeWordService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -619,6 +620,7 @@ fun AriNavHost(
                 val importLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.OpenDocument(),
                 ) { uri -> uri?.let(transferViewModel::import) }
+                val skillNotice = rememberSkillNotice()
                 // The file made the wizard's choices; permissions are the one
                 // thing it can't carry, so that is where the wizard picks up.
                 ImportDialog(
@@ -636,7 +638,7 @@ fun AriNavHost(
                     onGetStarted = dropUnlessResumed {
                         navController.navigate(Routes.ONBOARDING_PERMISSIONS)
                     },
-                    onImport = { importLauncher.launch(IMPORT_MIME_TYPES) },
+                    onImport = { skillNotice { importLauncher.launch(IMPORT_MIME_TYPES) } },
                     onSkip = dropUnlessResumed {
                         onboardingViewModel.completeOnboarding()
                         navController.navigate(Routes.CONVERSATION) {

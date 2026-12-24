@@ -76,7 +76,7 @@ Then:
 git clone https://github.com/ari-digital-assistant/ari-engine
 git clone https://github.com/ari-digital-assistant/ari-android
 cd ari-android
-./gradlew :app:assembleDebug
+./gradlew :app:assemblePlayDebug
 ```
 
 **What you need installed:** JDK 17 or newer, the Android SDK with NDK
@@ -119,6 +119,12 @@ file or directory` no matter what's on `PATH`. Delete that directory and
 rebuild.
 
 ### Build variants
+
+There are two flavours. `play` is the one for Google Play and GitHub releases.
+`fdroid` is for F-Droid, which doesn't accept Google Play Services: it finds
+your places with Android's own location, and tells you before the first skill
+that skills don't come from F-Droid. The flavour goes in the task name, as in
+`assembleFdroidDebug` or `bundlePlayRelease`. Each has these build types:
 
 | Variant | Signed with | Minified | Testing features |
 |---|---|---|---|

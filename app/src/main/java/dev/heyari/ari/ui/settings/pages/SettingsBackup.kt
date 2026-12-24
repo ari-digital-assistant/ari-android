@@ -34,6 +34,7 @@ import dev.heyari.ari.R
 import dev.heyari.ari.data.ImportOutcome
 import dev.heyari.ari.ui.settings.ImportState
 import dev.heyari.ari.ui.settings.SettingsTransferViewModel
+import dev.heyari.ari.ui.settings.skills.rememberSkillNotice
 import java.time.LocalDate
 
 /** The picker filter for imports. Providers label JSON inconsistently, so any file; the import rejects the wrong ones. */
@@ -51,6 +52,8 @@ internal fun SettingsBackupSection(viewModel: SettingsTransferViewModel) {
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::import) }
+    // An import installs the skills the file lists.
+    val skillNotice = rememberSkillNotice()
 
     LaunchedEffect(exportMessage) {
         val message = exportMessage ?: return@LaunchedEffect
@@ -86,7 +89,7 @@ internal fun SettingsBackupSection(viewModel: SettingsTransferViewModel) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                OutlinedButton(onClick = { importLauncher.launch(IMPORT_MIME_TYPES) }) {
+                OutlinedButton(onClick = { skillNotice { importLauncher.launch(IMPORT_MIME_TYPES) } }) {
                     Text(stringResource(R.string.settings_backup_import))
                 }
                 Button(onClick = { exportLauncher.launch("ari-settings-${LocalDate.now()}.json") }) {
