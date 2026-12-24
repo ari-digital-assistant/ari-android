@@ -218,6 +218,11 @@ androidRust {
 // so the zip is fetched once into Gradle's cache, checked against the SHA-256
 // GitHub lists for the asset, and its two Android builds copied into a
 // jniLibs folder of their own. Both are 16 KB page aligned.
+//
+// The zip's libraries have closed parts in them, which F-Droid doesn't accept,
+// so the fdroid flavour gets the same library built from source instead, by
+// github.com/ari-digital-assistant/litert-lm-android. Keep the two versions
+// the same.
 val liteRtLmZipUrl = "https://github.com/google-ai-edge/LiteRT-LM/releases/download/v0.19.1/litert_lm_c_api-1.0.0.zip"
 val liteRtLmZipSha256 = "1d430d80eaf536f696a4922270ba55eb3d112189ac198c3066d487a45e3b4d4c"
 val liteRtLmLibs = layout.buildDirectory.dir("generated/liteRtLmLibs")
@@ -264,13 +269,13 @@ val fetchLiteRtLm = tasks.register("fetchLiteRtLm") {
         }
     }
 }
-android.sourceSets.getByName("main").jniLibs.srcDir(liteRtLmLibs.get().asFile)
+android.sourceSets.getByName("play").jniLibs.srcDir(liteRtLmLibs.get().asFile)
 
 // The wake models, openWakeWord's feature models and silero_vad.onnx, with
 // their licences, are the engine's (ari-engine/assets/voice/). The app reads
 // them out of its assets and hands the bytes to the engine.
 android.sourceSets.getByName("main").assets.srcDir("../../ari-engine/assets/voice")
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
+tasks.matching { it.name.startsWith("mergePlay") && it.name.endsWith("JniLibFolders") }.configureEach {
     dependsOn(fetchLiteRtLm)
 }
 
@@ -300,6 +305,7 @@ dependencies {
     implementation(libs.richtext.commonmark)
     implementation(libs.richtext.ui.material3)
     "playImplementation"(libs.play.services.location)
+    "fdroidImplementation"("com.github.ari-digital-assistant:litert-lm-android:v0.19.1@aar")
     implementation(libs.androidx.media)
     implementation(libs.ramani.maplibre)
     implementation(libs.androidx.camera.camera2)

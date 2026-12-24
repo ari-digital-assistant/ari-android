@@ -13,9 +13,13 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Only sherpa-onnx, which publishes its Android library nowhere else.
+        // Only sherpa-onnx, which publishes its Android library nowhere else,
+        // and our own build of LiteRT-LM for the F-Droid version.
         maven("https://jitpack.io") {
-            content { includeGroup("com.github.k2-fsa.sherpa-onnx") }
+            content {
+                includeGroup("com.github.k2-fsa.sherpa-onnx")
+                includeModule("com.github.ari-digital-assistant", "litert-lm-android")
+            }
         }
     }
 }
