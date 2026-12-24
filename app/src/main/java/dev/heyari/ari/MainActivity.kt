@@ -88,9 +88,6 @@ class MainActivity : ComponentActivity() {
         handleModelUpdatesIntent(intent)
         handleStopAlertIntent(intent)
         handleOpenChatIntent(intent)
-        // The sensitivity notifications arrive here, not in onNewIntent: they
-        // launch with CLEAR_TOP and no SINGLE_TOP, which recreates this
-        // activity rather than delivering the intent to the running one.
         handleSensitivityIntent(intent)
         setContent {
             val pureBlack by settingsRepository.pureBlack.collectAsState(initial = false)

@@ -41,6 +41,8 @@ The first public release.
   refused.
 - The spinner shown while a report is withdrawn in My Reports sits level with the buttons
   and spins as a circle, rather than an off-centre oval.
+- Answers to typed questions no longer show twice after Ari is opened from its "Listening"
+  notification. That opened a second copy of Ari over the first, and both added the answer.
 
 ## [0.4.0] - 2026-12-21
 
