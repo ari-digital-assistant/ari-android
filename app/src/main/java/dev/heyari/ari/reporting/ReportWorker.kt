@@ -10,18 +10,20 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
+import uniffi.ari_ffi.FfiContentReport
+import uniffi.ari_ffi.FfiContentReportCategory
+import uniffi.ari_ffi.FfiContentReportKind
+import uniffi.ari_ffi.FfiDelivery
+import uniffi.ari_ffi.contentReportSend
 
 /**
- * Posts one content report to the reporting endpoint.
+ * Posts one content report to the reporting endpoint, through the engine
+ * (ari-voice `content_report`), which builds the body and makes the call.
  *
  * Play's AI-Generated Content policy requires reporting to reach the developer
  * "without needing to exit the app", so this is a real request rather than a
- * share sheet or a mailto:. The endpoint is CloudFront in front of an API
- * Gateway and a Lambda that emails the maintainer; nothing about the user goes
- * with it beyond what the dialog showed them.
+ * share sheet or a mailto:. Nothing about the user goes with it beyond what
+ * the dialog showed them.
  */
 @HiltWorker
 class ReportWorker @AssistedInject constructor(
@@ -30,73 +32,45 @@ class ReportWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
-        val body = buildBody(inputData)
-        if (body == null) {
-            Log.e(TAG, "report has no text — dropping rather than retrying")
-            return@withContext Result.failure()
-        }
-
-        val connection = (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = 15_000
-            readTimeout = 15_000
-            setRequestProperty("Content-Type", "application/json; charset=utf-8")
-        }
-
-        try {
-            connection.outputStream.use { it.write(body.toString().toByteArray()) }
-            when (val code = connection.responseCode) {
-                in 200..299 -> {
-                    Log.i(TAG, "report delivered ($code)")
-                    Result.success()
-                }
-                // The payload is wrong and will be just as wrong next time.
-                // Retrying would burn battery to be refused identically.
-                in 400..499 -> {
-                    Log.e(TAG, "report rejected ($code) — not retrying")
-                    Result.failure()
-                }
-                else -> {
-                    Log.w(TAG, "report failed ($code) — will retry")
-                    Result.retry()
-                }
+        when (contentReportSend(report(inputData))) {
+            FfiDelivery.DELIVERED -> {
+                Log.i(TAG, "report delivered")
+                Result.success()
             }
-        } catch (t: Throwable) {
-            // No network, DNS, TLS, a dead endpoint. All worth another go —
-            // the user has been told it is sent, so it had better go.
-            Log.w(TAG, "report could not be sent — will retry", t)
-            Result.retry()
-        } finally {
-            connection.disconnect()
+            // Blank, or refused with a 4xx: just as wrong next time, so
+            // retrying would burn battery to be refused identically.
+            FfiDelivery.REFUSED -> {
+                Log.e(TAG, "report refused, not retrying")
+                Result.failure()
+            }
+            // The user has been told it is sent, so it had better go.
+            FfiDelivery.RETRY -> {
+                Log.w(TAG, "report could not be sent, will retry")
+                Result.retry()
+            }
         }
     }
 
-    companion object {
-        private const val TAG = "ReportWorker"
-        private const val ENDPOINT = "https://heyari.dev/api/report"
+    private companion object {
+        const val TAG = "ReportWorker"
 
         /**
-         * Null when there is no text to report, which is the one input the
-         * server will not accept. Optional fields are omitted rather than sent
-         * as empty strings, so "not recorded" reads as absent in the email.
+         * The report as [ReportSender] queued it. Kinds and categories are
+         * stored by wire name, which is the enum's name in lower case, so a
+         * report queued by an older build still reads.
          */
-        internal fun buildBody(data: Data): JSONObject? {
-            val text = data.getString(ReportSender.KEY_TEXT)?.takeIf { it.isNotBlank() }
-                ?: return null
-            return JSONObject().apply {
-                put("kind", data.getString(ReportSender.KEY_KIND) ?: "response")
-                put("category", data.getString(ReportSender.KEY_CATEGORY) ?: "other")
-                put("text", text)
-                data.getString(ReportSender.KEY_PROMPT)?.takeIf { it.isNotBlank() }
-                    ?.let { put("prompt", it) }
-                data.getString(ReportSender.KEY_NOTE)?.takeIf { it.isNotBlank() }
-                    ?.let { put("note", it) }
-                data.getString(ReportSender.KEY_SKILL_ID)?.takeIf { it.isNotBlank() }
-                    ?.let { put("skillId", it) }
-                data.getString(ReportSender.KEY_APP_VERSION)?.takeIf { it.isNotBlank() }
-                    ?.let { put("appVersion", it) }
-            }
-        }
+        fun report(data: Data) = FfiContentReport(
+            kind = data.getString(ReportSender.KEY_KIND)
+                ?.let { runCatching { FfiContentReportKind.valueOf(it.uppercase()) }.getOrNull() }
+                ?: FfiContentReportKind.RESPONSE,
+            category = data.getString(ReportSender.KEY_CATEGORY)
+                ?.let { runCatching { FfiContentReportCategory.valueOf(it.uppercase()) }.getOrNull() }
+                ?: FfiContentReportCategory.OTHER,
+            text = data.getString(ReportSender.KEY_TEXT).orEmpty(),
+            prompt = data.getString(ReportSender.KEY_PROMPT),
+            note = data.getString(ReportSender.KEY_NOTE),
+            skillId = data.getString(ReportSender.KEY_SKILL_ID),
+            appVersion = data.getString(ReportSender.KEY_APP_VERSION),
+        )
     }
 }

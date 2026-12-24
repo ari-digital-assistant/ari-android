@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+### Changed
+
+- Bug reports and reports about an answer or a skill are now sent by the engine, the same
+  code Ari for Linux uses. They look and work as before.
+
+### Fixed
+
+- Withdrawing a bug report with no connection now says it couldn't, instead of closing Ari.
+  A report whose upload meets busy storage now offers another go rather than saying it was
+  refused.
+- The spinner shown while a report is withdrawn in My Reports sits level with the buttons
+  and spins as a circle, rather than an off-centre oval.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added

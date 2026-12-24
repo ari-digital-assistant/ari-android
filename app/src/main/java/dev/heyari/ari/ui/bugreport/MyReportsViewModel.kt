@@ -4,8 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.heyari.ari.bugreport.BugReportClient
-import dev.heyari.ari.bugreport.FiledReportRecord
 import dev.heyari.ari.data.SettingsRepository
+import uniffi.ari_ffi.FfiFiledReport
+import uniffi.ari_ffi.FfiWithdrawal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,9 +15,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class MyReportsUiState(
-    val reports: List<FiledReportRecord> = emptyList(),
+    val reports: List<FfiFiledReport> = emptyList(),
     val withdrawing: String? = null,
-    val confirming: FiledReportRecord? = null,
+    val confirming: FfiFiledReport? = null,
     val failed: Boolean = false,
 )
 
@@ -37,27 +38,19 @@ class MyReportsViewModel @Inject constructor(
         }
     }
 
-    fun confirm(report: FiledReportRecord) = _state.update { it.copy(confirming = report, failed = false) }
+    fun confirm(report: FfiFiledReport) = _state.update { it.copy(confirming = report, failed = false) }
 
     fun dismiss() = _state.update { it.copy(confirming = null) }
 
     /**
      * Withdraws a report: the server erases the files it holds and redacts the
-     * public issue.
-     *
-     * An expired report is dropped from the list without asking the server —
-     * its files are already gone by then, and the server has forgotten the id,
-     * so a call would only ever be answered "no such report".
+     * public issue. An expired report is dropped without asking the server:
+     * the engine counts it as withdrawn, since its files are already gone.
      */
-    fun withdraw(report: FiledReportRecord) {
+    fun withdraw(report: FfiFiledReport) {
         _state.update { it.copy(confirming = null, withdrawing = report.reportId, failed = false) }
         viewModelScope.launch {
-            val gone = if (report.isExpired(System.currentTimeMillis())) {
-                true
-            } else {
-                client.withdraw(report.reportId, report.deleteToken)
-            }
-            if (gone) {
+            if (client.withdraw(report) == FfiWithdrawal.Withdrawn) {
                 settings.removeFiledReport(report.reportId)
                 _state.update { it.copy(withdrawing = null) }
             } else {

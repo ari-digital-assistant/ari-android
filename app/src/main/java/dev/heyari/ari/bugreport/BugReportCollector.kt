@@ -24,12 +24,22 @@ import uniffi.ari_ffi.engineVersion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
+import uniffi.ari_ffi.FfiAppInfo
+import uniffi.ari_ffi.FfiAttachment
+import uniffi.ari_ffi.FfiAttachmentKind
+import uniffi.ari_ffi.FfiAttachmentOffer
+import uniffi.ari_ffi.FfiConversationLine
+import uniffi.ari_ffi.FfiDeviceInfo
+import uniffi.ari_ffi.FfiKnownSecret
+import uniffi.ari_ffi.FfiSetupInfo
+import uniffi.ari_ffi.FfiSkillInfo
+import uniffi.ari_ffi.FfiSpeaker
+import uniffi.ari_ffi.bugReportClearStaging
+import uniffi.ari_ffi.bugReportOffers
+import uniffi.ari_ffi.bugReportScrub
+import uniffi.ari_ffi.bugReportStage
 import java.io.File
 import java.time.Instant
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -54,25 +64,13 @@ private const val LOGCAT_LINES = 10_000
 private const val EXIT_REASONS = 10
 
 /**
- * What a diagnostic file would cost to send, so the report screen can show a
- * real size next to a real name instead of asking people to consent to
- * "recordings".
- */
-data class AttachmentOffer(
-    val kind: AttachmentKind,
-    val fileCount: Int,
-    val bytes: Long,
-    /** Ticked by default. False for anything carrying speech or conversation. */
-    val defaultOn: Boolean,
-)
-
-/**
  * Gathers everything a bug report can carry.
  *
  * Reads from what the app already keeps — the capture stores, the settings,
  * the conversation log — and never starts recording anything of its own. The
- * logcat is put through [LogScrubber] before it is written anywhere, so the
- * copy that reaches the staging directory is already redacted.
+ * logcat is put through the engine's scrubber before it is written anywhere,
+ * so the copy that reaches the staging directory is already redacted. What to
+ * offer, staging and the recordings zip are the engine's too.
  */
 @Singleton
 class BugReportCollector @Inject constructor(
@@ -101,14 +99,15 @@ class BugReportCollector @Inject constructor(
      * none. Null only if the native library failed to load, at which point
      * the report has bigger news to carry.
      */
-    suspend fun appInfo(): AppInfo = AppInfo(
+    suspend fun appInfo(): FfiAppInfo = FfiAppInfo(
         version = BuildConfig.VERSION_NAME,
         buildType = BuildConfig.BUILD_TYPE,
         engineVersion = runCatching { engineVersion() }.getOrNull(),
+        commit = null,
         locale = settings.activeLocale.first(),
     )
 
-    suspend fun setupInfo(): SetupInfo = SetupInfo(
+    suspend fun setupInfo(): FfiSetupInfo = FfiSetupInfo(
         assistant = settings.activeAssistantId.first(),
         model = settings.activeLlmModelId.first(),
         stt = settings.activeSttModelId.first() ?: settings.cloudSttModel.first().ifBlank { null },
@@ -124,20 +123,20 @@ class BugReportCollector @Inject constructor(
      * exemption is the other half: most "the wake word just stopped" reports
      * are a doze policy rather than a defect.
      */
-    suspend fun deviceInfo(): DeviceInfo {
+    suspend fun deviceInfo(): FfiDeviceInfo {
         val facts = diagnostics.collect()
         val memory = ActivityManager.MemoryInfo().also {
             context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(it)
         }
         val power = context.getSystemService(PowerManager::class.java)
-        return DeviceInfo(
+        return FfiDeviceInfo(
             model = "${Build.MANUFACTURER} ${Build.MODEL}",
-            androidVersion = Build.VERSION.RELEASE ?: Build.VERSION.SDK_INT.toString(),
+            system = Build.VERSION.RELEASE ?: Build.VERSION.SDK_INT.toString(),
             chip = facts.chip,
             cpuFeatures = facts.cpuFeatures,
             fingerprint = Build.FINGERPRINT,
-            ramFreeMb = (memory.availMem / (1024 * 1024)).toInt().takeIf { memory.availMem > 0 },
-            storageFreeMb = (context.filesDir.usableSpace / (1024 * 1024)).toInt(),
+            ramFreeMb = (memory.availMem / (1024 * 1024)).toULong().takeIf { memory.availMem > 0 },
+            storageFreeMb = (context.filesDir.usableSpace / (1024 * 1024)).toULong(),
             network = networkKind(),
             batteryExempt = power?.isIgnoringBatteryOptimizations(context.packageName),
             permissions = grantedPermissions(),
@@ -166,7 +165,7 @@ class BugReportCollector @Inject constructor(
         }
         .map { it.first }
 
-    suspend fun installedSkills(): List<SkillInfo> = withContext(Dispatchers.IO) {
+    suspend fun installedSkills(): List<FfiSkillInfo> = withContext(Dispatchers.IO) {
         val root = File(context.filesDir, "skills")
         val dirs = root.listFiles { f: File -> f.isDirectory }.orEmpty()
         dirs.mapNotNull { dir ->
@@ -180,7 +179,7 @@ class BugReportCollector @Inject constructor(
                         ?.trim('"')
                 }
             }.getOrNull()
-            SkillInfo(id = dir.name, version = version)
+            FfiSkillInfo(id = dir.name, version = version)
         }.sortedBy { it.id }
     }
 
@@ -191,70 +190,41 @@ class BugReportCollector @Inject constructor(
      * as an empty tick — there is no point asking somebody to consent to
      * sending nothing.
      */
-    suspend fun offers(hasScreenshot: Boolean): List<AttachmentOffer> = buildList {
+    suspend fun offers(hasScreenshot: Boolean): List<FfiAttachmentOffer> {
         // Captured here rather than sized by guess, and kept for [stage] to
         // write: a figure somebody consented to is worth nothing if the file
         // that goes up is a different one. Fresh on every open, so a report
         // abandoned last week can't leave its log behind for this one.
         val log = captureLogcat().also { logcatSnapshot = it }
-        add(AttachmentOffer(AttachmentKind.LOGCAT, 1, log.toByteArray().size.toLong(), defaultOn = true))
-        if (hasScreenshot) {
-            add(AttachmentOffer(AttachmentKind.SCREENSHOT, 1, 0, defaultOn = true))
-        }
-        val turns = conversation.messages.value.size
-        if (turns > 0) {
-            add(AttachmentOffer(AttachmentKind.CONVERSATION, turns, 0, defaultOn = false))
-        }
-        utteranceCaptures.stats().takeIf { it.count > 0 }?.let {
-            add(AttachmentOffer(AttachmentKind.COMMANDS, it.count, it.totalBytes, defaultOn = false))
-        }
-        wakeCaptures.stats().takeIf { it.count > 0 }?.let {
-            add(AttachmentOffer(AttachmentKind.WAKE_AUDIO, it.count, it.totalBytes, defaultOn = false))
-        }
-        // Everything Ari has kept, which is the union of the two above rather
-        // than a third store. Offered alongside them because a tester chasing
-        // an intermittent bug would rather hand over the lot than pick.
-        val commands = utteranceCaptures.stats()
-        val wake = wakeCaptures.stats()
-        if (commands.count + wake.count > 0) {
-            add(
-                AttachmentOffer(
-                    kind = AttachmentKind.ALL_AUDIO,
-                    fileCount = commands.count + wake.count,
-                    bytes = commands.totalBytes + wake.totalBytes,
-                    defaultOn = false,
-                )
+        return withContext(Dispatchers.IO) {
+            bugReportOffers(
+                logBytes = log.toByteArray().size.toULong(),
+                screenshot = hasScreenshot,
+                messages = conversation.messages.value.size.toULong(),
+                capturesDir = context.filesDir.path,
             )
         }
     }
 
     /**
-     * Writes the chosen kinds into [staging] and returns them.
-     *
-     * A kind that produces nothing is dropped rather than uploaded empty: the
-     * byte count is signed into the upload URL, so a zero-length file would be
-     * refused by storage and take the whole report down with it.
+     * Writes the chosen kinds into the staging directory and returns them. A
+     * kind that produces nothing is dropped by the engine rather than
+     * uploaded empty.
      */
     suspend fun stage(
-        kinds: Set<AttachmentKind>,
+        kinds: List<FfiAttachmentKind>,
         screenshot: ByteArray?,
-    ): List<BugAttachment> = withContext(Dispatchers.IO) {
-        val staging = stagingDir(context.cacheDir)
-        staging.listFiles()?.forEach { it.delete() }
-        kinds.mapNotNull { kind ->
-            val file = File(staging, "${kind.wireName}.${kind.extension}")
-            val written = runCatching {
-                when (kind) {
-                    AttachmentKind.LOGCAT -> file.writeText(logcatSnapshot ?: captureLogcat())
-                    AttachmentKind.SCREENSHOT -> screenshot?.let { file.writeBytes(it) }
-                    AttachmentKind.CONVERSATION -> file.writeText(conversationJson())
-                    AttachmentKind.COMMANDS -> zipInto(file, utteranceCaptures.files())
-                    AttachmentKind.WAKE_AUDIO -> zipInto(file, wakeCaptures.files())
-                    AttachmentKind.ALL_AUDIO ->
-                        zipInto(file, utteranceCaptures.files() + wakeCaptures.files())
-                }
-            }.onFailure { Log.w(TAG, "could not stage ${kind.wireName}", it) }
-            if (written.isSuccess && file.length() > 0) BugAttachment(kind, file) else null
+    ): List<FfiAttachment> {
+        val log = logcatSnapshot ?: captureLogcat()
+        return withContext(Dispatchers.IO) {
+            bugReportStage(
+                stagingDir = stagingDir(context.cacheDir).path,
+                kinds = kinds,
+                log = log,
+                screenshot = screenshot,
+                conversation = conversationLines(),
+                capturesDir = context.filesDir.path,
+            )
         }
     }
 
@@ -265,7 +235,7 @@ class BugReportCollector @Inject constructor(
      */
     fun clearStaging() {
         logcatSnapshot = null
-        stagingDir(context.cacheDir).listFiles()?.forEach { it.delete() }
+        bugReportClearStaging(stagingDir(context.cacheDir).path)
     }
 
     /**
@@ -293,7 +263,7 @@ class BugReportCollector @Inject constructor(
             "logcat was not readable on this device"
         }
         val wakes = wakeLog.report(System.currentTimeMillis(), listeningNow = WakeWordService.micHot)
-        LogScrubber(knownSecrets()).scrub(deviceHeader() + recentExits() + wakes + raw)
+        bugReportScrub(deviceHeader() + recentExits() + wakes + raw, knownSecrets())
     }
 
     /**
@@ -367,38 +337,29 @@ class BugReportCollector @Inject constructor(
      * Every value the app stored that would be a disaster in a log, named so a
      * redaction still says which credential was involved.
      */
-    private suspend fun knownSecrets(): List<KnownSecret> = buildList {
+    private suspend fun knownSecrets(): List<FfiKnownSecret> = buildList {
         secrets.allEntries().forEach { (id, value) ->
-            add(KnownSecret("${id.first}_${id.second}", value))
+            add(FfiKnownSecret("${id.first}_${id.second}", value))
         }
         settings.cloudSttEndpoint.first().takeIf { it.isNotBlank() }
-            ?.let { add(KnownSecret("cloud_stt_endpoint", it)) }
+            ?.let { add(FfiKnownSecret("cloud_stt_endpoint", it)) }
         settings.allAssistantConfigEntries().forEach { entry ->
-            add(KnownSecret("${entry.skillId}_${entry.key}", entry.value))
+            add(FfiKnownSecret("${entry.skillId}_${entry.key}", entry.value))
         }
         settings.listeningPlacesOnce().forEach { place ->
-            add(KnownSecret("listening_place", place.name))
+            add(FfiKnownSecret("listening_place", place.name))
         }
     }
 
-    private fun conversationJson(): String = JSONArray().apply {
-        conversation.messages.value.forEach { message ->
-            put(JSONObject().apply {
-                put("from", when { message.isFromUser -> "user"; message.isNote -> "note"; else -> "ari" })
-                put("text", message.text)
-            })
-        }
-    }.toString()
-
-    private fun zipInto(target: File, sources: List<File>) {
-        ZipOutputStream(target.outputStream().buffered()).use { zip ->
-            sources.filter { it.isFile }.forEach { source ->
-                zip.putNextEntry(ZipEntry(source.name))
-                source.inputStream().use { it.copyTo(zip) }
-                zip.closeEntry()
+    private fun conversationLines(): List<FfiConversationLine> =
+        conversation.messages.value.map { message ->
+            val from = when {
+                message.isFromUser -> FfiSpeaker.USER
+                message.isNote -> FfiSpeaker.NOTE
+                else -> FfiSpeaker.ARI
             }
+            FfiConversationLine(from, message.text)
         }
-    }
 
     private companion object {
         /** Display name to manifest permission, for the five that matter. */
@@ -411,11 +372,3 @@ class BugReportCollector @Inject constructor(
         )
     }
 }
-
-private val AttachmentKind.extension: String
-    get() = when (this) {
-        AttachmentKind.LOGCAT -> "txt"
-        AttachmentKind.SCREENSHOT -> "png"
-        AttachmentKind.CONVERSATION -> "json"
-        AttachmentKind.COMMANDS, AttachmentKind.WAKE_AUDIO, AttachmentKind.ALL_AUDIO -> "zip"
-    }

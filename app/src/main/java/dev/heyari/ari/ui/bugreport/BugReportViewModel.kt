@@ -3,16 +3,9 @@ package dev.heyari.ari.ui.bugreport
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.heyari.ari.bugreport.AttachmentKind
-import dev.heyari.ari.bugreport.AttachmentOffer
-import dev.heyari.ari.bugreport.BugAttachment
-import dev.heyari.ari.bugreport.BugReport
 import dev.heyari.ari.bugreport.BugReportClient
 import dev.heyari.ari.bugreport.BugReportCollector
 import dev.heyari.ari.bugreport.BugReportHandoff
-import dev.heyari.ari.bugreport.FiledReport
-import dev.heyari.ari.bugreport.FiledReportRecord
-import dev.heyari.ari.bugreport.SendOutcome
 import dev.heyari.ari.data.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +13,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import dev.heyari.ari.bugreport.bytes
+import uniffi.ari_ffi.FfiAttachment
+import uniffi.ari_ffi.FfiAttachmentKind
+import uniffi.ari_ffi.FfiAttachmentOffer
+import uniffi.ari_ffi.FfiBugReport
+import uniffi.ari_ffi.FfiFiledReport
+import uniffi.ari_ffi.FfiPlatform
+import uniffi.ari_ffi.FfiSendOutcome
+import uniffi.ari_ffi.bugReportSending
+import uniffi.ari_ffi.bugReportToggle
 
 /**
  * Why a send did not land. Two types rather than one string because they need
@@ -49,24 +52,24 @@ data class BugReportUiState(
     val description: String = "",
     val privateNote: String = "",
     val consented: Boolean = false,
-    val offers: List<AttachmentOffer> = emptyList(),
-    val selected: Set<AttachmentKind> = emptySet(),
+    val offers: List<FfiAttachmentOffer> = emptyList(),
+    val selected: List<FfiAttachmentKind> = emptyList(),
     /**
      * The files as they will actually be uploaded, written before the review
      * screen renders. Sizes come from disk rather than from an estimate,
      * because a review screen quoting a number it made up is worse than one
      * that quotes nothing.
      */
-    val staged: List<BugAttachment> = emptyList(),
+    val staged: List<FfiAttachment> = emptyList(),
     val stackTrace: String? = null,
-    val filed: FiledReport? = null,
+    val filed: FfiFiledReport? = null,
     val error: SendError? = null,
 ) {
     val canSend: Boolean get() = description.isNotBlank() && step != BugReportStep.SENDING
 
     /** Nothing is sent from this list unless consent was given. */
-    val sending: Set<AttachmentKind>
-        get() = if (consented) selected else emptySet()
+    val sending: List<FfiAttachmentKind>
+        get() = bugReportSending(consented, selected)
 
     val stagedBytes: Long get() = staged.sumOf { it.bytes }
 }
@@ -97,7 +100,7 @@ class BugReportViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     offers = offers,
-                    selected = offers.filter { offer -> offer.defaultOn }.map { o -> o.kind }.toSet(),
+                    selected = offers.filter { offer -> offer.ticked }.map { o -> o.kind },
                     stackTrace = taken.crashTrace,
                 )
             }
@@ -111,23 +114,11 @@ class BugReportViewModel @Inject constructor(
     fun setConsent(given: Boolean) = _state.update { it.copy(consented = given) }
 
     /**
-     * "All recordings" is the union of the two specific audio kinds, so ticking
-     * it unticks them and vice versa. Sending both would upload every clip
-     * twice and charge the tester's daily budget for the privilege.
+     * "All recordings" and the two audio kinds it covers untick each other
+     * (the engine's rule): sending both would upload every clip twice.
      */
-    fun toggle(kind: AttachmentKind) = _state.update { state ->
-        if (kind in state.selected) {
-            state.copy(selected = state.selected - kind)
-        } else {
-            val cleared = when (kind) {
-                AttachmentKind.ALL_AUDIO ->
-                    state.selected - AttachmentKind.COMMANDS - AttachmentKind.WAKE_AUDIO
-                AttachmentKind.COMMANDS, AttachmentKind.WAKE_AUDIO ->
-                    state.selected - AttachmentKind.ALL_AUDIO
-                else -> state.selected
-            }
-            state.copy(selected = cleared + kind)
-        }
+    fun toggle(kind: FfiAttachmentKind) = _state.update { state ->
+        state.copy(selected = bugReportToggle(state.selected, kind))
     }
 
     /**
@@ -153,8 +144,9 @@ class BugReportViewModel @Inject constructor(
         _state.update { it.copy(step = BugReportStep.SENDING, error = null) }
 
         viewModelScope.launch {
-            val report = BugReport(
+            val report = FfiBugReport(
                 installId = settings.installId(),
+                platform = FfiPlatform.ANDROID,
                 description = current.description.trim(),
                 privateNote = current.privateNote.trim().takeIf { it.isNotEmpty() },
                 stackTrace = current.stackTrace,
@@ -166,27 +158,18 @@ class BugReportViewModel @Inject constructor(
             )
 
             when (val outcome = client.send(report)) {
-                is SendOutcome.Filed -> {
+                is FfiSendOutcome.Filed -> {
                     collector.clearStaging()
                     // Written before the screen changes: the delete token
                     // exists nowhere else, and losing it here would leave a
                     // report the reporter can never withdraw.
-                    settings.addFiledReport(
-                        FiledReportRecord(
-                            reportId = outcome.report.reportId,
-                            deleteToken = outcome.report.deleteToken,
-                            issueNumber = outcome.report.issueNumber,
-                            issueUrl = outcome.report.issueUrl,
-                            title = current.description.trim().lineSequence().first().take(80),
-                            filedAtMillis = System.currentTimeMillis(),
-                        )
-                    )
+                    settings.addFiledReport(outcome.report)
                     _state.update { it.copy(step = BugReportStep.SENT, filed = outcome.report) }
                 }
-                is SendOutcome.Rejected -> _state.update {
+                is FfiSendOutcome.Rejected -> _state.update {
                     it.copy(step = BugReportStep.REVIEWING, error = SendError.Rejected(outcome.reason))
                 }
-                is SendOutcome.Failed -> _state.update {
+                is FfiSendOutcome.Failed -> _state.update {
                     it.copy(step = BugReportStep.REVIEWING, error = SendError.Unreachable)
                 }
             }

@@ -11,9 +11,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dev.heyari.ari.bugreport.FiledReportRecord
-import dev.heyari.ari.bugreport.decodeReports
-import dev.heyari.ari.bugreport.encodeReports
 import dev.heyari.ari.listening.ListeningCondition
 import dev.heyari.ari.listening.ListeningMode
 import dev.heyari.ari.listening.ListeningPlace
@@ -36,6 +33,12 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.reflect.KClass
+import uniffi.ari_ffi.FfiFiledReport
+import uniffi.ari_ffi.filedReportsDecode
+import uniffi.ari_ffi.filedReportsEncode
+import uniffi.ari_ffi.filedReportsForget
+import uniffi.ari_ffi.filedReportsRemember
+import uniffi.ari_ffi.filedReportsSetSeen
 
 private const val ASSISTANT_CONFIG_PREFIX = "assistant_config_"
 private const val CONTRIBUTION_WATERMARK_PREFIX = "contrib_watermark_"
@@ -798,34 +801,22 @@ class SettingsRepository @Inject constructor(
      * the one thing that can withdraw a report. Nothing on the server can
      * rebuild this list, which is exactly what the consent text warns about.
      */
-    val filedReports: Flow<List<FiledReportRecord>> = context.dataStore.data.map { prefs ->
-        decodeReports(prefs[KEY_FILED_REPORTS])
+    val filedReports: Flow<List<FfiFiledReport>> = context.dataStore.data.map { prefs ->
+        filedReportsDecode(prefs[KEY_FILED_REPORTS].orEmpty())
     }.distinctUntilChanged()
 
-    suspend fun addFiledReport(report: FiledReportRecord) {
+    /** Puts [report] at the top, once, keeping the engine's cap on the list. */
+    suspend fun addFiledReport(report: FfiFiledReport) = editFiledReports { filedReportsRemember(it, report) }
+
+    suspend fun setSeenReplies(reportId: String, replies: ULong) =
+        editFiledReports { filedReportsSetSeen(it, reportId, replies) }
+
+    suspend fun removeFiledReport(reportId: String) = editFiledReports { filedReportsForget(it, reportId) }
+
+    private suspend fun editFiledReports(change: (List<FfiFiledReport>) -> List<FfiFiledReport>) {
         context.dataStore.edit { prefs ->
-            val existing = decodeReports(prefs[KEY_FILED_REPORTS])
-                .filterNot { it.reportId == report.reportId }
             prefs[KEY_FILED_REPORTS] =
-                encodeReports((listOf(report) + existing).take(FiledReportRecord.MAX_RECORDS))
-        }
-    }
-
-    suspend fun setSeenReplies(reportId: String, replies: Int) {
-        context.dataStore.edit { prefs ->
-            prefs[KEY_FILED_REPORTS] = encodeReports(
-                decodeReports(prefs[KEY_FILED_REPORTS]).map {
-                    if (it.reportId == reportId) it.copy(seenReplies = replies) else it
-                }
-            )
-        }
-    }
-
-    suspend fun removeFiledReport(reportId: String) {
-        context.dataStore.edit { prefs ->
-            prefs[KEY_FILED_REPORTS] = encodeReports(
-                decodeReports(prefs[KEY_FILED_REPORTS]).filterNot { it.reportId == reportId }
-            )
+                filedReportsEncode(change(filedReportsDecode(prefs[KEY_FILED_REPORTS].orEmpty())))
         }
     }
 

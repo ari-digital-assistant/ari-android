@@ -13,7 +13,6 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import dev.heyari.ari.data.SettingsRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
@@ -36,20 +35,13 @@ class ReportReplyWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val now = System.currentTimeMillis()
-        val reports = settings.filedReports.first().filterNot { it.isExpired(now) }
-        for (report in reports) {
-            val replies = try {
-                client.replies(report.reportId, report.deleteToken)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "reply check failed, trying again later", e)
-                return Result.retry()
-            } ?: continue
-            if (replies > report.seenReplies) notifier.notify(report)
-            // Lower too, when a reply was deleted, so the next one still counts as new.
-            if (replies != report.seenReplies) settings.setSeenReplies(report.reportId, replies)
+        val check = client.checkReplies(settings.filedReports.first())
+        check.replied.forEach { notifier.notify(it) }
+        // Lower too, when a reply was deleted, so the next one still counts as new.
+        check.changed.forEach { settings.setSeenReplies(it.reportId, it.seenReplies) }
+        if (check.retry) {
+            Log.w(TAG, "reply check failed, trying again later")
+            return Result.retry()
         }
         return Result.success()
     }

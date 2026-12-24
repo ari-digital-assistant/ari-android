@@ -18,13 +18,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heyari.ari.R
-import dev.heyari.ari.bugreport.FiledReportRecord
+import dev.heyari.ari.bugreport.expiresAtMillis
+import dev.heyari.ari.bugreport.isExpired
+import uniffi.ari_ffi.FfiFiledReport
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 import java.time.Instant
 import java.time.ZoneId
@@ -116,7 +119,7 @@ fun MyReportsPage(
 
 @Composable
 private fun ReportRow(
-    report: FiledReportRecord,
+    report: FfiFiledReport,
     busy: Boolean,
     onOpen: () -> Unit,
     onWithdraw: () -> Unit,
@@ -137,14 +140,14 @@ private fun ReportRow(
                 text = if (expired) {
                     stringResource(
                         R.string.my_reports_meta_expired,
-                        report.issueNumber,
-                        formatDate(report.filedAtMillis),
+                        report.issueNumber.toLong(),
+                        formatDate(report.filedAtMs),
                     )
                 } else {
                     stringResource(
                         R.string.my_reports_meta,
-                        report.issueNumber,
-                        formatDate(report.filedAtMillis),
+                        report.issueNumber.toLong(),
+                        formatDate(report.filedAtMs),
                         formatDate(report.expiresAtMillis),
                     )
                 },
@@ -154,12 +157,18 @@ private fun ReportRow(
             Row(
                 modifier = Modifier.padding(top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onOpen, enabled = !busy) {
                     Text(stringResource(R.string.my_reports_view))
                 }
                 if (busy) {
-                    CircularProgressIndicator(Modifier.size(20.dp).padding(top = 8.dp))
+                    // Padding outside the size, so the circle stays round:
+                    // inside it squashed the spinner into a wobbling oval.
+                    CircularProgressIndicator(
+                        modifier = Modifier.padding(horizontal = 12.dp).size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
                 } else if (!expired) {
                     TextButton(onClick = onWithdraw) {
                         Text(stringResource(R.string.my_reports_withdraw))

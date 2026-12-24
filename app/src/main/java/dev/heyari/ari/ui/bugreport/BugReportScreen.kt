@@ -37,8 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heyari.ari.R
-import dev.heyari.ari.bugreport.AttachmentKind
-import dev.heyari.ari.bugreport.AttachmentOffer
+import dev.heyari.ari.bugreport.bytes
+import uniffi.ari_ffi.FfiAttachmentKind
+import uniffi.ari_ffi.FfiAttachmentOffer
 import dev.heyari.ari.ui.formatBytes
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 
@@ -219,7 +220,7 @@ private fun ConsentCard(consented: Boolean, onChange: (Boolean) -> Unit) {
 
 @Composable
 private fun AttachmentRow(
-    offer: AttachmentOffer,
+    offer: FfiAttachmentOffer,
     checked: Boolean,
     enabled: Boolean,
     onToggle: () -> Unit,
@@ -385,7 +386,7 @@ private fun SentStep(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(
-            text = stringResource(R.string.bug_report_issue_number, filed.issueNumber),
+            text = stringResource(R.string.bug_report_issue_number, filed.issueNumber.toLong()),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(16.dp),
         )
@@ -439,14 +440,14 @@ private fun ErrorText(text: String) {
     )
 }
 
-private val AttachmentKind.labelRes: Int
+private val FfiAttachmentKind.labelRes: Int
     get() = when (this) {
-        AttachmentKind.LOGCAT -> R.string.bug_report_file_logcat
-        AttachmentKind.SCREENSHOT -> R.string.bug_report_file_screenshot
-        AttachmentKind.CONVERSATION -> R.string.bug_report_file_conversation
-        AttachmentKind.COMMANDS -> R.string.bug_report_file_commands
-        AttachmentKind.WAKE_AUDIO -> R.string.bug_report_file_wake_audio
-        AttachmentKind.ALL_AUDIO -> R.string.bug_report_file_all_audio
+        FfiAttachmentKind.LOG -> R.string.bug_report_file_logcat
+        FfiAttachmentKind.SCREENSHOT -> R.string.bug_report_file_screenshot
+        FfiAttachmentKind.CONVERSATION -> R.string.bug_report_file_conversation
+        FfiAttachmentKind.COMMANDS -> R.string.bug_report_file_commands
+        FfiAttachmentKind.WAKE_AUDIO -> R.string.bug_report_file_wake_audio
+        FfiAttachmentKind.ALL_AUDIO -> R.string.bug_report_file_all_audio
     }
 
 /**
@@ -455,21 +456,21 @@ private val AttachmentKind.labelRes: Int
  * much of it there is.
  */
 @Composable
-private fun AttachmentOffer.summary(): String = when (kind) {
+private fun FfiAttachmentOffer.summary(): String = when (kind) {
     // The log is the one attachment nobody can picture the size of, and it is
     // ticked by default, so the size goes next to the reassurance rather than
     // instead of it.
-    AttachmentKind.LOGCAT -> stringResource(
+    FfiAttachmentKind.LOG -> stringResource(
         R.string.bug_report_file_count_size,
         stringResource(R.string.bug_report_file_logcat_note),
-        formatBytes(bytes),
+        formatBytes(bytes.toLong()),
     )
-    AttachmentKind.SCREENSHOT -> stringResource(R.string.bug_report_file_screenshot_note)
-    AttachmentKind.CONVERSATION ->
-        pluralStringResource(R.plurals.bug_report_turns, fileCount, fileCount)
+    FfiAttachmentKind.SCREENSHOT -> stringResource(R.string.bug_report_file_screenshot_note)
+    FfiAttachmentKind.CONVERSATION ->
+        pluralStringResource(R.plurals.bug_report_turns, files.toInt(), files.toInt())
     else -> stringResource(
         R.string.bug_report_file_count_size,
-        pluralStringResource(R.plurals.bug_report_recordings, fileCount, fileCount),
-        formatBytes(bytes),
+        pluralStringResource(R.plurals.bug_report_recordings, files.toInt(), files.toInt()),
+        formatBytes(bytes.toLong()),
     )
 }

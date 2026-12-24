@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.heyari.ari.R
 import javax.inject.Inject
 import javax.inject.Singleton
+import uniffi.ari_ffi.FfiFiledReport
 
 /**
  * Posts "someone replied to your bug report", one notification per report.
@@ -22,13 +23,13 @@ import javax.inject.Singleton
 class ReportReplyNotifier @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
-    fun notify(report: FiledReportRecord) {
+    fun notify(report: FfiFiledReport) {
         val manager = context.getSystemService<NotificationManager>() ?: return
         ensureChannel(manager)
 
         val open = PendingIntent.getActivity(
             context,
-            report.issueNumber,
+            report.issueNumber.toInt(),
             Intent(Intent.ACTION_VIEW, report.issueUrl.toUri()),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -41,7 +42,7 @@ class ReportReplyNotifier @Inject constructor(
             .build()
         // Tagged, so the issue number can be the id without colliding with
         // the app's other notification ids.
-        manager.notify(NOTIFICATION_TAG, report.issueNumber, notification)
+        manager.notify(NOTIFICATION_TAG, report.issueNumber.toInt(), notification)
     }
 
     private fun ensureChannel(manager: NotificationManager) {
