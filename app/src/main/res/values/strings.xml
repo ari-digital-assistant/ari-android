@@ -985,16 +985,14 @@
     <string name="whats_new_dismiss">Got it</string>
     <string name="whats_new_changelog">Full changelog</string>
     <string name="whats_new_skill_updates">Some of this comes as skill updates. Install them from the banner on the home screen when it appears.</string>
-    <string name="whats_new_0_4_0_pair_title">Pair with your computer</string>
-    <string name="whats_new_0_4_0_pair_body">Pair this phone with Ari on a computer: in Settings, Devices, scan the QR code from Ari\'s settings on the computer, or type its 8-digit code. They find each other on your Wi-Fi, or over Bluetooth when they aren\'t on the same network.</string>
-    <string name="whats_new_0_4_0_one_answer_title">One answer, not two</string>
-    <string name="whats_new_0_4_0_one_answer_body">When the phone and a paired computer both hear “Hey Ari”, only one answers: the one you\'re using, or else the one that heard you best.</string>
-    <string name="whats_new_0_4_0_handoff_title">Carry on elsewhere</string>
-    <string name="whats_new_0_4_0_handoff_body">Say “continue this on my laptop” and the conversation moves to that device, which carries on from where you were. A conversation handed to the phone joins the end of the chat.</string>
-    <string name="whats_new_0_4_0_standby_title">Alarms that follow you</string>
-    <string name="whats_new_0_4_0_standby_body">Alarms and timers set on a paired computer ring on the phone when the computer goes to sleep, loses touch, or you\'re away from it. A timer that moves to the phone becomes the phone\'s own, so “cancel the pasta timer” works there.</string>
-    <string name="whats_new_0_4_0_more_title">Smaller changes</string>
-    <string name="whats_new_0_4_0_more_body">Skill settings use dropdowns, and an installed skill\'s page opens on them. Skills show their proper names. “What time does Tesco close” goes to the assistant, turning the phone sideways no longer ends a conversation, and a skill this Ari can\'t run is no longer offered.</string>
+    <string name="whats_new_1_0_0_released_title">Out of testing</string>
+    <string name="whats_new_1_0_0_released_body">This is Ari\'s first public release. Thank you for testing it, and for every bug you reported.</string>
+    <string name="whats_new_1_0_0_bugs_title">The bug button is gone</string>
+    <string name="whats_new_1_0_0_bugs_body">It was only for testing. To report a problem now, go to About and tap View on GitHub. Reports you\'ve already sent are in Settings, Debug, My Reports.</string>
+    <string name="whats_new_1_0_0_location_title">Your location and privacy</string>
+    <string name="whats_new_1_0_0_location_body">Places explains how Ari uses your location before Android asks for it. Ari\'s privacy policy is now in About.</string>
+    <string name="whats_new_1_0_0_more_title">Smaller changes</string>
+    <string name="whats_new_1_0_0_more_body">“Finish setting up listening” goes away once listening is set back to Always or Never. Withdrawing a bug report with no connection no longer closes Ari.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">This phone\'s name</string>

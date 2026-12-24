@@ -2,11 +2,10 @@ package dev.heyari.ari.ui.whatsnew
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Devices
-import androidx.compose.material.icons.filled.Hearing
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.heyari.ari.R
 
@@ -18,14 +17,13 @@ import dev.heyari.ari.R
  * them shows nothing rather than the previous release's news.
  */
 internal object WhatsNew {
-    const val VERSION = "0.4.0"
+    const val VERSION = "1.0.0"
 
     val items = listOf(
-        WhatsNewItem(Icons.Default.Devices, R.string.whats_new_0_4_0_pair_title, R.string.whats_new_0_4_0_pair_body),
-        WhatsNewItem(Icons.Default.Hearing, R.string.whats_new_0_4_0_one_answer_title, R.string.whats_new_0_4_0_one_answer_body),
-        WhatsNewItem(Icons.Default.SwapHoriz, R.string.whats_new_0_4_0_handoff_title, R.string.whats_new_0_4_0_handoff_body),
-        WhatsNewItem(Icons.Default.Alarm, R.string.whats_new_0_4_0_standby_title, R.string.whats_new_0_4_0_standby_body),
-        WhatsNewItem(Icons.Default.Build, R.string.whats_new_0_4_0_more_title, R.string.whats_new_0_4_0_more_body),
+        WhatsNewItem(Icons.Default.Celebration, R.string.whats_new_1_0_0_released_title, R.string.whats_new_1_0_0_released_body),
+        WhatsNewItem(Icons.Default.BugReport, R.string.whats_new_1_0_0_bugs_title, R.string.whats_new_1_0_0_bugs_body),
+        WhatsNewItem(Icons.Default.LocationOn, R.string.whats_new_1_0_0_location_title, R.string.whats_new_1_0_0_location_body),
+        WhatsNewItem(Icons.Default.Build, R.string.whats_new_1_0_0_more_title, R.string.whats_new_1_0_0_more_body),
     )
 
     /**
@@ -33,7 +31,7 @@ internal object WhatsNew {
      * with the app. True when some of [items] arrive that way, so the dialog
      * says where to get them.
      */
-    const val NEEDS_SKILL_UPDATES = true
+    const val NEEDS_SKILL_UPDATES = false
 
     /** Every change in every release, for whoever wants more than these few lines. */
     const val CHANGELOG_URL = "https://github.com/ari-digital-assistant/ari-android/blob/main/CHANGELOG.md"

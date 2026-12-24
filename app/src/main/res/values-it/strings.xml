@@ -968,16 +968,14 @@
     <string name="whats_new_dismiss">Ho capito</string>
     <string name="whats_new_changelog">Tutte le modifiche</string>
     <string name="whats_new_skill_updates">Alcune novità arrivano come aggiornamenti delle skill. Installali dal banner nella schermata principale quando compare.</string>
-    <string name="whats_new_0_4_0_pair_title">Abbina il computer</string>
-    <string name="whats_new_0_4_0_pair_body">Abbina questo telefono ad Ari su un computer: in Impostazioni, Dispositivi, inquadra il codice QR nelle impostazioni di Ari sul computer, oppure digita il suo codice di 8 cifre. Si trovano sulla tua rete Wi-Fi, o via Bluetooth quando non sono sulla stessa rete.</string>
-    <string name="whats_new_0_4_0_one_answer_title">Una risposta, non due</string>
-    <string name="whats_new_0_4_0_one_answer_body">Quando il telefono e un computer abbinato sentono entrambi “Hey Ari”, risponde uno solo: quello che stai usando, altrimenti quello che ti ha sentito meglio.</string>
-    <string name="whats_new_0_4_0_handoff_title">Continua altrove</string>
-    <string name="whats_new_0_4_0_handoff_body">Di\' “continua sul mio portatile” e la conversazione passa a quel dispositivo, che riprende da dove eri rimasto. Una conversazione passata al telefono si aggiunge in fondo alla chat.</string>
-    <string name="whats_new_0_4_0_standby_title">Sveglie che ti seguono</string>
-    <string name="whats_new_0_4_0_standby_body">Sveglie e timer impostati su un computer abbinato suonano sul telefono quando il computer va in sospensione, perde il contatto o sei lontano da lui. Un timer che passa al telefono diventa suo, quindi “annulla il timer della pasta” funziona lì.</string>
-    <string name="whats_new_0_4_0_more_title">Altre modifiche</string>
-    <string name="whats_new_0_4_0_more_body">Le impostazioni delle skill usano menu a tendina, e la pagina di una skill installata si apre su di esse. Le skill mostrano il loro vero nome. “A che ora chiude il supermercato” va all\'assistente, ruotare il telefono non chiude più la conversazione, e una skill che questo Ari non può eseguire non viene più proposta.</string>
+    <string name="whats_new_1_0_0_released_title">Fine dei test</string>
+    <string name="whats_new_1_0_0_released_body">Questa è la prima versione pubblica di Ari. Grazie per averlo provato e per ogni bug che hai segnalato.</string>
+    <string name="whats_new_1_0_0_bugs_title">Il pulsante dei bug non c\'è più</string>
+    <string name="whats_new_1_0_0_bugs_body">Serviva solo per i test. Per segnalare un problema ora, vai in Informazioni e tocca Vedi su GitHub. Le segnalazioni che hai già inviato sono in Impostazioni, Debug, Le mie segnalazioni.</string>
+    <string name="whats_new_1_0_0_location_title">La tua posizione e la privacy</string>
+    <string name="whats_new_1_0_0_location_body">Luoghi spiega come Ari usa la tua posizione prima che Android la chieda. L\'informativa sulla privacy di Ari ora è in Informazioni.</string>
+    <string name="whats_new_1_0_0_more_title">Altre modifiche</string>
+    <string name="whats_new_1_0_0_more_body">“Completa la configurazione dell\'ascolto” scompare quando l\'ascolto torna su Sempre o Mai. Ritirare una segnalazione senza connessione non chiude più Ari.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">Nome di questo telefono</string>

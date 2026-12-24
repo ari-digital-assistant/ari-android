@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
+The first public release.
+
 ### Added
 
 - About has a link to Ari's privacy policy.
@@ -15,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The button for reporting a bug is only in testing builds. In this one, report a problem
+  on GitHub, which About links to.
 - Bug reports and reports about an answer or a skill are now sent by the engine, the same
   code Ari for Linux uses. They look and work as before.
 - The check for newer speech and assistant models now follows the engine's rules, the same
