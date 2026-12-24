@@ -276,6 +276,8 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_github">View on GitHub</string>
     <string name="about_github_url">https://github.com/ari-digital-assistant/ari-android</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_privacy_url">https://heyari.dev/privacy</string>
 
     <!-- In-app update banner -->
     <string name="update_banner_model_one">1 model update available</string>

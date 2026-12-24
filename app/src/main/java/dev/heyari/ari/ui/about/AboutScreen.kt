@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,6 +67,12 @@ fun AboutScreen(onBack: () -> Unit) {
                 context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
             }) {
                 Text(stringResource(R.string.about_github))
+            }
+            val privacyUrl = stringResource(R.string.about_privacy_url)
+            TextButton(onClick = {
+                context.startActivity(Intent(Intent.ACTION_VIEW, privacyUrl.toUri()))
+            }) {
+                Text(stringResource(R.string.about_privacy))
             }
         }
     }

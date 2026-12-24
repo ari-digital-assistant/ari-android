@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+### Added
+
+- About has a link to Ari's privacy policy.
+
 ### Changed
 
 - Bug reports and reports about an answer or a skill are now sent by the engine, the same
