@@ -8,18 +8,16 @@ import dev.heyari.ari.stt.SttModel
 import dev.heyari.ari.stt.SttModelNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Unit tests for the encode/decode/fingerprint round-trip used by
- * [UpdatesRepository] to persist pending updates in DataStore.
+ * Unit tests for the encode/decode round-trip used by [UpdatesRepository] to
+ * persist pending updates in DataStore.
  *
  * The encoding is hand-rolled (NSV with Unicode SOH/STX separators) so we
- * lock in the contract: round-trip preserves every field, fingerprint is
- * stable under reordering, and a different version flips the fingerprint.
+ * lock in the contract: round-trip preserves every field.
  */
 class UpdatesRepositoryCodecTest {
 
@@ -62,45 +60,6 @@ class UpdatesRepositoryCodecTest {
     fun `decode of empty payload returns empty list`() {
         assertEquals(emptyList<PendingUpdateSummary>(), UpdatesRepository.decode(null))
         assertEquals(emptyList<PendingUpdateSummary>(), UpdatesRepository.decode(""))
-    }
-
-    @Test
-    fun `fingerprint is stable across order`() {
-        // The user-facing list might be sorted differently than the
-        // worker's emit order; the gate must treat both as the same set.
-        val fp1 = UpdatesRepository.fingerprint(listOf(a, b))
-        val fp2 = UpdatesRepository.fingerprint(listOf(b, a))
-        assertEquals(fp1, fp2)
-    }
-
-    @Test
-    fun `fingerprint flips when an available version changes`() {
-        val fp1 = UpdatesRepository.fingerprint(listOf(a))
-        val fp2 = UpdatesRepository.fingerprint(listOf(a.copy(availableVersion = "1.4.0")))
-        assertNotEquals(fp1, fp2)
-    }
-
-    @Test
-    fun `fingerprint ignores installed version differences`() {
-        // Whether the user is on 1.2.0 or 1.2.1 of the existing build, if
-        // the available version is the same, it's still the same "ready
-        // for v1.3.0" update set. This keeps re-notifies to a minimum
-        // when only the installed side moves.
-        val fp1 = UpdatesRepository.fingerprint(listOf(a))
-        val fp2 = UpdatesRepository.fingerprint(listOf(a.copy(installedVersion = "1.2.1")))
-        assertEquals(fp1, fp2)
-    }
-
-    @Test
-    fun `fingerprint changes when set membership changes`() {
-        val fp1 = UpdatesRepository.fingerprint(listOf(a))
-        val fp2 = UpdatesRepository.fingerprint(listOf(a, b))
-        assertNotEquals(fp1, fp2)
-    }
-
-    @Test
-    fun `fingerprint of empty list is empty string`() {
-        assertEquals("", UpdatesRepository.fingerprint(emptyList()))
     }
 
     @Test

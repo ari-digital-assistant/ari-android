@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bug reports and reports about an answer or a skill are now sent by the engine, the same
   code Ari for Linux uses. They look and work as before.
+- The check for newer speech and assistant models now follows the engine's rules, the same
+  ones Ari for Linux uses. It works as before.
 
 ### Fixed
 

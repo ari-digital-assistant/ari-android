@@ -1,83 +1,44 @@
 package dev.heyari.ari.models
 
 import android.util.Log
-import org.json.JSONArray
-import org.json.JSONObject
+import uniffi.ari_ffi.FfiInstalledFile
+import uniffi.ari_ffi.installedModelRecord
+import uniffi.ari_ffi.installedModelVersion
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 
 /**
- * Per-model `version.json` sidecar living next to the model file(s).
+ * Per-model `version.json` sidecar living next to the model file(s). What
+ * it says is the engine's (`ari_core::model_updates`); this keeps it on disk.
  *
- * For single-file models (LLM tier), the sidecar lives in the
- * same directory as the GGUF and records `{ version, sha256 }`. For
- * multi-file bundles (STT), it records the bundle version plus a
- * per-file sha256 list so callers can verify any individual file
- * survived disk corruption.
- *
- * Reads on existing installs without a sidecar return [UNKNOWN_VERSION],
- * which the auto-update checker treats as "always stale" so the next
- * scheduled check offers a one-time re-download to bring the user onto
- * the manifest-tracked path. This is a deliberate, observable migration
- * step — silent best-effort version inference would be worse.
+ * Existing installs without a sidecar read as [UNKNOWN_VERSION], which the
+ * auto-update checker treats as "always stale" so the next scheduled check
+ * offers a one-time re-download to bring the user onto the manifest-tracked
+ * path. This is a deliberate, observable migration step: silent best-effort
+ * version inference would be worse.
  */
 object InstalledModelMetadata {
-    const val SIDECAR_FILENAME = "version.json"
-    const val UNKNOWN_VERSION = "unknown"
+    private const val SIDECAR_FILENAME = "version.json"
     private const val TAG = "InstalledModelMetadata"
 
-    /** Read the sidecar in [modelDir]. Returns null if no sidecar found. */
-    fun read(modelDir: File): InstalledVersion? {
+    val UNKNOWN_VERSION: String by lazy { installedModelVersion(null) }
+
+    /** The version in [modelDir]'s sidecar; missing or corrupt reads as [UNKNOWN_VERSION]. */
+    fun readVersion(modelDir: File): String {
         val sidecar = File(modelDir, SIDECAR_FILENAME)
-        if (!sidecar.isFile) return null
+        if (!sidecar.isFile) return UNKNOWN_VERSION
         return try {
-            val obj = JSONObject(sidecar.readText())
-            val version = obj.getString("version")
-            val files = if (obj.has("files")) {
-                val arr = obj.getJSONArray("files")
-                List(arr.length()) { i ->
-                    val f = arr.getJSONObject(i)
-                    InstalledFile(name = f.getString("name"), sha256 = f.getString("sha256"))
-                }
-            } else {
-                listOf(InstalledFile(name = obj.optString("name", ""), sha256 = obj.getString("sha256")))
-            }
-            InstalledVersion(version, files)
-        } catch (e: Exception) {
-            Log.w(TAG, "failed to parse sidecar at ${sidecar.absolutePath}", e)
-            null
+            installedModelVersion(sidecar.readText())
+        } catch (e: IOException) {
+            Log.w(TAG, "failed to read sidecar at ${sidecar.absolutePath}", e)
+            UNKNOWN_VERSION
         }
     }
 
-    /** Read just the version string; treats missing/corrupt as [UNKNOWN_VERSION]. */
-    fun readVersion(modelDir: File): String = read(modelDir)?.version ?: UNKNOWN_VERSION
-
-    /** Write a single-file sidecar (LLM tier). */
-    fun writeSingle(
-        modelDir: File,
-        version: String,
-        fileName: String,
-        sha256: String,
-    ) {
-        val obj = JSONObject().apply {
-            put("version", version)
-            put("name", fileName)
-            put("sha256", sha256)
-        }
-        File(modelDir, SIDECAR_FILENAME).writeText(obj.toString())
-    }
-
-    /** Write a multi-file bundle sidecar (STT). */
-    fun writeBundle(modelDir: File, version: String, files: List<InstalledFile>) {
-        val arr = JSONArray()
-        for (f in files) {
-            arr.put(JSONObject().put("name", f.name).put("sha256", f.sha256))
-        }
-        val obj = JSONObject().apply {
-            put("version", version)
-            put("files", arr)
-        }
-        File(modelDir, SIDECAR_FILENAME).writeText(obj.toString())
+    /** Write the sidecar for the [files] installed at [version]. */
+    fun write(modelDir: File, version: String, files: List<FfiInstalledFile>) {
+        File(modelDir, SIDECAR_FILENAME).writeText(installedModelRecord(version, files))
     }
 
     /**
@@ -98,10 +59,3 @@ object InstalledModelMetadata {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 }
-
-data class InstalledVersion(
-    val version: String,
-    val files: List<InstalledFile>,
-)
-
-data class InstalledFile(val name: String, val sha256: String)

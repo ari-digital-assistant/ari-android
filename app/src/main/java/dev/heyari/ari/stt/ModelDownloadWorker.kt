@@ -8,11 +8,11 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import dev.heyari.ari.models.InstalledFile
 import dev.heyari.ari.models.InstalledModelMetadata
 import dev.heyari.ari.models.ModelManifest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.ari_ffi.FfiInstalledFile
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -75,7 +75,7 @@ class ModelDownloadWorker @AssistedInject constructor(
         val totalBytes = manifest?.totalSizeBytes ?: model.totalBytes
 
         try {
-            val installedFiles = mutableListOf<InstalledFile>()
+            val installedFiles = mutableListOf<FfiInstalledFile>()
             var bytesSoFar = 0L
 
             for (planned in plannedFiles) {
@@ -89,7 +89,7 @@ class ModelDownloadWorker @AssistedInject constructor(
                     } ?: true
                     if (matchesExisting) {
                         bytesSoFar += target.length()
-                        installedFiles += InstalledFile(
+                        installedFiles += FfiInstalledFile(
                             name = planned.name,
                             sha256 = planned.expectedSha
                                 ?: InstalledModelMetadata.sha256Hex(target),
@@ -113,10 +113,10 @@ class ModelDownloadWorker @AssistedInject constructor(
                 )
                 if (isStopped) return@withContext Result.failure()
                 bytesSoFar += fileBytes
-                installedFiles += InstalledFile(name = planned.name, sha256 = actualSha)
+                installedFiles += FfiInstalledFile(name = planned.name, sha256 = actualSha)
             }
 
-            InstalledModelMetadata.writeBundle(modelDir = dir, version = version, files = installedFiles)
+            InstalledModelMetadata.write(modelDir = dir, version = version, files = installedFiles)
 
             setProgress(workDataOf(
                 KEY_BYTES_SO_FAR to totalBytes,

@@ -1422,9 +1422,17 @@ external fun uniffi_ari_ffi_checksum_func_parse_presentation_envelope(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_resolve_card_press(
 ): Short
+external fun uniffi_ari_ffi_checksum_func_installed_model_record(
+): Short
+external fun uniffi_ari_ffi_checksum_func_installed_model_version(
+): Short
+external fun uniffi_ari_ffi_checksum_func_is_model_update(
+): Short
 external fun uniffi_ari_ffi_checksum_func_llm_models(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_parse_model_manifest(
+): Short
+external fun uniffi_ari_ffi_checksum_func_pending_updates_key(
 ): Short
 external fun uniffi_ari_ffi_checksum_func_phone_memory_fit(
 ): Short
@@ -2550,9 +2558,17 @@ external fun uniffi_ari_ffi_fn_func_parse_presentation_envelope(`json`: RustBuff
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_resolve_card_press(`id`: RustBuffer.ByValue,`utterance`: RustBuffer.ByValue,`speak`: RustBuffer.ByValue,`onCancel`: RustBuffer.ByValue,`alertId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_installed_model_record(`version`: RustBuffer.ByValue,`files`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_installed_model_version(`record`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_is_model_update(`available`: RustBuffer.ByValue,`installed`: RustBuffer.ByValue,`skipped`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
 external fun uniffi_ari_ffi_fn_func_llm_models(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_parse_model_manifest(`json`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+external fun uniffi_ari_ffi_fn_func_pending_updates_key(`pending`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_func_phone_memory_fit(`modelId`: RustBuffer.ByValue,`phoneGb`: Int,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -2829,10 +2845,22 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_func_resolve_card_press() != 64071.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_ari_ffi_checksum_func_installed_model_record() != 46446.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_installed_model_version() != 3363.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_is_model_update() != 63127.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_ari_ffi_checksum_func_llm_models() != 56209.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_parse_model_manifest() != 43704.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_func_pending_updates_key() != 9899.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_func_phone_memory_fit() != 62837.toShort()) {
@@ -19258,6 +19286,47 @@ public object FfiConverterTypeFfiInsertTaskParams: FfiConverterRustBuffer<FfiIns
 
 
 /**
+ * A file of an installed model, as its record lists it.
+ */
+data class FfiInstalledFile (
+    var `name`: kotlin.String
+    , 
+    var `sha256`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiInstalledFile: FfiConverterRustBuffer<FfiInstalledFile> {
+    override fun read(buf: ByteBuffer): FfiInstalledFile {
+        return FfiInstalledFile(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiInstalledFile) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`sha256`)
+    )
+
+    override fun write(value: FfiInstalledFile, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`sha256`, buf)
+    }
+}
+
+
+
+/**
  * One already-installed skill, flattened into a uniffi-safe record.
  */
 data class FfiInstalledSkill (
@@ -20480,6 +20549,47 @@ public object FfiConverterTypeFfiPairedDevice: FfiConverterRustBuffer<FfiPairedD
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`name`, buf)
             FfiConverterTypeFfiDeviceKind.write(value.`kind`, buf)
+    }
+}
+
+
+
+/**
+ * An update waiting: a model's or a skill's id, and the version on offer.
+ */
+data class FfiPendingUpdate (
+    var `id`: kotlin.String
+    , 
+    var `availableVersion`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiPendingUpdate: FfiConverterRustBuffer<FfiPendingUpdate> {
+    override fun read(buf: ByteBuffer): FfiPendingUpdate {
+        return FfiPendingUpdate(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiPendingUpdate) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`availableVersion`)
+    )
+
+    override fun write(value: FfiPendingUpdate, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`availableVersion`, buf)
     }
 }
 
@@ -27911,6 +28021,34 @@ public object FfiConverterSequenceTypeFfiIconText: FfiConverterRustBuffer<List<F
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeFfiInstalledFile: FfiConverterRustBuffer<List<FfiInstalledFile>> {
+    override fun read(buf: ByteBuffer): List<FfiInstalledFile> {
+        val len = buf.getInt()
+        return List<FfiInstalledFile>(len) {
+            FfiConverterTypeFfiInstalledFile.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiInstalledFile>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiInstalledFile.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiInstalledFile>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiInstalledFile.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeFfiInstalledSkill: FfiConverterRustBuffer<List<FfiInstalledSkill>> {
     override fun read(buf: ByteBuffer): List<FfiInstalledSkill> {
         val len = buf.getInt()
@@ -28153,6 +28291,34 @@ public object FfiConverterSequenceTypeFfiPairedDevice: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeFfiPairedDevice.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiPendingUpdate: FfiConverterRustBuffer<List<FfiPendingUpdate>> {
+    override fun read(buf: ByteBuffer): List<FfiPendingUpdate> {
+        val len = buf.getInt()
+        return List<FfiPendingUpdate>(len) {
+            FfiConverterTypeFfiPendingUpdate.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiPendingUpdate>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiPendingUpdate.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiPendingUpdate>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiPendingUpdate.write(it, buf)
         }
     }
 }
@@ -29222,6 +29388,47 @@ public object FfiConverterMapStringTypeFfiBackupSetting: FfiConverterRustBuffer<
     
 
         /**
+         * The record to keep beside a model installed at `version`
+         * ([`ari_core::model_updates::record`]).
+         */ fun `installedModelRecord`(`version`: kotlin.String, `files`: List<FfiInstalledFile>): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_installed_model_record(
+    
+        FfiConverterString.lower(`version`),FfiConverterSequenceTypeFfiInstalledFile.lower(`files`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The version a model's record says is installed, `unknown` without one.
+         */ fun `installedModelVersion`(`record`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_installed_model_version(
+    
+        FfiConverterOptionalString.lower(`record`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Whether a manifest at `available` is an update for a model at `installed`,
+         * unless the user skipped it.
+         */ fun `isModelUpdate`(`available`: kotlin.String, `installed`: kotlin.String, `skipped`: kotlin.String?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_is_model_update(
+    
+        FfiConverterString.lower(`available`),FfiConverterString.lower(`installed`),FfiConverterOptionalString.lower(`skipped`),_status)
+}
+    )
+    }
+    
+
+        /**
          * Every model the on-device assistant offers, smallest tier first.
          */ fun `llmModels`(): List<FfiLlmModel> {
             return FfiConverterSequenceTypeFfiLlmModel.lift(
@@ -29243,6 +29450,20 @@ public object FfiConverterMapStringTypeFfiBackupSetting: FfiConverterRustBuffer<
     UniffiLib.uniffi_ari_ffi_fn_func_parse_model_manifest(
     
         FfiConverterString.lower(`json`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The updates waiting as one key, the same in any order, to remember which
+         * the user has been told about ([`ari_core::model_updates::pending_key`]).
+         */ fun `pendingUpdatesKey`(`pending`: List<FfiPendingUpdate>): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_func_pending_updates_key(
+    
+        FfiConverterSequenceTypeFfiPendingUpdate.lower(`pending`),_status)
 }
     )
     }

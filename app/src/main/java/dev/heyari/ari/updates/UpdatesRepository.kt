@@ -10,7 +10,9 @@ import dev.heyari.ari.updates.UpdatesPreferences.Category
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import uniffi.ari_ffi.FfiPendingUpdate
 import uniffi.ari_ffi.FfiSkillUpdate
+import uniffi.ari_ffi.pendingUpdatesKey
 import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
@@ -235,13 +237,11 @@ class UpdatesRepository @Inject constructor(
             }
         }
 
-        internal fun fingerprint(items: List<PendingUpdateSummary>): String {
+        /** The engine's key for [items], hashed as the stored ones are. */
+        private fun fingerprint(items: List<PendingUpdateSummary>): String {
             if (items.isEmpty()) return ""
-            val canonical = items
-                .map { "${it.id}@${it.availableVersion}" }
-                .sorted()
-                .joinToString(",")
-            val digest = MessageDigest.getInstance("SHA-1").digest(canonical.toByteArray())
+            val key = pendingUpdatesKey(items.map { FfiPendingUpdate(it.id, it.availableVersion) })
+            val digest = MessageDigest.getInstance("SHA-1").digest(key.toByteArray())
             return digest.joinToString("") { "%02x".format(it) }
         }
     }

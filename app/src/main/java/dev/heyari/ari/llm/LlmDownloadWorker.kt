@@ -22,6 +22,7 @@ import dev.heyari.ari.models.ModelManifest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import uniffi.ari_ffi.FfiInstalledFile
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -183,11 +184,10 @@ class LlmDownloadWorker @AssistedInject constructor(
             if (!part.renameTo(target)) {
                 throw RuntimeException("Failed to rename ${part.name} to ${target.name}")
             }
-            InstalledModelMetadata.writeSingle(
+            InstalledModelMetadata.write(
                 modelDir = dir,
                 version = version,
-                fileName = model.fileName,
-                sha256 = actualSha,
+                files = listOf(FfiInstalledFile(name = model.fileName, sha256 = actualSha)),
             )
             model.legacyFileName?.let { File(dir, it).delete() }
 

@@ -15,6 +15,7 @@ import dev.heyari.ari.stt.SttModelRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import uniffi.ari_ffi.isModelUpdate
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
@@ -140,13 +141,8 @@ class ModelUpdateChecker @Inject constructor(
         installedVersion: String,
     ): ModelUpdate? {
         val manifest = fetchManifest(manifestUrl) ?: return null
-        if (manifest.version == installedVersion) return null
-
         val skipped = autoUpdatePreferences.skippedVersion(target.key).first()
-        if (skipped == manifest.version) {
-            Log.i(TAG, "${target.key}: ${manifest.version} matches user-skipped version, suppressing")
-            return null
-        }
+        if (!isModelUpdate(manifest.version, installedVersion, skipped)) return null
 
         return ModelUpdate(target = target, installedVersion = installedVersion, manifest = manifest)
     }
