@@ -701,6 +701,11 @@ class ConversationViewModel @Inject constructor(
         }
     }
 
+    fun declineExactAlarms() {
+        _state.update { it.copy(setupGaps = it.setupGaps.copy(alarmsMayBeLate = false)) }
+        viewModelScope.launch { settingsRepository.setExactAlarmsDeclined() }
+    }
+
     /**
      * Ask the engine what the empty conversation shows, off the main thread,
      * and put it in [ConversationState.welcome]. Gathers the installed skills

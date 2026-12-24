@@ -22,9 +22,9 @@ import javax.inject.Singleton
  * is wrong here (Doze rate-limits to ~minutes); `AlarmManager` with
  * `setExactAndAllowWhileIdle` is the right primitive.
  *
- * Permission story is at the manifest level — see `USE_EXACT_ALARM` +
- * `SCHEDULE_EXACT_ALARM` in AndroidManifest.xml. The `SecurityException`
- * catch handles OEM skins that revoke at runtime.
+ * Exact alarms are the user's to allow ([canSetExactAlarms]). The
+ * `SecurityException` catch covers them not being, and the alarm then fires
+ * late, by minutes for a long timer.
  */
 @Singleton
 class CardAlarmScheduler @Inject constructor(

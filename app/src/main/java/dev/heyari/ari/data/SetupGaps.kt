@@ -2,6 +2,8 @@ package dev.heyari.ari.data
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.heyari.ari.actions.canSetExactAlarms
+import dev.heyari.ari.devices.PairedDevices
 import dev.heyari.ari.listening.ListeningCondition
 import dev.heyari.ari.listening.ListeningMode
 import dev.heyari.ari.listening.PlaceGeofences
@@ -28,6 +30,8 @@ data class SetupGaps(
     val assistantNeedingKey: SkillNeedingKey? = null,
     /** Transcription is set to OpenAI and has no key. */
     val speechNeedsKey: Boolean = false,
+    /** Something here has to go off on time, and Android hasn't been told to let it. */
+    val alarmsMayBeLate: Boolean = false,
 )
 
 data class SkillNeedingKey(val skillId: String, val name: String)
@@ -39,6 +43,7 @@ class SetupGapFinder @Inject constructor(
     private val skillRegistry: SkillRegistry,
     private val secretStore: SecretStore,
     private val placeGeofences: PlaceGeofences,
+    private val pairedDevices: PairedDevices,
 ) {
     suspend fun find(): SetupGaps = withContext(Dispatchers.IO) {
         SetupGaps(
@@ -46,6 +51,9 @@ class SetupGapFinder @Inject constructor(
             assistantNeedingKey = settingsRepository.activeAssistantId.first()?.let { assistantNeedingKey(it) },
             speechNeedsKey = settingsRepository.sttMode.first() == SttMode.OPENAI &&
                 secretStore.get(CloudTranscriber.SECRET_SCOPE, CloudTranscriber.SECRET_KEY).isNullOrBlank(),
+            alarmsMayBeLate = !canSetExactAlarms(context) &&
+                !settingsRepository.exactAlarmsDeclined.first() &&
+                needsExactAlarms(),
         )
     }
 
@@ -57,6 +65,23 @@ class SetupGapFinder @Inject constructor(
             // for, and the Places page already says so.
             playServicesInstalled(context) &&
             !placeGeofences.hasPermissions()
+
+    /** A skill that rings, a paired computer's alarms on standby here, or a listening schedule. */
+    private suspend fun needsExactAlarms(): Boolean =
+        ringingSkillInstalled() ||
+            pairedDevices.state.value.paired.isNotEmpty() ||
+            settingsRepository.listeningMode.first() == ListeningMode.CUSTOM &&
+            ListeningCondition.SCHEDULE in settingsRepository.listeningConditions.first() &&
+            settingsRepository.listeningSchedulesOnce().isNotEmpty()
+
+    private suspend fun ringingSkillInstalled(): Boolean {
+        val locale = settingsRepository.activeLocale.first()
+        return skillRegistry.listInstalled().any { skill ->
+            // One unreadable manifest shouldn't hide the skills that can be read.
+            runCatching { skillRegistry.readInstalledManifest(skill.id, locale) }.getOrNull()
+                ?.capabilities.orEmpty().any { it.equals("critical_alert", ignoreCase = true) }
+        }
+    }
 
     private suspend fun assistantNeedingKey(skillId: String): SkillNeedingKey? {
         val locale = settingsRepository.activeLocale.first()

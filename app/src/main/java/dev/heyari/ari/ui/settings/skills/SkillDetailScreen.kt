@@ -80,6 +80,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.halilibo.richtext.commonmark.Markdown
 import com.halilibo.richtext.ui.material3.RichText
 import dev.heyari.ari.R
+import dev.heyari.ari.actions.canSetExactAlarms
+import dev.heyari.ari.actions.openExactAlarmSettings
 import dev.heyari.ari.assistant.openDefaultAssistantSettings
 import dev.heyari.ari.media.hasNotificationAccess
 import dev.heyari.ari.reporting.ReportKind
@@ -261,14 +263,16 @@ fun SkillDetailScreen(
         }
     }
 
-    // Post-install nudge for skills that emit critical full-takeover alerts
-    // (the `critical_alert` capability — timer and friends). Those alerts
-    // reach the user over the locked screen via Android's full-screen
-    // intent, which on API 34+ is a special-access permission the user must
-    // grant in system settings. Rather than nag every first-run user in the
-    // wizard, ask once — gently — right after they install a skill that
-    // actually needs it. Capability-driven, never keyed on a skill id, and
+    // Post-install nudges for skills that emit critical full-takeover alerts
+    // (the `critical_alert` capability, such as Timer). Those alerts
+    // need exact alarms to go off on time, and reach the user over the locked
+    // screen via Android's full-screen intent, which on API 34+ is a
+    // special-access permission too: both are the user's to grant in system
+    // settings. Rather than nag every first-run user in the wizard, ask once
+    // for each, gently, right after they install a skill that actually
+    // needs them. Capability-driven, never keyed on a skill id, and
     // fires on the real not-installed → installed transition only.
+    var pendingExactAlarmsNudge by remember(skillId) { mutableStateOf(false) }
     var pendingFsnNudge by remember(skillId) { mutableStateOf(false) }
     var fsnNudgeResolved by remember(skillId) { mutableStateOf(false) }
     LaunchedEffect(isInstalledLocally, view.capabilities) {
@@ -276,11 +280,35 @@ fun SkillDetailScreen(
             view.capabilities.any { it.equals("critical_alert", ignoreCase = true) }
         ) {
             fsnNudgeResolved = true
+            if (!canSetExactAlarms(context)) pendingExactAlarmsNudge = true
             if (!canUseFullScreenIntent(context)) pendingFsnNudge = true
         }
     }
 
-    if (pendingFsnNudge) {
+    if (pendingExactAlarmsNudge) {
+        fun decline() {
+            pendingExactAlarmsNudge = false
+            viewModel.declineExactAlarms()
+        }
+        AlertDialog(
+            onDismissRequest = ::decline,
+            title = { Text(stringResource(R.string.exact_alarms_nudge_title)) },
+            text = { Text(stringResource(R.string.exact_alarms_nudge_message, view.title)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingExactAlarmsNudge = false
+                    openExactAlarmSettings(context)
+                }) {
+                    Text(stringResource(R.string.exact_alarms_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = ::decline) {
+                    Text(stringResource(R.string.exact_alarms_dismiss))
+                }
+            },
+        )
+    } else if (pendingFsnNudge) {
         AlertDialog(
             onDismissRequest = { pendingFsnNudge = false },
             title = { Text(stringResource(R.string.skills_fsn_nudge_title)) },

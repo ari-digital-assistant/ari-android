@@ -432,15 +432,32 @@ internal fun shouldContinueAlerting(
 ): Boolean = cyclesCompleted < maxCycles && elapsedMs < maxDurationMs
 
 /**
+ * Rings [spec] by its notification alone, for when Android won't let
+ * [AlertService] start: the channel plays the phone's alarm sound, repeated
+ * until the user stops it or the alert's time is up. Both go through the
+ * service's own stop, so [AlertRegistry] forgets it as usual.
+ */
+internal fun ringByNotification(context: Context, spec: AlertSpec) {
+    AlertRegistry.start(spec)
+    context.getSystemService<NotificationManager>()?.notify(
+        AlertService.notificationId(spec.id),
+        buildAlertNotification(context, spec, alerting = true, ringsAlone = true),
+    )
+}
+
+/**
  * Builds the alert notification the service posts via `startForeground`.
  * Spec-driven: urgency / fullTakeover / actions all come from the AlertSpec.
  * [alerting] true while the loop is running (shows skill-declared actions);
  * false after the cap is reached (shows only "Tap to dismiss").
+ * [ringsAlone] true when there's no service behind it, so it makes the sound
+ * and ends itself.
  */
 internal fun buildAlertNotification(
     context: Context,
     spec: AlertSpec,
     alerting: Boolean,
+    ringsAlone: Boolean = false,
 ): android.app.Notification {
     // Tap-the-shade-entry target: opens the main app, and while ringing
     // also silences the alert, because people tap the notification
@@ -470,7 +487,12 @@ internal fun buildAlertNotification(
         AlertSpec.Urgency.HIGH -> NotificationCompat.PRIORITY_HIGH
         AlertSpec.Urgency.CRITICAL -> NotificationCompat.PRIORITY_MAX
     }
-    val builder = NotificationCompat.Builder(context, NotificationChannels.ALERT)
+    val channel = if (ringsAlone && spec.sound != AlertSpec.SoundToken.SILENT) {
+        NotificationChannels.ALERT_RINGING
+    } else {
+        NotificationChannels.ALERT
+    }
+    val builder = NotificationCompat.Builder(context, channel)
         .setSmallIcon(R.drawable.ic_ari_symbolic)
         .setContentTitle(spec.title)
         .setContentText(spec.body ?: if (alerting) "Alerting…" else "Tap to dismiss")
@@ -495,7 +517,21 @@ internal fun buildAlertNotification(
             builder.addAction(0, action.label, pi)
         }
     }
-    return builder.build()
+    if (ringsAlone) {
+        builder.setTimeoutAfter(spec.autoStopMs)
+        builder.setDeleteIntent(
+            PendingIntent.getService(
+                context,
+                AlertService.notificationId(spec.id),
+                AlertService.stopIntent(context, spec.id),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+        )
+    }
+    val notification = builder.build()
+    // Repeats the channel's sound until the notification goes.
+    if (ringsAlone) notification.flags = notification.flags or Notification.FLAG_INSISTENT
+    return notification
 }
 
 private fun pendingIntentFor(context: Context, spec: AlertSpec, action: AlertAction): PendingIntent {

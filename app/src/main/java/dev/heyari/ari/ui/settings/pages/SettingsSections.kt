@@ -81,14 +81,17 @@ internal fun PermissionsSection(
     onOpenOverlaySettings: () -> Unit,
     onOpenAppSettings: () -> Unit,
     onOpenBatterySettings: () -> Unit,
-    // Location and full-screen alerts are no longer core, asked-up-front
-    // permissions: each is requested at skill-install time by whichever
-    // skill declares the matching capability (`location` → weather etc;
-    // `critical_alert` → timer etc). Onboarding hides both rows
-    // (showLocation / showFsn = false); the Settings → Permissions page
-    // keeps them so a user who declined at install can manage them later.
+    // Location, exact alarms and full-screen alerts are no longer core,
+    // asked-up-front permissions: each is requested at skill-install time by
+    // whichever skill declares the matching capability (`location` → weather
+    // etc; `critical_alert` → timer etc). Onboarding hides these rows
+    // (showLocation / showExactAlarms / showFsn = false); the Settings →
+    // Permissions page keeps them so a user who declined at install can
+    // manage them later.
     showLocation: Boolean = true,
     onRequestLocation: () -> Unit = {},
+    showExactAlarms: Boolean = true,
+    onOpenExactAlarmSettings: () -> Unit = {},
     showFsn: Boolean = true,
     onOpenFsnSettings: () -> Unit = {},
 ) {
@@ -169,6 +172,20 @@ internal fun PermissionsSection(
             ),
             onAction = onOpenBatterySettings,
         )
+
+        if (showExactAlarms) {
+            PermissionRow(
+                label = stringResource(R.string.permission_exact_alarms_label),
+                description = stringResource(R.string.permission_exact_alarms_description),
+                granted = permissions.exactAlarms,
+                required = false,
+                actionLabel = stringResource(
+                    if (permissions.exactAlarms) R.string.permission_status_granted
+                    else R.string.action_open_settings
+                ),
+                onAction = onOpenExactAlarmSettings,
+            )
+        }
 
         if (showFsn) {
             PermissionRow(

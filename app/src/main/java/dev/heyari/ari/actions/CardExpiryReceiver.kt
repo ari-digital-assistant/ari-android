@@ -14,6 +14,7 @@ import dev.heyari.ari.notifications.AlertService
 import dev.heyari.ari.notifications.AlertSpec
 import dev.heyari.ari.notifications.AlertSpecCodec
 import dev.heyari.ari.notifications.NotificationCoordinator
+import dev.heyari.ari.notifications.ringByNotification
 import javax.inject.Inject
 
 /**
@@ -48,8 +49,18 @@ class CardExpiryReceiver : BroadcastReceiver() {
         for (notifId in dismissNotifIds) {
             notificationCoordinator.dismiss(notifId)
         }
+        var ringsAlone = false
         if (spec != null) {
-            ContextCompat.startForegroundService(context, AlertService.startIntent(context, spec))
+            try {
+                ContextCompat.startForegroundService(context, AlertService.startIntent(context, spec))
+            } catch (e: IllegalStateException) {
+                // ForegroundServiceStartNotAllowedException, by its superclass
+                // as it's API 31+. Only an exact alarm may start a service from
+                // the background, and the user may not have allowed those.
+                Log.w(TAG, "alert service refused, ringing by notification", e)
+                ringByNotification(context, spec)
+                ringsAlone = true
+            }
             maybeLaunchTakeoverDirectly(context, spec)
         }
         // Lifecycle rule:
@@ -59,7 +70,9 @@ class CardExpiryReceiver : BroadcastReceiver() {
         //   handled by PresentationCoordinator's AlertRegistry observer.
         //   This keeps the card visible during the ring so the user has a
         //   Stop button right where their eye already is.
-        if (dismissCard && spec == null) {
+        // - Alert ringing by notification alone → remove now: no service keeps
+        //   the process alive for that observer to see the alert end.
+        if (dismissCard && (spec == null || ringsAlone)) {
             repository.removeById(cardId)
         }
     }

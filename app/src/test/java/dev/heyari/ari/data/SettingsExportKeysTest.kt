@@ -26,6 +26,8 @@ class SettingsExportKeysTest {
         "onboarding_completed", "pending_cloud_assistant_setup", "pending_listening_setup",
         // Depends on how this phone runs Play Services.
         "place_fence_source",
+        // An answer about this phone's own alarms permission.
+        "exact_alarms_declined",
         // Which release notes this install has already shown.
         "whats_new_seen_version",
         // Use, not a choice: the cloud assistant that answered last.

@@ -63,6 +63,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.heyari.ari.R
+import dev.heyari.ari.actions.openExactAlarmSettings
 import dev.heyari.ari.model.Message
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -315,6 +316,15 @@ fun ConversationScreen(
                     onClick = onOpenSpeechSettings,
                 )
             }
+            if (state.setupGaps.alarmsMayBeLate) {
+                SetupReminderCard(
+                    title = stringResource(R.string.conversation_exact_alarms_title),
+                    body = stringResource(R.string.conversation_exact_alarms_body),
+                    buttonLabel = stringResource(R.string.exact_alarms_confirm),
+                    onClick = { openExactAlarmSettings(context) },
+                    onDismiss = viewModel::declineExactAlarms,
+                )
+            }
 
             UpdateBanners(
                 state = bannerState,
@@ -540,6 +550,7 @@ private fun OnboardingCard(onOpenMenu: () -> Unit) {
 /**
  * A warning card for setup that still needs doing, with one button that goes
  * where it gets done. Each card clears itself once its condition stops holding.
+ * One that Ari can do without has [onDismiss] too, for "Not now".
  */
 @Composable
 private fun SetupReminderCard(
@@ -547,6 +558,7 @@ private fun SetupReminderCard(
     body: String,
     buttonLabel: String,
     onClick: () -> Unit,
+    onDismiss: (() -> Unit)? = null,
 ) {
     Card(
         modifier = Modifier
@@ -578,15 +590,18 @@ private fun SetupReminderCard(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(
-                    onClick = onClick,
-                    // A TextButton defaults its label to `primary`, which has
-                    // nothing to do with the tertiary container it sits on —
-                    // under dynamic colour that lands pink text on a yellow card.
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    ),
-                ) {
+                // A TextButton defaults its label to `primary`, which has
+                // nothing to do with the tertiary container it sits on —
+                // under dynamic colour that lands pink text on a yellow card.
+                val colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+                if (onDismiss != null) {
+                    TextButton(onClick = onDismiss, colors = colors) {
+                        Text(stringResource(R.string.exact_alarms_dismiss))
+                    }
+                }
+                TextButton(onClick = onClick, colors = colors) {
                     Text(buttonLabel)
                 }
             }

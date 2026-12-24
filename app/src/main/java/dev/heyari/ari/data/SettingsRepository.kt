@@ -831,6 +831,17 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /** Whether the user has said "Not now" to exact alarms, so the home screen stops asking. */
+    val exactAlarmsDeclined: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[KEY_EXACT_ALARMS_DECLINED] ?: false
+    }.distinctUntilChanged()
+
+    suspend fun setExactAlarmsDeclined() {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_EXACT_ALARMS_DECLINED] = true
+        }
+    }
+
     /** The versionCode whose release notes this install has shown or skipped, or 0. */
     val whatsNewSeenVersion: Flow<Long> = context.dataStore.data.map { prefs ->
         prefs[KEY_WHATS_NEW_SEEN_VERSION] ?: 0L
@@ -1051,6 +1062,7 @@ class SettingsRepository @Inject constructor(
         private val KEY_PERSONALITY = stringPreferencesKey("personality")
         private val KEY_REMEMBERED_FACTS = stringPreferencesKey("remembered_facts")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        private val KEY_EXACT_ALARMS_DECLINED = booleanPreferencesKey("exact_alarms_declined")
         private val KEY_WHATS_NEW_SEEN_VERSION = longPreferencesKey("whats_new_seen_version")
         private val KEY_INSTALL_ID = stringPreferencesKey("install_id")
         private val KEY_FILED_REPORTS = stringPreferencesKey("filed_bug_reports")

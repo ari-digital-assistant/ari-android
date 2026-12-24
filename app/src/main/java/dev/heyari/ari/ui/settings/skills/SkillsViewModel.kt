@@ -72,6 +72,10 @@ class SkillsViewModel @Inject constructor(
      */
     fun isDefaultAssistant(): Boolean = assistantRole.isDefaultAssistant()
 
+    fun declineExactAlarms() {
+        viewModelScope.launch { settingsRepository.setExactAlarmsDeclined() }
+    }
+
     /** Sends a report about a skill in the store. WorkManager owns delivery. */
     fun sendReport(report: dev.heyari.ari.reporting.ContentReport) = reportSender.send(report)
 

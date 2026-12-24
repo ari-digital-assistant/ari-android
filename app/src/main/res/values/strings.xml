@@ -120,6 +120,10 @@
     <string name="skills_fsn_nudge_message">%1$s can show a full-screen alert that takes over your locked screen — like an alarm going off. Turn on full-screen alerts so it can reach you even when your phone is locked.</string>
     <string name="skills_fsn_nudge_confirm">Open settings</string>
     <string name="skills_fsn_nudge_dismiss">Not now</string>
+    <string name="exact_alarms_nudge_title">Let alerts go off on time?</string>
+    <string name="exact_alarms_nudge_message">%1$s needs Android\'s permission to go off at the exact time. Without it, Android can hold an alert back, by several minutes for a long one. Turn it on for Ari on the next screen.</string>
+    <string name="exact_alarms_confirm">Open settings</string>
+    <string name="exact_alarms_dismiss">Not now</string>
     <string name="skills_assistant_nudge_title">Send texts by voice?</string>
     <string name="skills_assistant_nudge_message">%1$s can send a text without you touching the screen — but only while Ari is your default assistant. Without that, Ari opens your messaging app with the message ready and you tap send.</string>
     <string name="skills_assistant_nudge_confirm">Open settings</string>
@@ -333,6 +337,8 @@
     <string name="conversation_places_location_title">Your listening places need location</string>
     <string name="conversation_places_location_body">Ari listens at your places, but without location access it can\'t tell when you\'re at one. Allow it on the Places page.</string>
     <string name="conversation_places_location_button">Allow location</string>
+    <string name="conversation_exact_alarms_title">Timers may go off late</string>
+    <string name="conversation_exact_alarms_body">Android can hold back timers, alarms from a paired computer and listening schedules, by several minutes for a long one. To have them on time, let Ari set alarms and reminders on the next screen.</string>
     <string name="conversation_assistant_key_title">%1$s needs an API key</string>
     <string name="conversation_assistant_key_body">%1$s is your assistant but has no API key yet, so it can\'t answer you. Add the key on its settings page.</string>
     <string name="conversation_speech_key_title">Speech recognition needs a key</string>
@@ -379,6 +385,8 @@
     <string name="permission_notifications_description">Required to show wake word listening status</string>
     <string name="permission_location_label">Location</string>
     <string name="permission_location_description">For weather and nearby skills</string>
+    <string name="permission_exact_alarms_label">Alarms and reminders</string>
+    <string name="permission_exact_alarms_description">Lets timers, alarms from a paired computer and listening schedules happen at the exact time. Without it, Android can hold them back by several minutes.</string>
     <string name="permission_lockscreen_label">Lock screen wake word</string>
     <string name="permission_lockscreen_description">Required for the wake word to keep working when your phone is locked — like how phone calls appear on the lock screen. Android calls this \"Display over other apps\", but Ari does not draw on top of your other apps. It only uses this permission to open its own voice screen when you say the wake word. Without it, the wake word will only work once per session.</string>
     <string name="permission_lockscreen_restricted_help">If Android says Ari was denied access: open Ari\'s app info, tap the ⋮ menu, choose Allow restricted settings, then try again. Android does this to apps installed from a downloaded file.</string>
@@ -664,6 +672,8 @@
     <string name="notif_channel_important_description">Higher-priority skill-driven status the user should see</string>
     <string name="notif_channel_alerts_name">Alerts</string>
     <string name="notif_channel_alerts_description">Skill-fired alerts (timer done, alarm clock, etc.)</string>
+    <string name="notif_channel_alerts_ringing_name">Alerts without exact alarms</string>
+    <string name="notif_channel_alerts_ringing_description">Rings when Ari isn\'t allowed to set alarms and reminders</string>
     <string name="notif_channel_handoff_name">Handoff</string>
     <string name="notif_channel_handoff_description">Conversations your other devices hand to this phone</string>
     <string name="notif_channel_moved_name">Moved alarms and timers</string>

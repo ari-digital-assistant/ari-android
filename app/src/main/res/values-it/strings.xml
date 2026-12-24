@@ -126,6 +126,10 @@
     <string name="skills_fsn_nudge_message">%1$s può mostrare un avviso a schermo intero che prende il controllo della schermata di blocco — come una sveglia che suona. Attiva gli avvisi a schermo intero così può raggiungerti anche quando il telefono è bloccato.</string>
     <string name="skills_fsn_nudge_confirm">Apri impostazioni</string>
     <string name="skills_fsn_nudge_dismiss">Non ora</string>
+    <string name="exact_alarms_nudge_title">Avvisi in orario?</string>
+    <string name="exact_alarms_nudge_message">%1$s ha bisogno del permesso di Android per suonare all\'ora esatta. Senza, Android può ritardare un avviso, anche di diversi minuti se è lungo. Attivalo per Ari nella schermata successiva.</string>
+    <string name="exact_alarms_confirm">Apri impostazioni</string>
+    <string name="exact_alarms_dismiss">Non ora</string>
     <string name="skills_assistant_nudge_title">Inviare SMS con la voce?</string>
     <string name="skills_assistant_nudge_message">%1$s può inviare un SMS senza che tu tocchi lo schermo — ma solo se Ari è il tuo assistente predefinito. Altrimenti Ari apre la tua app di messaggi con il messaggio già pronto e tocchi tu invia.</string>
     <string name="skills_assistant_nudge_confirm">Apri impostazioni</string>
@@ -326,6 +330,8 @@
     <string name="conversation_places_location_title">I tuoi luoghi di ascolto richiedono la posizione</string>
     <string name="conversation_places_location_body">Ari ascolta nei tuoi luoghi, ma senza l\'accesso alla posizione non sa quando ti trovi in uno di essi. Consentilo nella pagina Luoghi.</string>
     <string name="conversation_places_location_button">Consenti la posizione</string>
+    <string name="conversation_exact_alarms_title">I timer possono suonare in ritardo</string>
+    <string name="conversation_exact_alarms_body">Android può ritardare i timer, le sveglie di un computer abbinato e gli orari di ascolto, anche di diversi minuti se sono lunghi. Per averli in orario, consenti ad Ari di impostare sveglie e promemoria nella schermata successiva.</string>
     <string name="conversation_assistant_key_title">%1$s richiede una chiave API</string>
     <string name="conversation_assistant_key_body">%1$s è il tuo assistente, ma non ha ancora una chiave API, quindi non può risponderti. Aggiungi la chiave nella pagina delle sue impostazioni.</string>
     <string name="conversation_speech_key_title">Il riconoscimento vocale richiede una chiave</string>
@@ -373,6 +379,8 @@
     <string name="permission_notifications_description">Necessario per mostrare lo stato di ascolto della parola di attivazione</string>
     <string name="permission_location_label">Posizione</string>
     <string name="permission_location_description">Per il meteo e le skill nelle vicinanze</string>
+    <string name="permission_exact_alarms_label">Sveglie e promemoria</string>
+    <string name="permission_exact_alarms_description">Fa scattare all\'ora esatta i timer, le sveglie di un computer abbinato e gli orari di ascolto. Senza, Android può ritardarli di diversi minuti.</string>
     <string name="permission_lockscreen_label">Parola di attivazione a schermo bloccato</string>
     <string name="permission_lockscreen_description">Necessario perché la parola di attivazione continui a funzionare quando il telefono è bloccato — come le chiamate appaiono sulla schermata di blocco. Android la chiama \"Visualizza sopra altre app\", ma Ari non disegna sopra le tue altre app. Usa questo permesso solo per aprire la propria schermata vocale quando pronunci la parola di attivazione. Senza questo permesso, la parola di attivazione funzionerà solo una volta per sessione.</string>
     <string name="permission_lockscreen_restricted_help">Se Android dice che ad Ari è stato negato l\'accesso: apri le informazioni sull\'app di Ari, tocca il menu ⋮, scegli Consenti impostazioni con limitazioni, poi riprova. Android lo fa con le app installate da un file scaricato.</string>
@@ -659,6 +667,8 @@
     <string name="notif_channel_important_description">Stato a priorità più alta che l\'utente dovrebbe vedere</string>
     <string name="notif_channel_alerts_name">Avvisi</string>
     <string name="notif_channel_alerts_description">Avvisi attivati dagli skill (timer scaduti, sveglie, ecc.)</string>
+    <string name="notif_channel_alerts_ringing_name">Avvisi senza sveglie esatte</string>
+    <string name="notif_channel_alerts_ringing_description">Suonano quando Ari non può impostare sveglie e promemoria</string>
     <string name="notif_channel_handoff_name">Handoff</string>
     <string name="notif_channel_handoff_description">Conversazioni che gli altri tuoi dispositivi passano a questo telefono</string>
     <string name="notif_channel_moved_name">Sveglie e timer spostati</string>

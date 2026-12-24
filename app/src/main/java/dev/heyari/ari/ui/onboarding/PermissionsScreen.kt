@@ -74,10 +74,11 @@ fun PermissionsScreen(
             permissions = state.permissions,
             onRequestRecordAudio = onRequestRecordAudio,
             onRequestNotifications = onRequestNotifications,
-            // Location and full-screen alerts are requested at skill-install
-            // time, not during first-run — keep both off the onboarding
-            // screen entirely.
+            // Location, exact alarms and full-screen alerts are requested at
+            // skill-install time, not during first-run, so keep them off the
+            // onboarding screen entirely.
             showLocation = false,
+            showExactAlarms = false,
             showFsn = false,
             onOpenOverlaySettings = onOpenOverlaySettings,
             onOpenAppSettings = onOpenAppSettings,

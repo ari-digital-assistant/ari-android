@@ -3,6 +3,8 @@ package dev.heyari.ari.notifications
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.content.getSystemService
 import dev.heyari.ari.R
@@ -22,6 +24,8 @@ object NotificationChannels {
     const val ONGOING_HIGH = "presentation_ongoing_high"
     /** Foreground alert notifications driven by [AlertService]. */
     const val ALERT = "presentation_alert"
+    /** Alerts that ring by themselves, for when [AlertService] can't start. */
+    const val ALERT_RINGING = "presentation_alert_ringing"
 
     fun ensureAll(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -63,6 +67,23 @@ object NotificationChannels {
                 // directly via MediaPlayer + TTS with USAGE_ALARM, which
                 // handles DND bypass. A channel sound would double-fire.
                 setSound(null, null)
+            },
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(
+                ALERT_RINGING,
+                context.getString(R.string.notif_channel_alerts_ringing_name),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                description = context.getString(R.string.notif_channel_alerts_ringing_description)
+                enableVibration(true)
+                setSound(
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
             },
         )
     }

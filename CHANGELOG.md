@@ -19,6 +19,12 @@ The first public release.
 
 ### Changed
 
+- Ari asks before setting exact alarms, when a skill that rings, such as Timer, is
+  installed. The home screen asks too if timers, a paired computer's alarms or listening
+  schedules need them, until you allow them or say "Not now", and Settings, Permissions
+  has them after that. Without them Android can hold a timer back by several minutes.
+  Ari used to have them without asking, which Google Play keeps for alarm clocks and
+  calendars.
 - The button for reporting a bug is only in testing builds. In this one, report a problem
   on GitHub, which About links to.
 - Bug reports and reports about an answer or a skill are now sent by the engine, the same

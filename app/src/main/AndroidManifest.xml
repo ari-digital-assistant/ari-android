@@ -42,23 +42,14 @@
     -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!--
-      Timer expiry uses AlarmManager.setExactAndAllowWhileIdle. Two permissions
-      cover the same capability across API levels:
-        - USE_EXACT_ALARM is the Play-Store-preferred path on API 33+: a
-          normal permission, auto-granted at install, allowlisted for timer
-          and reminder apps. No runtime prompt.
-        - SCHEDULE_EXACT_ALARM is kept for API 31-32 where USE_EXACT_ALARM
-          isn't defined, and capped there with maxSdkVersion. Uncapped it
-          keeps being requested on 33+, where Play reads it as a broad
-          exact-alarm request rather than the allowlisted timer one, and
-          asks us to justify a permission we don't use at that level.
-          `canScheduleExactAlarms()` returns true whenever either is in
-          effect.
+      Timers, listening schedules and the check on a paired computer's alarms
+      use AlarmManager.setExactAndAllowWhileIdle. The user allows it, under
+      "Alarms & reminders" in Android's settings: Ari asks when a skill that
+      rings is installed, and everything falls back to inexact alarms without
+      it. USE_EXACT_ALARM needs no asking, but Play keeps it for apps whose
+      main purpose is an alarm clock or a calendar.
     -->
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-    <uses-permission
-        android:name="android.permission.SCHEDULE_EXACT_ALARM"
-        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!--
         SET_ALARM is unrelated to the exact-alarm permissions above: it's the
         normal, auto-granted permission for the public AlarmClock intent family
@@ -433,6 +424,15 @@
             android:name=".wakeword.PackageReplacedReceiver"
             android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".actions.ExactAlarmsAllowedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>

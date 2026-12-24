@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -21,6 +22,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heyari.ari.R
+import dev.heyari.ari.actions.openExactAlarmSettings
 import dev.heyari.ari.ui.settings.SettingsViewModel
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 
@@ -31,6 +33,7 @@ fun PermissionsSettingsPage(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
 
     // Refresh permission state every time the screen comes back to the
     // foreground (e.g. after the user grants an overlay permission in the
@@ -77,6 +80,7 @@ fun PermissionsSettingsPage(
                     }
                 },
                 onRequestLocation = { locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                onOpenExactAlarmSettings = { openExactAlarmSettings(context) },
                 onOpenFsnSettings = { viewModel.openFsnSettings() },
                 onOpenOverlaySettings = { viewModel.openOverlaySettings() },
                 onOpenAppSettings = { viewModel.openAppSettings() },

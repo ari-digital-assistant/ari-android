@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.heyari.ari.actions.canSetExactAlarms
 import dev.heyari.ari.data.ConversationLength
 import dev.heyari.ari.data.MAX_PERSONALITY_CHARS
 import dev.heyari.ari.data.SecretStore
@@ -78,6 +79,7 @@ data class PermissionStatus(
     val recordAudio: Boolean,
     val postNotifications: Boolean,
     val location: Boolean,
+    val exactAlarms: Boolean,
     val fullScreenIntent: Boolean,
     val systemAlertWindow: Boolean,
     val batteryExempt: Boolean,
@@ -131,7 +133,7 @@ data class TtsVoiceOption(
 )
 
 data class SettingsState(
-    val permissions: PermissionStatus = PermissionStatus(false, false, false, false, false, false),
+    val permissions: PermissionStatus = PermissionStatus(false, false, false, false, false, false, false),
     val models: List<ModelStatus> = emptyList(),
     val download: ModelDownloadState = ModelDownloadState.Idle,
     val wakeWords: List<WakeWordOption> = emptyList(),
@@ -890,6 +892,7 @@ class SettingsViewModel @Inject constructor(
             recordAudio,
             postNotifications,
             location,
+            canSetExactAlarms(application),
             fullScreenIntent,
             systemAlertWindow,
             batteryExempt,
