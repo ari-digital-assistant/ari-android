@@ -143,6 +143,15 @@ APK for each ABI and puts a digit after the version code: 1 for `arm64-v8a`, 2
 for `x86_64`. Each release needs a file in `changelogs/` for both, so version
 code 13 has `131.txt` and `132.txt`, 500 characters at most.
 
+F-Droid publishes our own signed APKs, once its build matches them byte for byte.
+After pushing a release's tag, build them and add them to the GitHub release
+straight away, as F-Droid looks for them when it builds that version:
+
+```bash
+tools/build_fdroid_apks.sh v1.0.0 ~/Downloads
+gh release upload v1.0.0 ~/Downloads/ari-1.0.0-fdroid-arm64-v8a.apk ~/Downloads/ari-1.0.0-fdroid-x86_64.apk
+```
+
 Each flavour has these build types:
 
 | Variant | Signed with | Minified | Testing features |
