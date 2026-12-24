@@ -287,10 +287,16 @@ class ConversationViewModel @Inject constructor(
         // Mirror the listening-setup-needed flag, same shape as the cloud one
         // above. Cleared from SettingsViewModel whenever a schedule/place is
         // added or the condition is unticked — see recheckPendingListeningSetup.
+        // The conditions stay ticked when the mode changes, but only Custom
+        // uses them, so there's nothing to finish in the other modes.
         viewModelScope.launch {
-            settingsRepository.pendingListeningSetup.collect { needs ->
-                _state.update { it.copy(needsListeningSetup = needs) }
-            }
+            kotlinx.coroutines.flow.combine(
+                settingsRepository.pendingListeningSetup,
+                settingsRepository.listeningMode,
+            ) { pending, mode -> pending && mode == ListeningMode.CUSTOM }
+                .collect { needs ->
+                    _state.update { it.copy(needsListeningSetup = needs) }
+                }
         }
 
         // Wake word events and STT are handled by the system overlay

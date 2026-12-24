@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- "Finish setting up listening" goes from the conversation once listening is set back to
+  Always or Never. It used to stay when Custom had been left without a schedule or a place.
 - Withdrawing a bug report with no connection now says it couldn't, instead of closing Ari.
   A report whose upload meets busy storage now offers another go rather than saying it was
   refused.
