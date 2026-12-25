@@ -27,7 +27,6 @@ if [ -n "${RECIPE:-}" ]; then
 else
   curl -sfo "$tmp/recipe.yml" https://gitlab.com/fdroid/fdroiddata/-/raw/master/metadata/dev.heyari.ari.yml
 fi
-curl -sfo "$tmp/rustup.yml" https://gitlab.com/fdroid/fdroiddata/-/raw/master/srclibs/rustup.yml
 
 # Follows the "fdroid build" job in fdroiddata's .gitlab-ci.yml.
 cat > "$tmp/build.sh" <<'IMAGE'
@@ -40,8 +39,7 @@ update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java
 sdkmanager "platform-tools" "build-tools;31.0.0" > /dev/null
 git clone -q --depth 1 https://gitlab.com/fdroid/fdroidserver.git "$fdroidserver"
 cd "$home_vagrant"
-mkdir -p metadata srclibs tmp unsigned logs build .gradle .android
-cp /in/rustup.yml srclibs/
+mkdir -p metadata tmp unsigned logs build .gradle .android
 # The recipe's last two entries, moved to this version. Without "binary", as
 # there is nothing to compare with yet.
 python3 - "$NAME" "$COMMIT" "$CODE" > metadata/dev.heyari.ari.yml <<'PYTHON'
@@ -57,7 +55,6 @@ yaml.safe_dump(recipe, sys.stdout, sort_keys=False)
 PYTHON
 chown -R vagrant "$home_vagrant"
 fdroid="sudo --preserve-env --user vagrant env HOME=$home_vagrant PATH=$fdroidserver:$PATH PYTHONPATH=$fdroidserver:$fdroidserver/examples fdroid"
-$fdroid fetchsrclibs "dev.heyari.ari:$BUILD"
 $fdroid build --verbose --test --on-server --no-tarball "dev.heyari.ari:$BUILD"
 cp "tmp/dev.heyari.ari_$BUILD.apk" /out/
 IMAGE
