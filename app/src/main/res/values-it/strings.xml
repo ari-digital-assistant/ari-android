@@ -774,6 +774,7 @@
     <string name="empty_greeting_afternoon">Buon pomeriggio, %1$s</string>
     <string name="empty_greeting_evening">Buonasera, %1$s</string>
     <string name="empty_setup_sub">Chiedimi qualsiasi cosa, o prova…</string>
+    <string name="empty_setup_sub_skills">Prova a dire…</string>
 
     <string-array name="please_wait_phrases">
         <item>Un momento…</item>

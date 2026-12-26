@@ -36,8 +36,8 @@ import uniffi.ari_ffi.FfiWelcomeFace
  *    an assistant [canChat].
  *  - [FfiWelcomeFace.READY]: at least one other skill installed. Shows a
  *    greeting, by name and part of the day once the engine knows the name,
- *    and the engine's suggestions as chips. Tapping a chip submits it
- *    immediately as a turn.
+ *    and the engine's suggestions as chips. It says "Ask me anything" unless
+ *    no assistant [canChat]. Tapping a chip submits it immediately as a turn.
  *
  * All copy comes from string resources so the whole surface is translatable.
  * Colours are M3 roles only — Dynamic Material You is preserved.
@@ -45,7 +45,7 @@ import uniffi.ari_ffi.FfiWelcomeFace
 @Composable
 fun EmptyState(
     welcome: FfiWelcome,
-    canChat: Boolean,
+    canChat: Boolean?,
     onChip: (String) -> Unit,
     onBrowseSkills: () -> Unit,
     modifier: Modifier = Modifier,
@@ -90,7 +90,7 @@ fun EmptyState(
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    text = stringResource(if (canChat) R.string.empty_firstrun_or else R.string.empty_firstrun_or_type),
+                    text = stringResource(if (canChat == true) R.string.empty_firstrun_or else R.string.empty_firstrun_or_type),
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -105,7 +105,7 @@ fun EmptyState(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.empty_setup_sub),
+                    text = stringResource(if (canChat != false) R.string.empty_setup_sub else R.string.empty_setup_sub_skills),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -69,7 +69,7 @@ data class ConversationState(
         dayPart = FfiDayPart.MORNING,
         suggestions = emptyList(),
     ),
-    /** Whether an assistant can answer now. The bare empty conversation offers
-     *  to chat only while it can. */
-    val canChat: Boolean = false,
+    /** Whether an assistant can answer now, null until the engine has said.
+     *  The empty conversation offers to chat only while it can. */
+    val canChat: Boolean? = null,
 )
