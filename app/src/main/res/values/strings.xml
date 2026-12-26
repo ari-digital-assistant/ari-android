@@ -789,6 +789,8 @@
     <string name="empty_firstrun_body">I\'m pretty bare-bones right now. Add a few skills and I\'ll actually be useful.</string>
     <string name="empty_firstrun_cta">Browse skills</string>
     <string name="empty_firstrun_or">…or just type below — I can chat and answer questions right away.</string>
+    <!-- The same line while no assistant can answer: only skills work. -->
+    <string name="empty_firstrun_or_type">…or just type below.</string>
     <string name="empty_greeting_anon">Hi, I\'m Ari</string>
     <string name="empty_greeting_morning">Good morning, %1$s</string>
     <string name="empty_greeting_afternoon">Good afternoon, %1$s</string>

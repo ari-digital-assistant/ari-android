@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Android's own location, and tells you before your first skill that skills don't come from
   F-Droid. The Google Play version works as before.
 
+### Fixed
+
+- An on-device model downloaded in Settings, Assistant is used as soon as it arrives, even
+  if you left the page. Before, Ari didn't use it until you picked it or restarted Ari.
+- The first screen says Ari can chat and answer questions only when an assistant is set up
+  and ready.
+
 ## [1.0.0] - 2026-12-24
 
 The first public release.

@@ -768,6 +768,7 @@
     <string name="empty_firstrun_body">Al momento sono piuttosto basilare: aggiungimi qualche skill per rendermi utile!</string>
     <string name="empty_firstrun_cta">Sfoglia le skill</string>
     <string name="empty_firstrun_or">…oppure scrivi qui sotto — posso chiacchierare e rispondere subito alle tue domande.</string>
+    <string name="empty_firstrun_or_type">…oppure scrivi qui sotto.</string>
     <string name="empty_greeting_anon">Ciao, sono Ari</string>
     <string name="empty_greeting_morning">Buongiorno, %1$s</string>
     <string name="empty_greeting_afternoon">Buon pomeriggio, %1$s</string>

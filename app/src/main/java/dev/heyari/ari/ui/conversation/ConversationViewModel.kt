@@ -268,6 +268,10 @@ class ConversationViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.rememberedFacts.drop(1).collect { refreshEmptyState() }
         }
+        // The assistant's model finished downloading: Ari can chat now.
+        viewModelScope.launch {
+            engineHolder.llmArrived.collect { refreshEmptyState() }
+        }
 
         // Mirror the cloud-assistant-needed flag into UI state. The
         // hint card on the conversation screen reads this directly;
@@ -733,6 +737,10 @@ class ConversationViewModel @Inject constructor(
             val seed = kotlin.random.Random.nextLong().toULong()
             val shown = welcome(skills, assistantIds, facts, hour, seed)
             _state.update { it.copy(welcome = shown) }
+            // Apart from the welcome, as it waits for the engine and for any
+            // answer in progress.
+            val canChat = runCatching { assistantRegistry.canAnswer(engineHolder.engine()) }.getOrDefault(false)
+            _state.update { it.copy(canChat = canChat) }
         }
     }
 

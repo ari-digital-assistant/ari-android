@@ -292,40 +292,18 @@ class SettingsViewModel @Inject constructor(
         }
 
         // LLM download state — track download progress for the assistant
-        // settings page. When the built-in assistant is active and a model
-        // finishes downloading, load it into the engine.
+        // settings page. EngineHolder uses the model once it arrives.
         viewModelScope.launch(Dispatchers.IO) {
             combine(
                 llmDownloadManager.state,
                 settingsRepository.activeLlmModelId,
-                settingsRepository.activeAssistantId,
-            ) { dlState, llmId, assistantId ->
-                Triple(dlState, llmId, assistantId)
-            }.collect { (dlState, llmId, assistantId) ->
+                ::Pair,
+            ).collect { (dlState, llmId) ->
                 _state.update {
                     it.copy(
                         llmModels = buildLlmModelList(llmId),
                         phoneMemoryGb = phoneMemoryGb,
                         llmDownload = dlState,
-                    )
-                }
-
-                // Auto-select a just-downloaded model for the built-in assistant.
-                if (dlState is LlmDownloadState.Completed
-                    && assistantId == EngineModule.BUILTIN_ASSISTANT_ID
-                    && llmId == null
-                ) {
-                    val model = LlmModelRegistry.byId(dlState.modelId) ?: return@collect
-                    settingsRepository.setActiveLlmModelId(model.id)
-                    // Mirror the size into the built-in assistant's model_tier
-                    // config so apply_to_engine can construct
-                    // ActiveAssistant::Builtin { tier } and Layer C can gate
-                    // on it. setAssistantConfig writes through to the FFI
-                    // store + DataStore + re-applies the engine.
-                    setAssistantConfig(
-                        EngineModule.BUILTIN_ASSISTANT_ID,
-                        "model_tier",
-                        model.size.name.lowercase(),
                     )
                 }
             }

@@ -1634,6 +1634,8 @@ external fun uniffi_ari_ffi_checksum_method_assistantregistry_apply_to_engine(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_assistant_needs_key(
 ): Short
+external fun uniffi_ari_ffi_checksum_method_assistantregistry_can_answer(
+): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_get_active_assistant(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_assistantregistry_get_assistant_config(
@@ -2165,6 +2167,8 @@ external fun uniffi_ari_ffi_fn_constructor_assistantregistry_new(`skillStoreDir`
 external fun uniffi_ari_ffi_fn_method_assistantregistry_apply_to_engine(`ptr`: Long,`engine`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_assistantregistry_assistant_needs_key(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): Byte
+external fun uniffi_ari_ffi_fn_method_assistantregistry_can_answer(`ptr`: Long,`engine`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): Byte
 external fun uniffi_ari_ffi_fn_method_assistantregistry_get_active_assistant(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -3161,6 +3165,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_assistant_needs_key() != 45668.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_can_answer() != 981.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_assistantregistry_get_active_assistant() != 13209.toShort()) {
@@ -5568,6 +5575,14 @@ public interface AssistantRegistryInterface {
     fun `assistantNeedsKey`(`id`: kotlin.String): kotlin.Boolean
     
     /**
+     * Whether the active assistant can answer now: it has the key or the
+     * model it needs. The empty conversation says Ari can chat only while
+     * this is true. It waits for any answer in progress, so don't call it
+     * on the main thread.
+     */
+    fun `canAnswer`(`engine`: AriEngine): kotlin.Boolean
+    
+    /**
      * Get the ID of the currently active assistant, or null if none.
      */
     fun `getActiveAssistant`(): kotlin.String?
@@ -5757,6 +5772,25 @@ open class AssistantRegistry: Disposable, AutoCloseable, AssistantRegistryInterf
     UniffiLib.uniffi_ari_ffi_fn_method_assistantregistry_assistant_needs_key(
         it,
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether the active assistant can answer now: it has the key or the
+     * model it needs. The empty conversation says Ari can chat only while
+     * this is true. It waits for any answer in progress, so don't call it
+     * on the main thread.
+     */override fun `canAnswer`(`engine`: AriEngine): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_assistantregistry_can_answer(
+        it,
+        FfiConverterTypeAriEngine.lower(`engine`),_status)
 }
     }
     )

@@ -358,6 +358,7 @@ fun ConversationScreen(
             if (messages.isEmpty() && !state.isThinking) {
                 EmptyState(
                     welcome = state.welcome,
+                    canChat = state.canChat,
                     onChip = { viewModel.onTextSubmitted(it) },
                     onBrowseSkills = onOpenSkills,
                     modifier = Modifier.weight(1f),

@@ -32,7 +32,8 @@ import uniffi.ari_ffi.FfiWelcomeFace
  *
  *  - [FfiWelcomeFace.BARE]: no skills installed, or only assistant skills.
  *    Leads with a "Hi, I'm Ari" intro and a Browse-skills call-to-action
- *    card, plus a nudge that the user can just start typing.
+ *    card, plus a nudge that the user can just start typing, and chat while
+ *    an assistant [canChat].
  *  - [FfiWelcomeFace.READY]: at least one other skill installed. Shows a
  *    greeting, by name and part of the day once the engine knows the name,
  *    and the engine's suggestions as chips. Tapping a chip submits it
@@ -44,6 +45,7 @@ import uniffi.ari_ffi.FfiWelcomeFace
 @Composable
 fun EmptyState(
     welcome: FfiWelcome,
+    canChat: Boolean,
     onChip: (String) -> Unit,
     onBrowseSkills: () -> Unit,
     modifier: Modifier = Modifier,
@@ -88,7 +90,7 @@ fun EmptyState(
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    text = stringResource(R.string.empty_firstrun_or),
+                    text = stringResource(if (canChat) R.string.empty_firstrun_or else R.string.empty_firstrun_or_type),
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

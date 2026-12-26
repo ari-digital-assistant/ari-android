@@ -14,6 +14,7 @@ import dev.heyari.ari.data.SecretStore
 import dev.heyari.ari.data.SettingsRepository
 import dev.heyari.ari.llm.LlmDownloadManager
 import dev.heyari.ari.llm.LlmDownloadState
+import dev.heyari.ari.llm.LlmModel
 import dev.heyari.ari.llm.LlmModelRegistry
 import dev.heyari.ari.locale.AriFfiLocaleProvider
 import dev.heyari.ari.location.AriFfiLocationProvider
@@ -26,6 +27,10 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -332,10 +337,9 @@ class EngineHolder @Inject constructor(
             // model path so it loads lazily on first skill miss.
             if (activeAssistantId == EngineModule.BUILTIN_ASSISTANT_ID) {
                 var modelId = settingsRepository.activeLlmModelId.first()
-                // Recovery: an onboarding user can finish a tier download
-                // before SettingsViewModel ever subscribes to its
-                // completion event, in which case `activeLlmModelId` never
-                // gets written. If we see Builtin active but no model id,
+                // Recovery: a download can finish without its model ever
+                // being selected, as it did when only the settings page
+                // selected it. If we see Builtin active but no model id,
                 // scan the LLM directory and pick the first downloaded one —
                 // the user's intent was to use it.
                 if (modelId == null) {
@@ -349,25 +353,7 @@ class EngineHolder @Inject constructor(
                 }
                 val model = LlmModelRegistry.byId(modelId)
                 if (model != null && llmDownloadManager.isDownloaded(model)) {
-                    val ok = engine.loadLlmModel(llmDownloadManager.modelFile(model).absolutePath, settingsRepository.llmUseGpu.first())
-                    Log.i(TAG, if (ok) "LLM path set: ${model.id} (lazy)" else "LLM path invalid: ${model.id}")
-                    // Derive model_tier from the LlmModel.size and ensure it's
-                    // written to both the FFI store and DataStore. Existing
-                    // installs (pre-Layer-C-on-device) had no model_tier
-                    // persisted; without this, apply_to_engine would default
-                    // to no active assistant and Layer C would silently fall
-                    // through to warn-and-commit.
-                    val tier = model.size.name.lowercase()
-                    assistantRegistry.setAssistantConfigValue(
-                        EngineModule.BUILTIN_ASSISTANT_ID,
-                        "model_tier",
-                        tier,
-                    )
-                    settingsRepository.setAssistantConfigValue(
-                        EngineModule.BUILTIN_ASSISTANT_ID,
-                        "model_tier",
-                        tier,
-                    )
+                    setBuiltinModel(engine, model)
                 }
             }
 
@@ -389,7 +375,7 @@ class EngineHolder @Inject constructor(
         // touched assistant Settings.
         assistantRegistry.applyToEngine(engine)
 
-        loadLlmWhenItArrives(engine)
+        useLlmWhenItArrives(engine)
 
         // Voice turns run in the engine's own session, which waits for this.
         voiceEngine.pipeline.attachEngine(engine)
@@ -398,27 +384,51 @@ class EngineHolder @Inject constructor(
     }
 
     /**
-     * Load the built-in assistant's model when its download finishes. The
-     * first-run wizard selects the model before downloading it, and settings
-     * only loads a model when the selection changes, so a 3 GB download that
-     * finished after the wizard closed sat unloaded until the next cold start
-     * and every question fell through to "didn't understand" (2026-11-14).
+     * Have the built-in assistant answer with [model]. Its tier goes to both
+     * the FFI store and DataStore: without one, `applyToEngine`, which the
+     * caller runs next, leaves no assistant active.
+     */
+    private suspend fun setBuiltinModel(engine: AriEngine, model: LlmModel) {
+        val ok = engine.loadLlmModel(llmDownloadManager.modelFile(model).absolutePath, settingsRepository.llmUseGpu.first())
+        Log.i(TAG, if (ok) "LLM path set: ${model.id} (lazy)" else "LLM path invalid: ${model.id}")
+        val tier = model.size.name.lowercase()
+        assistantRegistry.setAssistantConfigValue(EngineModule.BUILTIN_ASSISTANT_ID, "model_tier", tier)
+        settingsRepository.setAssistantConfigValue(EngineModule.BUILTIN_ASSISTANT_ID, "model_tier", tier)
+    }
+
+    private val _llmArrived = MutableSharedFlow<Unit>()
+
+    /** Emits when a finished download becomes the built-in assistant's model. */
+    val llmArrived: SharedFlow<Unit> = _llmArrived.asSharedFlow()
+
+    /**
+     * Use the built-in assistant's model when its download finishes, and
+     * select it when the selected one isn't on the phone. Done here, not in
+     * the settings page's ViewModel: a multi-GB download usually outlives that
+     * page, and its model then sat unused until the next cold start while
+     * every question fell through to "didn't understand".
      *
      * The state replays the last finished download when this subscribes, so
      * this also runs once at start, after [build] has set the same path. That
      * costs nothing: the model loads lazily, on first use.
      */
-    private fun loadLlmWhenItArrives(engine: AriEngine) {
+    private fun useLlmWhenItArrives(engine: AriEngine) {
         scope.launch {
-            llmDownloadManager.state.distinctUntilChanged().collect { state ->
-                if (state !is LlmDownloadState.Completed) return@collect
-                if (settingsRepository.activeAssistantId.first() != EngineModule.BUILTIN_ASSISTANT_ID) return@collect
-                if (settingsRepository.activeLlmModelId.first() != state.modelId) return@collect
-                val model = LlmModelRegistry.byId(state.modelId) ?: return@collect
-                if (!llmDownloadManager.isDownloaded(model)) return@collect
-                val ok = engine.loadLlmModel(llmDownloadManager.modelFile(model).absolutePath, settingsRepository.llmUseGpu.first())
-                Log.i(TAG, if (ok) "LLM path set after download: ${model.id}" else "LLM path invalid: ${model.id}")
-            }
+            combine(llmDownloadManager.state, settingsRepository.activeAssistantId, ::Pair)
+                .distinctUntilChanged()
+                .collect { (state, assistantId) ->
+                    if (state !is LlmDownloadState.Completed || assistantId != EngineModule.BUILTIN_ASSISTANT_ID) return@collect
+                    val model = LlmModelRegistry.byId(state.modelId) ?: return@collect
+                    if (!llmDownloadManager.isDownloaded(model)) return@collect
+                    val selected = LlmModelRegistry.byId(settingsRepository.activeLlmModelId.first())
+                    if (selected != model) {
+                        if (selected != null && llmDownloadManager.isDownloaded(selected)) return@collect
+                        settingsRepository.setActiveLlmModelId(model.id)
+                    }
+                    setBuiltinModel(engine, model)
+                    assistantRegistry.applyToEngine(engine)
+                    _llmArrived.emit(Unit)
+                }
         }
     }
 
