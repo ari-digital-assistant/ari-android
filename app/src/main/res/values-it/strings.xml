@@ -982,14 +982,10 @@
     <string name="whats_new_dismiss">Ho capito</string>
     <string name="whats_new_changelog">Tutte le modifiche</string>
     <string name="whats_new_skill_updates">Alcune novità arrivano come aggiornamenti delle skill. Installali dal banner nella schermata principale quando compare.</string>
-    <string name="whats_new_1_0_0_released_title">Fine dei test</string>
-    <string name="whats_new_1_0_0_released_body">Questa è la prima versione pubblica di Ari. Grazie per averlo provato e per ogni bug che hai segnalato.</string>
-    <string name="whats_new_1_0_0_bugs_title">Il pulsante dei bug non c\'è più</string>
-    <string name="whats_new_1_0_0_bugs_body">Serviva solo per i test. Per segnalare un problema ora, vai in Informazioni e tocca Vedi su GitHub. Le segnalazioni che hai già inviato sono in Impostazioni, Debug, Le mie segnalazioni.</string>
-    <string name="whats_new_1_0_0_location_title">La tua posizione e la privacy</string>
-    <string name="whats_new_1_0_0_location_body">Luoghi spiega come Ari usa la tua posizione prima che Android la chieda. L\'informativa sulla privacy di Ari ora è in Informazioni.</string>
-    <string name="whats_new_1_0_0_more_title">Altre modifiche</string>
-    <string name="whats_new_1_0_0_more_body">“Completa la configurazione dell\'ascolto” scompare quando l\'ascolto torna su Sempre o Mai. Ritirare una segnalazione senza connessione non chiude più Ari.</string>
+    <string name="whats_new_1_0_1_models_title">I modelli scaricati funzionano subito</string>
+    <string name="whats_new_1_0_1_models_body">Un modello sul dispositivo scaricato in Impostazioni, Assistente viene usato appena arriva, anche se hai lasciato la pagina.</string>
+    <string name="whats_new_1_0_1_first_screen_title">Una schermata iniziale più onesta</string>
+    <string name="whats_new_1_0_1_first_screen_body">Ari dice che puoi chiacchierare o chiedergli qualsiasi cosa solo quando un assistente è configurato e pronto.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">Nome di questo telefono</string>

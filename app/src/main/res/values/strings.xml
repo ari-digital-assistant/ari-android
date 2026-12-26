@@ -1001,14 +1001,10 @@
     <string name="whats_new_dismiss">Got it</string>
     <string name="whats_new_changelog">Full changelog</string>
     <string name="whats_new_skill_updates">Some of this comes as skill updates. Install them from the banner on the home screen when it appears.</string>
-    <string name="whats_new_1_0_0_released_title">Out of testing</string>
-    <string name="whats_new_1_0_0_released_body">This is Ari\'s first public release. Thank you for testing it, and for every bug you reported.</string>
-    <string name="whats_new_1_0_0_bugs_title">The bug button is gone</string>
-    <string name="whats_new_1_0_0_bugs_body">It was only for testing. To report a problem now, go to About and tap View on GitHub. Reports you\'ve already sent are in Settings, Debug, My Reports.</string>
-    <string name="whats_new_1_0_0_location_title">Your location and privacy</string>
-    <string name="whats_new_1_0_0_location_body">Places explains how Ari uses your location before Android asks for it. Ari\'s privacy policy is now in About.</string>
-    <string name="whats_new_1_0_0_more_title">Smaller changes</string>
-    <string name="whats_new_1_0_0_more_body">“Finish setting up listening” goes away once listening is set back to Always or Never. Withdrawing a bug report with no connection no longer closes Ari.</string>
+    <string name="whats_new_1_0_1_models_title">Downloaded models work straight away</string>
+    <string name="whats_new_1_0_1_models_body">An on-device model you download in Settings, Assistant is used as soon as it arrives, even if you\'ve left the page.</string>
+    <string name="whats_new_1_0_1_first_screen_title">A more honest first screen</string>
+    <string name="whats_new_1_0_1_first_screen_body">Ari only says you can chat or ask it anything when an assistant is set up and ready.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">This phone\'s name</string>

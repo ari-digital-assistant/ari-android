@@ -1,0 +1,2 @@
+• Downloaded models work straight away: an on-device model you download in Settings, Assistant is used as soon as it arrives, even if you've left the page
+• A more honest first screen: Ari only says you can chat or ask it anything when an assistant is set up and ready

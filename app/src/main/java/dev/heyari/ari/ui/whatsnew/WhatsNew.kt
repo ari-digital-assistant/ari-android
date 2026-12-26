@@ -2,10 +2,8 @@ package dev.heyari.ari.ui.whatsnew
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.ChatBubble
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.heyari.ari.R
 
@@ -17,13 +15,11 @@ import dev.heyari.ari.R
  * them shows nothing rather than the previous release's news.
  */
 internal object WhatsNew {
-    const val VERSION = "1.0.0"
+    const val VERSION = "1.0.1"
 
     val items = listOf(
-        WhatsNewItem(Icons.Default.Celebration, R.string.whats_new_1_0_0_released_title, R.string.whats_new_1_0_0_released_body),
-        WhatsNewItem(Icons.Default.BugReport, R.string.whats_new_1_0_0_bugs_title, R.string.whats_new_1_0_0_bugs_body),
-        WhatsNewItem(Icons.Default.LocationOn, R.string.whats_new_1_0_0_location_title, R.string.whats_new_1_0_0_location_body),
-        WhatsNewItem(Icons.Default.Build, R.string.whats_new_1_0_0_more_title, R.string.whats_new_1_0_0_more_body),
+        WhatsNewItem(Icons.Default.Download, R.string.whats_new_1_0_1_models_title, R.string.whats_new_1_0_1_models_body),
+        WhatsNewItem(Icons.Default.ChatBubble, R.string.whats_new_1_0_1_first_screen_title, R.string.whats_new_1_0_1_first_screen_body),
     )
 
     /**
