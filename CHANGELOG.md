@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   
 ## [Unreleased]
 
+### Added
+
+- A paired computer can find people in this phone's contacts, for messages you ask it to
+  send. It asks for the name you said and gets back only who that matches, straight from
+  the phone, and only if you've let Ari see your contacts.
+
 ## [1.0.1] - 2026-12-26
 
 ### Added
