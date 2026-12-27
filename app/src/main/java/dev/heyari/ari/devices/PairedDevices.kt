@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.heyari.ari.actions.CardActionDispatcher
+import dev.heyari.ari.actions.MessageAction
 import dev.heyari.ari.data.SecretStore
 import dev.heyari.ari.data.card.CardAction
 import dev.heyari.ari.data.card.CardStateRepository
@@ -27,7 +28,9 @@ import uniffi.ari_ffi.FfiDeviceKind
 import uniffi.ari_ffi.FfiDevices
 import uniffi.ari_ffi.FfiDevicesException
 import uniffi.ari_ffi.FfiDevicesHost
+import uniffi.ari_ffi.FfiDraftOutcome
 import uniffi.ari_ffi.FfiExchange
+import uniffi.ari_ffi.FfiMessageAction
 import uniffi.ari_ffi.FfiPairedDevice
 import uniffi.ari_ffi.FfiStandbyItem
 
@@ -38,8 +41,9 @@ import uniffi.ari_ffi.FfiStandbyItem
  * ([BluetoothRadio]). Started with the app, and runs for as long as the
  * process does. Once started, the phone's wakes go to the vote with the
  * others in touch, so only one device answers, conversations can be
- * handed between them ([HandedConversations]), and the alarms and timers a
- * computer has on standby here move to the phone when it goes ([MovedHere]).
+ * handed between them ([HandedConversations]), the alarms and timers a
+ * computer has on standby here move to the phone when it goes ([MovedHere]),
+ * and the phone sends a computer's messages ([MessagesToSend]).
  */
 @Singleton
 class PairedDevices @Inject constructor(
@@ -48,6 +52,7 @@ class PairedDevices @Inject constructor(
     private val voiceEngine: VoiceEngine,
     private val handed: HandedConversations,
     private val moved: MovedHere,
+    private val messages: MessagesToSend,
     private val cards: CardStateRepository,
     private val cardActions: CardActionDispatcher,
 ) {
@@ -113,6 +118,18 @@ class PairedDevices @Inject constructor(
 
         override fun handedOff(from: FfiPairedDevice, exchanges: List<FfiExchange>) =
             handed.show(from.name, exchanges)
+
+        override fun sendMessage(from: FfiPairedDevice, message: FfiMessageAction): FfiDraftOutcome =
+            messages.send(
+                from.name,
+                MessageAction(
+                    message.text,
+                    message.service,
+                    message.recipientId,
+                    message.recipientLabel,
+                    message.delivery,
+                ),
+            )
 
         override fun standbyWake(at: Long?) = StandbyCheckReceiver.schedule(context, at)
 

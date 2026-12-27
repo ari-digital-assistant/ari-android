@@ -678,6 +678,8 @@
     <string name="notif_channel_alerts_ringing_description">Rings when Ari isn\'t allowed to set alarms and reminders</string>
     <string name="notif_channel_handoff_name">Handoff</string>
     <string name="notif_channel_handoff_description">Conversations your other devices hand to this phone</string>
+    <string name="notif_channel_messages_name">Messages from your computer</string>
+    <string name="notif_channel_messages_description">Messages you asked for on a paired computer, to finish on this phone</string>
     <string name="notif_channel_moved_name">Moved alarms and timers</string>
     <string name="notif_channel_moved_description">Alarms and timers a paired computer moves to this phone</string>
     <string name="notif_channel_wake_listening_name">Wake Word Listening</string>
@@ -1042,6 +1044,10 @@
     <!-- A conversation another of the user's devices handed to this phone: the note above it in the chat, and the notification. %1$s is that device's name, e.g. "ThinkPad". -->
     <string name="devices_handed_note">From %1$s</string>
     <string name="devices_handed_title">Conversation from %1$s</string>
+    <string name="devices_message_title">Your message to %1$s</string>
+    <string name="devices_message_title_unnamed">Your message</string>
+    <string name="devices_message_finish_in">From %1$s. Tap to finish it in %2$s.</string>
+    <string name="devices_message_choose">From %1$s. Tap to choose where to send it.</string>
     <string name="devices_moved_note">Moved from %1$s</string>
     <!-- A timer that moved here from a computer, as in "Pasta timer, ends 12:40". -->
     <string name="devices_moved_timer">%1$s, ends %2$s</string>

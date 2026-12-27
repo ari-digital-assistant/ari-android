@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A paired computer can find people in this phone's contacts, for messages you ask it to
   send. It asks for the name you said and gets back only who that matches, straight from
   the phone, and only if you've let Ari see your contacts.
+- Ask a paired computer to text someone and this phone sends it, when Ari is your default
+  assistant here. A message for WhatsApp, Telegram, Signal, Slack or Messenger opens in its
+  app if you're using the phone, or waits in a notification if you aren't.
 
 ## [1.0.1] - 2026-12-26
 

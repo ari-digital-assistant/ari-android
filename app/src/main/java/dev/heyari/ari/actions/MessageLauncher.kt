@@ -85,11 +85,9 @@ class MessageLauncher @Inject constructor(
         // we can't — no permission, no number — we fall through to the compose
         // paths below rather than failing. `delivery` is a request, not an
         // instruction, and the frontend reports what actually happened.
-        trueSend(action)?.let { return it }
+        sendOutright(action)?.let { return it }
 
-        val encoded = Uri.encode(action.text)
-        val plan = plan(action.service, services.all(), action.recipientId, encoded, ::isInstalled)
-        return when (plan) {
+        return when (val plan = planFor(action)) {
             is Plan.Templated -> {
                 // Try each URI, then fall through to the share intent. A
                 // template that doesn't resolve costs the user a tap, not the
@@ -120,6 +118,25 @@ class MessageLauncher @Inject constructor(
         }
     }
 
+    fun planFor(action: MessageAction): Plan =
+        plan(action.service, services.all(), action.recipientId, Uri.encode(action.text), ::isInstalled)
+
+    /**
+     * What [plan] opens for [text], for a notification to start. The system
+     * starts that one, so unlike [send] it has to find out beforehand which
+     * of the ways in this phone's apps take.
+     */
+    fun intentFor(plan: Plan, text: String): Intent {
+        val intents = when (plan) {
+            is Plan.Templated ->
+                plan.uris.map { uriIntent(it, plan.pkg, plan.action) } + shareIntent(text).setPackage(plan.pkg)
+            is Plan.Targeted -> listOf(shareIntent(text).setPackage(plan.pkg))
+            is Plan.NotInstalled, Plan.Chooser -> emptyList()
+        }
+        return intents.firstOrNull { it.resolveActivity(context.packageManager) != null }
+            ?: Intent.createChooser(shareIntent(text), null)
+    }
+
     /**
      * Whether this message would have gone hands-free but for the assistant
      * role. True only when the skill asked for a true send, the service can
@@ -145,7 +162,7 @@ class MessageLauncher @Inject constructor(
      * assistant, permission refused — returns null so the caller composes
      * instead.
      */
-    private fun trueSend(action: MessageAction): SendResult? {
+    fun sendOutright(action: MessageAction): SendResult? {
         if (action.delivery != DELIVERY_SEND) return null
         val service = action.service?.let { services[it] } ?: return null
         if (!service.canSend) return null
@@ -174,19 +191,19 @@ class MessageLauncher @Inject constructor(
         pkg: String?,
         action: MessagingService.IntentAction,
     ): Boolean = try {
-        val name = when (action) {
-            MessagingService.IntentAction.SENDTO -> Intent.ACTION_SENDTO
-            MessagingService.IntentAction.VIEW -> Intent.ACTION_VIEW
-        }
-        context.startActivity(
-            Intent(name, Uri.parse(uri))
-                .apply { if (pkg != null) setPackage(pkg) }
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
+        context.startActivity(uriIntent(uri, pkg, action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (e: ActivityNotFoundException) {
         Log.w(TAG, "${pkg ?: "default handler"} did not handle $uri", e)
         false
+    }
+
+    private fun uriIntent(uri: String, pkg: String?, action: MessagingService.IntentAction): Intent {
+        val name = when (action) {
+            MessagingService.IntentAction.SENDTO -> Intent.ACTION_SENDTO
+            MessagingService.IntentAction.VIEW -> Intent.ACTION_VIEW
+        }
+        return Intent(name, Uri.parse(uri)).setPackage(pkg)
     }
 
     private fun startShare(text: String, pkg: String): Boolean = try {

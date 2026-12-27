@@ -734,12 +734,15 @@ internal interface UniffiCallbackInterfaceFfiDevicesHostMethod9 : com.sun.jna.Ca
     fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`exchanges`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod10 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`at`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod11 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`items`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`at`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiDevicesHostMethod12 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`items`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceFfiDevicesHostMethod13 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`id`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceFfiSessionHostMethod0 : com.sun.jna.Callback {
@@ -1146,7 +1149,7 @@ internal open class UniffiVTableCallbackInterfaceFfiContribHost(
     }
 
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering", "bluetoothAdvertise", "bluetoothScan", "bluetoothConnect", "bluetoothSend", "bluetoothClose", "handedOff", "standbyWake", "takeOver", "cancelCard")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "keep", "changed", "log", "discovering", "bluetoothAdvertise", "bluetoothScan", "bluetoothConnect", "bluetoothSend", "bluetoothClose", "handedOff", "sendMessage", "standbyWake", "takeOver", "cancelCard")
 internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
@@ -1160,9 +1163,10 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
     @JvmField internal var `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7? = null,
     @JvmField internal var `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8? = null,
     @JvmField internal var `handedOff`: UniffiCallbackInterfaceFfiDevicesHostMethod9? = null,
-    @JvmField internal var `standbyWake`: UniffiCallbackInterfaceFfiDevicesHostMethod10? = null,
-    @JvmField internal var `takeOver`: UniffiCallbackInterfaceFfiDevicesHostMethod11? = null,
-    @JvmField internal var `cancelCard`: UniffiCallbackInterfaceFfiDevicesHostMethod12? = null,
+    @JvmField internal var `sendMessage`: UniffiCallbackInterfaceFfiDevicesHostMethod10? = null,
+    @JvmField internal var `standbyWake`: UniffiCallbackInterfaceFfiDevicesHostMethod11? = null,
+    @JvmField internal var `takeOver`: UniffiCallbackInterfaceFfiDevicesHostMethod12? = null,
+    @JvmField internal var `cancelCard`: UniffiCallbackInterfaceFfiDevicesHostMethod13? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
@@ -1177,10 +1181,11 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `bluetoothSend`: UniffiCallbackInterfaceFfiDevicesHostMethod7? = null,
         `bluetoothClose`: UniffiCallbackInterfaceFfiDevicesHostMethod8? = null,
         `handedOff`: UniffiCallbackInterfaceFfiDevicesHostMethod9? = null,
-        `standbyWake`: UniffiCallbackInterfaceFfiDevicesHostMethod10? = null,
-        `takeOver`: UniffiCallbackInterfaceFfiDevicesHostMethod11? = null,
-        `cancelCard`: UniffiCallbackInterfaceFfiDevicesHostMethod12? = null,
-    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,`bluetoothAdvertise`,`bluetoothScan`,`bluetoothConnect`,`bluetoothSend`,`bluetoothClose`,`handedOff`,`standbyWake`,`takeOver`,`cancelCard`,), Structure.ByValue
+        `sendMessage`: UniffiCallbackInterfaceFfiDevicesHostMethod10? = null,
+        `standbyWake`: UniffiCallbackInterfaceFfiDevicesHostMethod11? = null,
+        `takeOver`: UniffiCallbackInterfaceFfiDevicesHostMethod12? = null,
+        `cancelCard`: UniffiCallbackInterfaceFfiDevicesHostMethod13? = null,
+    ): UniffiVTableCallbackInterfaceFfiDevicesHost(`uniffiFree`,`uniffiClone`,`keep`,`changed`,`log`,`discovering`,`bluetoothAdvertise`,`bluetoothScan`,`bluetoothConnect`,`bluetoothSend`,`bluetoothClose`,`handedOff`,`sendMessage`,`standbyWake`,`takeOver`,`cancelCard`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceFfiDevicesHost) {
         `uniffiFree` = other.`uniffiFree`
@@ -1195,6 +1200,7 @@ internal open class UniffiVTableCallbackInterfaceFfiDevicesHost(
         `bluetoothSend` = other.`bluetoothSend`
         `bluetoothClose` = other.`bluetoothClose`
         `handedOff` = other.`handedOff`
+        `sendMessage` = other.`sendMessage`
         `standbyWake` = other.`standbyWake`
         `takeOver` = other.`takeOver`
         `cancelCard` = other.`cancelCard`
@@ -1705,6 +1711,8 @@ external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_send(
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_bluetooth_close(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_handed_off(
+): Short
+external fun uniffi_ari_ffi_checksum_method_ffideviceshost_send_message(
 ): Short
 external fun uniffi_ari_ffi_checksum_method_ffideviceshost_standby_wake(
 ): Short
@@ -2258,6 +2266,8 @@ external fun uniffi_ari_ffi_fn_method_ffideviceshost_bluetooth_close(`ptr`: Long
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_handed_off(`ptr`: Long,`from`: RustBuffer.ByValue,`exchanges`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
+external fun uniffi_ari_ffi_fn_method_ffideviceshost_send_message(`ptr`: Long,`from`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_standby_wake(`ptr`: Long,`at`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
 ): Unit
 external fun uniffi_ari_ffi_fn_method_ffideviceshost_take_over(`ptr`: Long,`from`: RustBuffer.ByValue,`items`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3275,13 +3285,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_handed_off() != 37858.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_standby_wake() != 37800.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_send_message() != 19839.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_take_over() != 15352.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_standby_wake() != 23800.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_cancel_card() != 4909.toShort()) {
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_take_over() != 7096.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_ari_ffi_checksum_method_ffideviceshost_cancel_card() != 39328.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_ari_ffi_checksum_method_skillsettingsstore_set_value() != 42909.toShort()) {
@@ -8550,6 +8563,14 @@ public interface FfiDevicesHost {
     fun `handedOff`(`from`: FfiPairedDevice, `exchanges`: List<FfiExchange>)
     
     /**
+     * Computer `from` asks for `message`, which the user has said yes to if
+     * it needed asking: send it, or leave it ready for them to. What came
+     * of it, within 10 seconds, for the computer to say. Called on a thread
+     * of its own.
+     */
+    fun `sendMessage`(`from`: FfiPairedDevice, `message`: FfiMessageAction): FfiDraftOutcome
+    
+    /**
      * This phone holds alarms and timers on standby: wake by `at`, in
      * milliseconds since 1970, with an exact alarm, and call
      * [`FfiDevices::check_standby`]. None: cancel the wake.
@@ -8827,6 +8848,25 @@ open class FfiDevicesHostImpl: Disposable, AutoCloseable, FfiDevicesHost
 
     
     /**
+     * Computer `from` asks for `message`, which the user has said yes to if
+     * it needed asking: send it, or leave it ready for them to. What came
+     * of it, within 10 seconds, for the computer to say. Called on a thread
+     * of its own.
+     */override fun `sendMessage`(`from`: FfiPairedDevice, `message`: FfiMessageAction): FfiDraftOutcome {
+            return FfiConverterTypeFfiDraftOutcome.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_ari_ffi_fn_method_ffideviceshost_send_message(
+        it,
+        FfiConverterTypeFfiPairedDevice.lower(`from`),FfiConverterTypeFfiMessageAction.lower(`message`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * This phone holds alarms and timers on standby: wake by `at`, in
      * milliseconds since 1970, with an exact alarm, and call
      * [`FfiDevices::check_standby`]. None: cancel the wake.
@@ -9014,7 +9054,20 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `standbyWake`: UniffiCallbackInterfaceFfiDevicesHostMethod10 {
+    internal object `sendMessage`: UniffiCallbackInterfaceFfiDevicesHostMethod10 {
+        override fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`sendMessage`(
+                    FfiConverterTypeFfiPairedDevice.lift(`from`),
+                    FfiConverterTypeFfiMessageAction.lift(`message`),
+                )
+            }
+            val writeReturn = { value: FfiDraftOutcome -> uniffiOutReturn.setValue(FfiConverterTypeFfiDraftOutcome.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `standbyWake`: UniffiCallbackInterfaceFfiDevicesHostMethod11 {
         override fun callback(`uniffiHandle`: Long,`at`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -9026,7 +9079,7 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `takeOver`: UniffiCallbackInterfaceFfiDevicesHostMethod11 {
+    internal object `takeOver`: UniffiCallbackInterfaceFfiDevicesHostMethod12 {
         override fun callback(`uniffiHandle`: Long,`from`: RustBuffer.ByValue,`items`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -9039,7 +9092,7 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `cancelCard`: UniffiCallbackInterfaceFfiDevicesHostMethod12 {
+    internal object `cancelCard`: UniffiCallbackInterfaceFfiDevicesHostMethod13 {
         override fun callback(`uniffiHandle`: Long,`id`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeFfiDevicesHost.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -9077,6 +9130,7 @@ internal object uniffiCallbackInterfaceFfiDevicesHost {
         `bluetoothSend`,
         `bluetoothClose`,
         `handedOff`,
+        `sendMessage`,
         `standbyWake`,
         `takeOver`,
         `cancelCard`,
@@ -24049,6 +24103,172 @@ public object FfiConverterTypeFfiDevicesError : FfiConverterRustBuffer<FfiDevice
     }
 
 }
+
+
+
+/**
+ * What this phone did with a message a computer asked it to send. `app` is
+ * an app here, by name.
+ */
+sealed class FfiDraftOutcome {
+    
+    /**
+     * It went, with nobody touching the phone.
+     */
+    object Sent : FfiDraftOutcome()
+    
+    
+    /**
+     * It's written in their chat, open here: the user presses send.
+     */
+    data class Ready(
+        val `app`: kotlin.String) : FfiDraftOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * It's open here, for the user to pick who it's for, or the app too
+     * when there's none.
+     */
+    data class Pick(
+        val `app`: kotlin.String?) : FfiDraftOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+    /**
+     * The phone isn't in use, so a notification opens it.
+     */
+    object Waiting : FfiDraftOutcome()
+    
+    
+    data class NotInstalled(
+        val `app`: kotlin.String) : FfiDraftOutcome()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object Failed : FfiDraftOutcome()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiDraftOutcome : FfiConverterRustBuffer<FfiDraftOutcome>{
+    override fun read(buf: ByteBuffer): FfiDraftOutcome {
+        return when(buf.getInt()) {
+            1 -> FfiDraftOutcome.Sent
+            2 -> FfiDraftOutcome.Ready(
+                FfiConverterString.read(buf),
+                )
+            3 -> FfiDraftOutcome.Pick(
+                FfiConverterOptionalString.read(buf),
+                )
+            4 -> FfiDraftOutcome.Waiting
+            5 -> FfiDraftOutcome.NotInstalled(
+                FfiConverterString.read(buf),
+                )
+            6 -> FfiDraftOutcome.Failed
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiDraftOutcome) = when(value) {
+        is FfiDraftOutcome.Sent -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiDraftOutcome.Ready -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`app`)
+            )
+        }
+        is FfiDraftOutcome.Pick -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterOptionalString.allocationSize(value.`app`)
+            )
+        }
+        is FfiDraftOutcome.Waiting -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is FfiDraftOutcome.NotInstalled -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`app`)
+            )
+        }
+        is FfiDraftOutcome.Failed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: FfiDraftOutcome, buf: ByteBuffer) {
+        when(value) {
+            is FfiDraftOutcome.Sent -> {
+                buf.putInt(1)
+                Unit
+            }
+            is FfiDraftOutcome.Ready -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`app`, buf)
+                Unit
+            }
+            is FfiDraftOutcome.Pick -> {
+                buf.putInt(3)
+                FfiConverterOptionalString.write(value.`app`, buf)
+                Unit
+            }
+            is FfiDraftOutcome.Waiting -> {
+                buf.putInt(4)
+                Unit
+            }
+            is FfiDraftOutcome.NotInstalled -> {
+                buf.putInt(5)
+                FfiConverterString.write(value.`app`, buf)
+                Unit
+            }
+            is FfiDraftOutcome.Failed -> {
+                buf.putInt(6)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
 
 
 
