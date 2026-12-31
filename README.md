@@ -191,6 +191,29 @@ and are the user's to switch on, because they can leave the device.
 Release signing needs a `keystore.properties` at the repo root. Without one you
 get an unsigned APK rather than a failure, which is what a fresh clone wants.
 
+### Releasing to Google Play
+
+`tools/upload_to_play.sh` builds a tag's bundle from clean copies of both repos,
+uploads it with its "What's new" notes, and asks before sending it to everyone:
+
+```bash
+tools/upload_to_play.sh v1.0.1 ~/Downloads/ari-1.0.1-play-notes.txt
+```
+
+The engine it builds is the one the tag's `ari-engine` submodule records. Google
+reviews each update, and the script stops if one is still in review.
+
+It signs in as a Google service account. To set one up:
+
+1. In Google Cloud, create a project, enable the
+   [Google Play Android Developer API](https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com)
+   and create a service account with no roles.
+2. Add a JSON key to it, and keep the file outside this repo.
+3. In Play Console, Users and permissions, invite the service account's email
+   address and give it permission to release Ari to production.
+4. Add the key file's full path to `keystore.properties`:
+   `playServiceAccount=/path/to/key.json`
+
 ## Layout
 
 ```
