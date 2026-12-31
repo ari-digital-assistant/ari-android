@@ -10,6 +10,20 @@ This repo is the *frontend*. The brains live in
 in over UniFFI) and the skills live in
 [ari-skills](https://github.com/ari-digital-assistant/ari-skills).
 
+## Installing
+
+Ari needs Android 10 or later. Get it from:
+
+- [Google Play](https://play.google.com/store/apps/details?id=dev.heyari.ari)
+- [F-Droid](https://f-droid.org/packages/dev.heyari.ari/), a version that works
+  without Google Play Services
+- [GitHub releases](https://github.com/ari-digital-assistant/ari-android/releases/latest),
+  as an APK you update yourself
+
+Google Play's copy is signed differently from the other two, so they can't
+update each other. To switch to or from it, uninstall Ari first, which deletes
+its settings.
+
 ## Reporting bugs
 
 **On a testing build, use the bug report button in the app.** It's the round
