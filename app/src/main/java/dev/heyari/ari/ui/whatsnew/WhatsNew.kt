@@ -13,6 +13,9 @@ import dev.heyari.ari.R
  * a few lines a user cares about, not the changelog. They show only when
  * [VERSION] is the build's versionName, so a release that forgets to rewrite
  * them shows nothing rather than the previous release's news.
+ *
+ * `just release` won't start without them, and gives them to Google Play and
+ * F-Droid too, which take 500 characters in each language.
  */
 internal object WhatsNew {
     const val VERSION = "1.0.1"

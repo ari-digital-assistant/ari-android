@@ -4,9 +4,9 @@
 #
 #   tools/build_fdroid_apks.sh v1.0.0 ~/Downloads
 #
-# The tag must be on GitHub already. Needs podman, keystore.properties and the
-# Android SDK, and takes about 15 minutes. Set RECIPE to a local file to try a
-# recipe F-Droid doesn't have yet.
+# The commit must be on GitHub already. Needs podman, keystore.properties and
+# the Android SDK, and takes about 15 minutes. Set RECIPE to a local file to try
+# a recipe F-Droid doesn't have yet.
 set -euo pipefail
 
 ref=${1:?usage: $0 <tag> <output folder>}
@@ -75,6 +75,3 @@ for abi in arm64-v8a x86_64; do
     --alignment-preserved --v1-signing-enabled false --v4-signing-enabled false \
     --in "$tmp/dev.heyari.ari_$build.apk" --out "$out/ari-$name-fdroid-$abi.apk"
 done
-
-echo "Done. Add them to the release with:"
-echo "gh release upload v$name $out/ari-$name-fdroid-arm64-v8a.apk $out/ari-$name-fdroid-x86_64.apk"

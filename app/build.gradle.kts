@@ -27,7 +27,7 @@ android {
         applicationId = "dev.heyari.ari"
         minSdk = 29
         targetSdk = 36
-        // Bump by hand, once per upload to Play, and never for a local build.
+        // `just release` bumps it, once per upload to Play. Never for a local build.
         // Play refuses a versionCode it has already seen and there is no way
         // back down, so a scheme that derives this from anything is a scheme
         // that can silently collide: the APK is half `ari-engine`, and a

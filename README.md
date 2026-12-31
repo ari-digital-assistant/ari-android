@@ -142,29 +142,17 @@ that skills don't come from F-Droid. The flavour goes in the task name, as in
 
 F-Droid also builds the engine from the `ari-engine` submodule in this repo,
 which records the exact engine commit each release was made with. Your own
-builds use the sibling checkout, so leave the submodule empty. Before tagging a
-release, tag `ari-engine` too and move the submodule to that tag:
-
-```bash
-git submodule update --init ari-engine
-git -C ari-engine fetch --tags
-git -C ari-engine checkout v1.0.0
-git add ari-engine
-```
+builds use the sibling checkout, so leave the submodule empty. `just release`
+moves it.
 
 F-Droid's store page comes from `fastlane/metadata/android/`. F-Droid builds one
 APK for each ABI and puts a digit after the version code: 1 for `arm64-v8a`, 2
-for `x86_64`. Each release needs a file in `changelogs/` for both, so version
-code 13 has `131.txt` and `132.txt`, 500 characters at most.
+for `x86_64`. Each release has a file in `changelogs/` for both, so version code
+13 has `131.txt` and `132.txt`.
 
 F-Droid publishes our own signed APKs, once its build matches them byte for byte.
-After pushing a release's tag, build them and add them to the GitHub release
-straight away, as F-Droid looks for them when it builds that version:
-
-```bash
-tools/build_fdroid_apks.sh v1.0.0 ~/Downloads
-gh release upload v1.0.0 ~/Downloads/ari-1.0.0-fdroid-arm64-v8a.apk ~/Downloads/ari-1.0.0-fdroid-x86_64.apk
-```
+It looks for them on the GitHub release when it builds that version, so they go
+up with it. `tools/build_fdroid_apks.sh` makes them.
 
 Each flavour has these build types:
 
@@ -191,19 +179,34 @@ and are the user's to switch on, because they can leave the device.
 Release signing needs a `keystore.properties` at the repo root. Without one you
 get an unsigned APK rather than a failure, which is what a fresh clone wants.
 
-### Releasing to Google Play
+### Releasing
 
-`tools/upload_to_play.sh` builds a tag's bundle from clean copies of both repos,
-uploads it with its "What's new" notes, and asks before sending it to everyone:
+1. Write the app's "What's new" pop-up for the new version, in
+   `app/src/main/java/dev/heyari/ari/ui/whatsnew/WhatsNew.kt` and the
+   `strings.xml` files. Google Play, F-Droid and GitHub show the same text, 500
+   characters at most in each language.
+2. Commit and push this repo and `ari-engine`.
+3. Run `just release`, which needs [just](https://just.systems), `jq`, `podman`
+   and `gh`.
+
+It asks for the version number and checks that everything is ready: the pop-up,
+the `[Unreleased]` section of the changelog, the tests and the keys. Then it
+builds everything, about 40 minutes, and waits for you to try the app on your
+phone. Until you say yes, the only thing on GitHub is a temporary `release/`
+branch, as F-Droid's build gets the code from there.
+
+After that it tags both repos, creates the GitHub release and sends the bundle to
+Google Play. F-Droid finds the new tag by itself. If it stops while publishing,
+run it again with the same version and it carries on.
+
+Google reviews each update, and refuses a new one while the last is still in
+review. To send a version to Google Play again later:
 
 ```bash
-tools/upload_to_play.sh v1.0.1 ~/Downloads/ari-1.0.1-play-notes.txt
+just play 1.0.2
 ```
 
-The engine it builds is the one the tag's `ari-engine` submodule records. Google
-reviews each update, and the script stops if one is still in review.
-
-It signs in as a Google service account. To set one up:
+Uploads sign in as a Google service account. To set one up:
 
 1. In Google Cloud, create a project, enable the
    [Google Play Android Developer API](https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com)
