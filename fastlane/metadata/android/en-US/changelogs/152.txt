@@ -1,0 +1,2 @@
+• Report a bug. Tell us when something isn't working, from Settings, Debug or the bug button on a skill's page. Ari lets you know when someone replies.
+• Easier Home Assistant setup. Type your server's address as your browser shows it. Ari works out whether it needs http or https, and if it can't connect, shows the address it tried.
