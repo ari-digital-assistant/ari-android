@@ -839,6 +839,7 @@
     <string name="report_what_is_sent">What gets sent</string>
     <string name="report_include_prompt">Also send what I said: %1$s</string>
     <string name="report_send">Send</string>
+    <string name="report_on_its_way">Thanks, your report is on its way</string>
     <string name="report_cancel">Cancel</string>
     <string name="report_skill_title">Report this skill</string>
     <string name="report_skill_note_label">What did it say or do?</string>

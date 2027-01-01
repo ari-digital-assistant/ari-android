@@ -56,8 +56,8 @@ data class ContentReport(
  * Hands a report to WorkManager and returns.
  *
  * Deliberately fire-and-forget from the caller's point of view: the dialog says
- * "sent" the moment this returns, which is honest because WorkManager will keep
- * trying across a dead network and a process death. Blocking the user on an
+ * "on its way" the moment this returns, which is honest because WorkManager will
+ * keep trying across a dead network and a process death. Blocking the user on an
  * HTTP round trip to tell them something they cannot act on would be worse.
  */
 @Singleton

@@ -1,5 +1,6 @@
 package dev.heyari.ari.ui.conversation
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.heyari.ari.R
@@ -37,8 +39,9 @@ import dev.heyari.ari.reporting.ReportKind
  *
  * The whole point is that the user sees exactly what leaves the device before
  * it does. The reported text is shown verbatim, their own preceding words are
- * shown too and can be withheld, and nothing is sent until they tap send —
- * which is also why there is no "reported!" toast promising more than we know.
+ * shown too and can be withheld, and nothing is sent until they tap send. The
+ * toast after that says the report is on its way rather than sent, because with
+ * no network it waits for one.
  *
  * [prompt] is what the user said just before, or null when the reported message
  * opened the conversation.
@@ -55,6 +58,8 @@ fun ReportDialog(
     var category by remember { mutableStateOf(ReportCategory.OFFENSIVE) }
     var note by remember { mutableStateOf("") }
     var includePrompt by remember { mutableStateOf(true) }
+    val context = LocalContext.current
+    val onItsWay = stringResource(R.string.report_on_its_way)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -168,6 +173,7 @@ fun ReportDialog(
                         skillId = skillId,
                     )
                 )
+                Toast.makeText(context, onItsWay, Toast.LENGTH_SHORT).show()
             }) {
                 Text(stringResource(R.string.report_send))
             }

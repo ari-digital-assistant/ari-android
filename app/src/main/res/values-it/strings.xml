@@ -827,6 +827,7 @@
     <string name="report_what_is_sent">Cosa viene inviato</string>
     <string name="report_include_prompt">Invia anche quello che ho detto: %1$s</string>
     <string name="report_send">Invia</string>
+    <string name="report_on_its_way">Grazie, invio la segnalazione</string>
     <string name="report_cancel">Annulla</string>
     <string name="report_skill_title">Segnala questa skill</string>
     <string name="report_skill_note_label">Cosa ha detto o fatto?</string>
