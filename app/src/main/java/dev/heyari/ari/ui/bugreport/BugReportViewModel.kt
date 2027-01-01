@@ -62,9 +62,18 @@ data class BugReportUiState(
      */
     val staged: List<FfiAttachment> = emptyList(),
     val stackTrace: String? = null,
+    /** The skill the report is about, when it was started from that skill's page. */
+    val skill: String? = null,
     val filed: FfiFiledReport? = null,
     val error: SendError? = null,
 ) {
+    /**
+     * What goes on GitHub. The skill comes last because the issue takes its
+     * title from the first line.
+     */
+    val publicDescription: String
+        get() = description.trim() + skill?.let { "\n\nSkill: $it" }.orEmpty()
+
     val canSend: Boolean get() = description.isNotBlank() && step != BugReportStep.SENDING
 
     /** Nothing is sent from this list unless consent was given. */
@@ -88,11 +97,13 @@ class BugReportViewModel @Inject constructor(
     private var screenshot: ByteArray? = null
 
     /**
-     * Picks up the screenshot taken as the button was tapped, and the crash
-     * trace if this report was started from the crash prompt. Both are null
-     * for an ordinary report opened from a screen with nothing to capture.
+     * Picks up the screenshot taken as the button was tapped, the crash
+     * trace if this report was started from the crash prompt, and the skill if
+     * it was started from a skill's page. All are null for an ordinary report
+     * opened from a screen with nothing to capture. Here rather than when the
+     * screen appears, which happens again each time the phone is turned.
      */
-    fun start() {
+    init {
         val taken = handoff.take()
         screenshot = taken.screenshot
         viewModelScope.launch {
@@ -102,6 +113,7 @@ class BugReportViewModel @Inject constructor(
                     offers = offers,
                     selected = offers.filter { offer -> offer.ticked }.map { o -> o.kind },
                     stackTrace = taken.crashTrace,
+                    skill = taken.skill,
                 )
             }
         }
@@ -147,7 +159,7 @@ class BugReportViewModel @Inject constructor(
             val report = FfiBugReport(
                 installId = settings.installId(),
                 platform = FfiPlatform.ANDROID,
-                description = current.description.trim(),
+                description = current.publicDescription,
                 privateNote = current.privateNote.trim().takeIf { it.isNotEmpty() },
                 stackTrace = current.stackTrace,
                 app = collector.appInfo(),

@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.heyari.ari.R
 import dev.heyari.ari.reporting.ContentReport
+import dev.heyari.ari.reporting.MAX_NOTE_CHARS
 import dev.heyari.ari.reporting.ReportCategory
 import dev.heyari.ari.reporting.ReportKind
 
@@ -91,8 +92,19 @@ fun ReportDialog(
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(R.string.report_note_label)) },
+                    onValueChange = { note = it.take(MAX_NOTE_CHARS) },
+                    label = {
+                        Text(
+                            stringResource(
+                                if (kind == ReportKind.SKILL) R.string.report_skill_note_label
+                                else R.string.report_note_label
+                            )
+                        )
+                    },
+                    supportingText = {
+                        Text(stringResource(R.string.report_note_count, note.length, MAX_NOTE_CHARS))
+                    },
+                    minLines = if (kind == ReportKind.SKILL) 5 else 1,
                     modifier = Modifier.fillMaxWidth(),
                 )
 

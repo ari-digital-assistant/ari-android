@@ -25,7 +25,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,8 +57,6 @@ fun BugReportScreen(
     viewModel: BugReportViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) { viewModel.start() }
 
     val title = when (state.step) {
         BugReportStep.EDITING -> stringResource(R.string.bug_report_title)
@@ -94,6 +91,13 @@ fun BugReportScreen(
 
 @Composable
 private fun EditingStep(state: BugReportUiState, viewModel: BugReportViewModel) {
+    state.skill?.let {
+        Text(
+            text = stringResource(R.string.bug_report_about_skill, it),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+
     Column {
         OutlinedTextField(
             value = state.description,
@@ -272,7 +276,7 @@ private fun ReviewStep(state: BugReportUiState, viewModel: BugReportViewModel) {
         caption = stringResource(R.string.bug_report_public_section_blurb),
         border = MaterialTheme.colorScheme.error,
     ) {
-        Text(state.description.trim(), style = MaterialTheme.typography.bodyMedium)
+        Text(state.publicDescription, style = MaterialTheme.typography.bodyMedium)
     }
 
     SectionCard(

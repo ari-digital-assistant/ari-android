@@ -26,11 +26,12 @@ its settings.
 
 ## Reporting bugs
 
-**On a testing build, use the bug report button in the app.** It's the round
-button floating in the corner — drag it out of the way if it's in the way. It
-collects your app and engine versions, device and ROM, installed skills,
-granted permissions and the stack trace if Ari crashed, so you don't have to
-find any of that yourself.
+**Use Report a bug, at the top of Settings › Debug.** If it's about a skill you've
+installed, use the bug button on that skill's page instead, so the report names
+it. Testing builds also have a round button floating in the corner, which you can
+drag out of the way. The report collects your app and engine versions, device and
+ROM, installed skills, granted permissions and the stack trace if a testing build
+crashed, so you don't have to find any of that yourself.
 
 It comes in two halves, and you choose the second one:
 
@@ -47,12 +48,12 @@ you the scrubbed version rather than the original. Files are held privately for
 **Settings › Debug › My Reports**. The full story, including the bits we can't
 promise, is on [heyari.dev/privacy](https://heyari.dev/privacy/#bug-reports).
 
-**Not on a testing build?** [File an issue](https://github.com/ari-digital-assistant/ari-android/issues/new/choose)
+**Ari 1.0.1 or older?** [File an issue](https://github.com/ari-digital-assistant/ari-android/issues/new/choose)
 and fill in the form. The device and build questions matter more than they
 look — a lot of Ari's stranger behaviour comes down to which ROM you're on and
 how aggressively it kills background services.
 
-Something wrong with a *skill* rather than the app? That belongs in
+Writing up a *skill's* bug on GitHub yourself? That belongs in
 [ari-skills](https://github.com/ari-digital-assistant/ari-skills/issues/new/choose).
 
 ## Contributing recordings

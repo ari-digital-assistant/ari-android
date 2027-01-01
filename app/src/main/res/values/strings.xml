@@ -835,18 +835,27 @@
     <string name="report_category_wrong">Wrong or misleading</string>
     <string name="report_category_other">Something else</string>
     <string name="report_note_label">Anything to add? (optional)</string>
+    <string name="report_note_count">%1$d of %2$d characters</string>
     <string name="report_what_is_sent">What gets sent</string>
     <string name="report_include_prompt">Also send what I said: %1$s</string>
     <string name="report_send">Send</string>
     <string name="report_cancel">Cancel</string>
     <string name="report_skill_title">Report this skill</string>
+    <string name="report_skill_note_label">What did it say or do?</string>
     <string name="report_skill_what_is_sent">Which skill gets reported</string>
     <string name="skills_report_action">Report this skill</string>
+    <string name="skills_problem_action">Report a problem with this skill</string>
+    <string name="skills_problem_title">What\'s wrong with %1$s?</string>
+    <string name="skills_problem_bug">It isn\'t working properly</string>
+    <string name="skills_problem_bug_blurb">Report a bug, such as an error, a wrong answer or something it should do but doesn\'t.</string>
+    <string name="skills_problem_flag">It\'s offensive, harmful or misleading</string>
+    <string name="skills_problem_flag_blurb">Flag the skill so the people who make Ari can review it.</string>
 
     <!-- Bug reporter -->
     <string name="bug_report_fab_description">Report a bug</string>
     <string name="bug_report_fab_hint">Drag me out of the way</string>
     <string name="bug_report_title">Report a bug</string>
+    <string name="bug_report_about_skill">About the skill: %1$s</string>
     <string name="bug_report_review_title">Before you send</string>
     <string name="bug_report_sent_title">Report sent</string>
     <string name="bug_report_what_happened">What happened?</string>

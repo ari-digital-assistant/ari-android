@@ -823,18 +823,27 @@
     <string name="report_category_wrong">Sbagliata o fuorviante</string>
     <string name="report_category_other">Altro</string>
     <string name="report_note_label">Vuoi aggiungere qualcosa? (facoltativo)</string>
+    <string name="report_note_count">%1$d di %2$d caratteri</string>
     <string name="report_what_is_sent">Cosa viene inviato</string>
     <string name="report_include_prompt">Invia anche quello che ho detto: %1$s</string>
     <string name="report_send">Invia</string>
     <string name="report_cancel">Annulla</string>
     <string name="report_skill_title">Segnala questa skill</string>
+    <string name="report_skill_note_label">Cosa ha detto o fatto?</string>
     <string name="report_skill_what_is_sent">Quale skill viene segnalata</string>
     <string name="skills_report_action">Segnala questa skill</string>
+    <string name="skills_problem_action">Segnala un problema con questa skill</string>
+    <string name="skills_problem_title">Cosa non va in %1$s?</string>
+    <string name="skills_problem_bug">Non funziona bene</string>
+    <string name="skills_problem_bug_blurb">Segnala un problema, come un errore, una risposta sbagliata o qualcosa che dovrebbe fare e non fa.</string>
+    <string name="skills_problem_flag">È offensiva, dannosa o fuorviante</string>
+    <string name="skills_problem_flag_blurb">Segnala la skill, così chi sviluppa Ari può controllarla.</string>
 
     <!-- Segnalazione bug -->
     <string name="bug_report_fab_description">Segnala un problema</string>
     <string name="bug_report_fab_hint">Trascinami dove non dà fastidio</string>
     <string name="bug_report_title">Segnala un problema</string>
+    <string name="bug_report_about_skill">Riguarda la skill: %1$s</string>
     <string name="bug_report_review_title">Prima di inviare</string>
     <string name="bug_report_sent_title">Segnalazione inviata</string>
     <string name="bug_report_what_happened">Cosa è successo?</string>

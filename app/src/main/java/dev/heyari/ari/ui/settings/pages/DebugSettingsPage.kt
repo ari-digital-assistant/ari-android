@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,7 +37,7 @@ import dev.heyari.ari.R
 import dev.heyari.ari.ui.settings.components.SettingsScaffold
 
 /**
- * Tester tools: what this device is and what Ari runs on it, making a
+ * Reporting a bug, what this device is and what Ari runs on it, making a
  * recording on purpose, breaking the app on purpose, and taking back a
  * report already sent.
  *
@@ -48,6 +49,7 @@ import dev.heyari.ari.ui.settings.components.SettingsScaffold
 @Composable
 fun DebugSettingsPage(
     onBack: () -> Unit,
+    onReportBug: () -> Unit,
     onOpenMyReports: () -> Unit,
     onOpenWakeSamples: () -> Unit,
     diagnostics: DiagnosticsViewModel = hiltViewModel(),
@@ -65,7 +67,11 @@ fun DebugSettingsPage(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            // First, because it is what a tester is asked for when something
+            Button(onClick = onReportBug, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.bug_report_title))
+            }
+
+            // Near the top, because it is what a tester is asked for when something
             // goes wrong: which phone, which chip, which CPU build.
             DeviceInfoSection(facts)
             HorizontalDivider()
@@ -93,8 +99,8 @@ fun DebugSettingsPage(
 
             // A deliberate crash, so the crash prompt and the trace it carries
             // can be exercised on purpose rather than waited for. Testing
-            // builds only — the flag that gates the reporter gates this too,
-            // because a button that kills the app has no business in a release.
+            // builds only, because a button that kills the app has no business
+            // in a release.
             if (BuildConfig.ARI_TESTING) {
                 HorizontalDivider()
                 Column(

@@ -91,8 +91,7 @@ class AriApplication : Application(), Configuration.Provider {
         )
         // Idempotent — KEEP policy means reinstalls don't reset the schedule.
         SkillUpdateWorker.schedule(this)
-        // Only testing builds can file bug reports, so only they have replies to hear about.
-        if (BuildConfig.ARI_TESTING) ReportReplyWorker.schedule(this)
+        ReportReplyWorker.schedule(this)
         scheduleModelUpdateWorker()
         scheduleContributionWorker()
         NotificationChannels.ensureAll(this)

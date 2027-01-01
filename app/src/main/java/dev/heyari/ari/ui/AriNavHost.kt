@@ -486,6 +486,7 @@ fun AriNavHost(
         composable(Routes.SETTINGS_DEBUG) {
             DebugSettingsPage(
                 onBack = dropUnlessResumed { navController.popBackStack() },
+                onReportBug = dropUnlessResumed { navController.navigate(Routes.BUG_REPORT) },
                 onOpenMyReports = dropUnlessResumed { navController.navigate(Routes.MY_REPORTS) },
                 onOpenWakeSamples = dropUnlessResumed {
                     navController.navigate(Routes.WAKE_SAMPLES)
@@ -568,6 +569,12 @@ fun AriNavHost(
                     navController.previousBackStackEntry
                         ?.savedStateHandle
                         ?.set(SKILLS_SHOW_INSTALLED_TAB_KEY, true)
+                },
+                onReportBug = { skill ->
+                    if (entry.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        handoff.offer(skill = skill)
+                        navController.navigate(Routes.BUG_REPORT)
+                    }
                 },
             )
         }

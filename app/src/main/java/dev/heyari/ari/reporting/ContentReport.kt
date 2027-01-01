@@ -28,6 +28,12 @@ enum class ReportCategory(val wireName: String) {
 }
 
 /**
+ * The server's limit on a note. It drops a longer one without saying so, and
+ * WorkManager refuses a job carrying more than 10 KB.
+ */
+const val MAX_NOTE_CHARS = 2000
+
+/**
  * A report the user has chosen to send, exactly as the confirmation dialog
  * showed it to them.
  *

@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Tune
@@ -131,6 +132,8 @@ fun SkillDetailScreen(
      * "go look at my installed skills".
      */
     onJustInstalledFromBrowse: () -> Unit = {},
+    /** Opens the bug reporter for this skill, named as the report should name it. */
+    onReportBug: (String) -> Unit,
     viewModel: SkillsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -330,10 +333,26 @@ fun SkillDetailScreen(
         )
     }
 
+    val reportedSkill = "${view.title} ($skillId)"
+    var choosingReport by remember(skillId) { mutableStateOf(false) }
     var reportingSkill by remember(skillId) { mutableStateOf(false) }
+    if (choosingReport) {
+        ReportChoiceDialog(
+            title = view.title,
+            onBug = {
+                choosingReport = false
+                onReportBug(reportedSkill)
+            },
+            onFlag = {
+                choosingReport = false
+                reportingSkill = true
+            },
+            onDismiss = { choosingReport = false },
+        )
+    }
     if (reportingSkill) {
         ReportDialog(
-            reportedText = "${view.title} (${skillId})",
+            reportedText = reportedSkill,
             prompt = null,
             skillId = skillId,
             kind = ReportKind.SKILL,
@@ -535,12 +554,23 @@ fun SkillDetailScreen(
                     // Reporting a listing is what stops a skill registry
                     // reading as an unmoderated app store. In the top bar
                     // rather than the facts card because a skill with no
-                    // metadata still needs to be reportable.
-                    IconButton(onClick = { reportingSkill = true }) {
-                        Icon(
-                            imageVector = Icons.Filled.Flag,
-                            contentDescription = stringResource(R.string.skills_report_action),
-                        )
+                    // metadata still needs to be reportable. Once it is
+                    // installed, what people have to report is mostly bugs, so
+                    // the button asks which it is.
+                    if (view.installed) {
+                        IconButton(onClick = { choosingReport = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.BugReport,
+                                contentDescription = stringResource(R.string.skills_problem_action),
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = { reportingSkill = true }) {
+                            Icon(
+                                imageVector = Icons.Filled.Flag,
+                                contentDescription = stringResource(R.string.skills_report_action),
+                            )
+                        }
                     }
                     InstallAction(
                         busy = busy,
@@ -661,6 +691,48 @@ fun SkillDetailScreen(
  * and install button where the user left them. Each image loads
  * independently, so a slow or missing one never holds up the others.
  */
+@Composable
+private fun ReportChoiceDialog(
+    title: String,
+    onBug: () -> Unit,
+    onFlag: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.skills_problem_title, title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                ReportChoice(R.string.skills_problem_bug, R.string.skills_problem_bug_blurb, onBug)
+                HorizontalDivider()
+                ReportChoice(R.string.skills_problem_flag, R.string.skills_problem_flag_blurb, onFlag)
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.report_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun ReportChoice(@StringRes title: Int, @StringRes blurb: Int, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text = stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(blurb),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun ScreenshotStrip(
     urls: List<String>,

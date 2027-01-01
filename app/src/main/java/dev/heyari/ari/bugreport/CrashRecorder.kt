@@ -30,7 +30,7 @@ private const val MAX_TRACE_CHARS = 16_000
 object CrashRecorder {
 
     fun install(context: Context) {
-        // Nothing to install in a build with no way to report the result.
+        // Release builds are minified, so their trace would name nothing readable.
         if (!BuildConfig.ARI_TESTING) return
 
         val previous = Thread.getDefaultUncaughtExceptionHandler()

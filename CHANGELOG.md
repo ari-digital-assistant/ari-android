@@ -15,6 +15,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ask a paired computer to text someone and this phone sends it, when Ari is your default
   assistant here. A message for WhatsApp, Telegram, Signal, Slack or Messenger opens in its
   app if you're using the phone, or waits in a notification if you aren't.
+- Report a bug from any version of Ari, not only testing builds: the button is at the top
+  of Settings, Debug. You're told when someone replies.
+- An installed skill's page has a bug button in place of the flag. It asks whether the
+  skill isn't working or is offensive, harmful or misleading, and a bug report names the
+  skill.
+
+### Changed
+
+- Flagging a skill has a bigger box for saying what it did, with room for 2,000
+  characters.
+
+### Fixed
+
+- Turning or unfolding the phone while writing a bug report no longer loses the crash
+  details or the screenshot that came with it.
 
 ## [1.0.1] - 2026-12-26
 
