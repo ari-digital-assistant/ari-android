@@ -2,8 +2,8 @@ package dev.heyari.ari.ui.whatsnew
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChatBubble
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.heyari.ari.R
 
@@ -18,11 +18,11 @@ import dev.heyari.ari.R
  * F-Droid too, which take 500 characters in each language.
  */
 internal object WhatsNew {
-    const val VERSION = "1.0.1"
+    const val VERSION = "1.1.0"
 
     val items = listOf(
-        WhatsNewItem(Icons.Default.Download, R.string.whats_new_1_0_1_models_title, R.string.whats_new_1_0_1_models_body),
-        WhatsNewItem(Icons.Default.ChatBubble, R.string.whats_new_1_0_1_first_screen_title, R.string.whats_new_1_0_1_first_screen_body),
+        WhatsNewItem(Icons.Default.BugReport, R.string.whats_new_1_1_0_report_title, R.string.whats_new_1_1_0_report_body),
+        WhatsNewItem(Icons.Default.Home, R.string.whats_new_1_1_0_home_assistant_title, R.string.whats_new_1_1_0_home_assistant_body),
     )
 
     /**
@@ -30,7 +30,7 @@ internal object WhatsNew {
      * with the app. True when some of [items] arrive that way, so the dialog
      * says where to get them.
      */
-    const val NEEDS_SKILL_UPDATES = false
+    const val NEEDS_SKILL_UPDATES = true
 
     /** Every change in every release, for whoever wants more than these few lines. */
     const val CHANGELOG_URL = "https://github.com/ari-digital-assistant/ari-android/blob/main/CHANGELOG.md"

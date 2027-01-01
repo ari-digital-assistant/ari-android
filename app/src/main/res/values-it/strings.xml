@@ -994,10 +994,10 @@
     <string name="whats_new_dismiss">Ho capito</string>
     <string name="whats_new_changelog">Tutte le modifiche</string>
     <string name="whats_new_skill_updates">Alcune novità arrivano come aggiornamenti delle skill. Installali dal banner nella schermata principale quando compare.</string>
-    <string name="whats_new_1_0_1_models_title">I modelli scaricati funzionano subito</string>
-    <string name="whats_new_1_0_1_models_body">Un modello sul dispositivo scaricato in Impostazioni, Assistente viene usato appena arriva, anche se hai lasciato la pagina.</string>
-    <string name="whats_new_1_0_1_first_screen_title">Una schermata iniziale più onesta</string>
-    <string name="whats_new_1_0_1_first_screen_body">Ari dice che puoi chiacchierare o chiedergli qualsiasi cosa solo quando un assistente è configurato e pronto.</string>
+    <string name="whats_new_1_1_0_report_title">Segnala un problema</string>
+    <string name="whats_new_1_1_0_report_body">Dicci quando qualcosa non funziona, da Impostazioni, Debug o con il pulsante di segnalazione sulla pagina di una skill. Ari ti avvisa quando qualcuno risponde.</string>
+    <string name="whats_new_1_1_0_home_assistant_title">Home Assistant più facile da configurare</string>
+    <string name="whats_new_1_1_0_home_assistant_body">Scrivi l\'indirizzo del tuo server come lo mostra il browser. Ari capisce se serve http o https e, se non riesce a connettersi, mostra l\'indirizzo che ha provato.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">Nome di questo telefono</string>

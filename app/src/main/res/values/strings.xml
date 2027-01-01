@@ -1013,10 +1013,10 @@
     <string name="whats_new_dismiss">Got it</string>
     <string name="whats_new_changelog">Full changelog</string>
     <string name="whats_new_skill_updates">Some of this comes as skill updates. Install them from the banner on the home screen when it appears.</string>
-    <string name="whats_new_1_0_1_models_title">Downloaded models work straight away</string>
-    <string name="whats_new_1_0_1_models_body">An on-device model you download in Settings, Assistant is used as soon as it arrives, even if you\'ve left the page.</string>
-    <string name="whats_new_1_0_1_first_screen_title">A more honest first screen</string>
-    <string name="whats_new_1_0_1_first_screen_body">Ari only says you can chat or ask it anything when an assistant is set up and ready.</string>
+    <string name="whats_new_1_1_0_report_title">Report a bug</string>
+    <string name="whats_new_1_1_0_report_body">Tell us when something isn\'t working, from Settings, Debug or the bug button on a skill\'s page. Ari lets you know when someone replies.</string>
+    <string name="whats_new_1_1_0_home_assistant_title">Easier Home Assistant setup</string>
+    <string name="whats_new_1_1_0_home_assistant_body">Type your server\'s address as your browser shows it. Ari works out whether it needs http or https, and if it can\'t connect, shows the address it tried.</string>
 
     <!-- Paired devices: Settings, Devices, and pairing with a computer. -->
     <string name="devices_this_phone_name">This phone\'s name</string>
