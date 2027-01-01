@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An installed skill's page has a bug button in place of the flag. It asks whether the
   skill isn't working or is offensive, harmful or misleading, and a bug report names the
   skill.
+- Home Assistant can go by a bare name on your home network, such as `homeassistant:8123`,
+  without needing https.
 
 ### Changed
 
